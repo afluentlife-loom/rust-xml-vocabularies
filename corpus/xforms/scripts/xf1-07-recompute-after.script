@@ -1,0 +1,5 @@
+xf1 <xf:model><xf:instance><d:r><d:a>1</d:a><d:b/></d:r></xf:instance><xf:bind nodeset='d:b' calculate='../d:a * 10' constraint='. &lt; 50'/></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a'>7</xf:setvalue></xf:trigger>
+state d:b
+activate-label go
+state d:b

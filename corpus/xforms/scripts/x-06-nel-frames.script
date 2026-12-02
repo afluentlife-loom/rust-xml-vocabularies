@@ -1,0 +1,8 @@
+# a value holding NEL, LINE SEPARATOR, markup and a newline, through the frames
+xf1 <xf:model><xf:instance><d:r><d:a>plain</d:a></d:r></xf:instance><xf:bind nodeset='d:a' constraint='string-length(.) &lt; 30'/></xf:model>
+body <xf:input id='a' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value='concat("x", codepoints-to-string((133, 8232, 10, 60, 38, 34)), "y")'/></xf:trigger><xf:trigger><xf:label>long</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value='string-join((1 to 20) ! string(.), "")'/></xf:trigger>
+frame
+activate-label go
+frame
+activate-label long
+frame

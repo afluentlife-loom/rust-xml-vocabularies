@@ -1,0 +1,21 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-insert instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 1 rebuilt=true
+  i rep instance-1/r[1]/i[2] instance-1/r[1]/i[1]
+> eval count(d:i)
+= 3
+> eval d:i[2]
+= 2
+> eval index('rep')
+= 2

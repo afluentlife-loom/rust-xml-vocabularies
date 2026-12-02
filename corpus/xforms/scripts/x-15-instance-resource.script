@@ -1,0 +1,3 @@
+# decision 462 (cl plan-0304): instance resource — no base to traverse: xforms-link-exception, as CL's with no base
+xf3 <xf:model id='m'><xf:instance resource='intel-xf2-no-such-file.xml'/></xf:model>
+body -

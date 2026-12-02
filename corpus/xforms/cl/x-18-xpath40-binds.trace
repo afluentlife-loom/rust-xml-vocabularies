@@ -1,0 +1,103 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g class="valid" s:id="n" s:key="n" s:label="N" visibility="visible"/></insert><insert parent="n"><svg:text s:id="n~t">31</svg:text></insert><insert parent="scene"><svg:g class="valid" s:id="s" s:key="s" s:label="S" visibility="visible"/></insert><insert parent="s"><svg:text s:id="s~t">abcde</svg:text></insert><insert parent="scene"><svg:g class="valid" s:id="u" s:key="u" s:label="U" visibility="visible"/></insert><insert parent="u"><svg:text s:id="u~t">1.00000000000000000001</svg:text></insert><insert parent="scene"><svg:g class="valid readonly" s:id="ohex" s:key="ohex" visibility="visible"/></insert><insert parent="ohex"><svg:text s:id="ohex~t">47</svg:text></insert><insert parent="scene"><svg:g class="valid readonly" s:id="okw" s:key="okw" visibility="visible"/></insert><insert parent="okw"><svg:text s:id="okw~t">bcde</svg:text></insert><insert parent="scene"><svg:g class="valid readonly" s:id="opipe" s:key="opipe" visibility="visible"/></insert><insert parent="opipe"><svg:text s:id="opipe~t">62</svg:text></insert><insert parent="scene"><svg:g class="valid readonly" s:id="ochars" s:key="ochars" visibility="visible"/></insert><insert parent="ochars"><svg:text s:id="ochars~t">a-b-c-d-e</svg:text></insert><insert parent="scene"><svg:g class="valid readonly" s:id="oqn" s:key="oqn" visibility="visible"/></insert><insert parent="oqn"><svg:text s:id="oqn~t">integer</svg:text></insert><insert parent="scene"><svg:g class="valid" s:id="f" s:key="f" s:label="F" visibility="visible"/></insert><insert parent="f"><svg:text s:id="f~t">on</svg:text></insert><insert parent="scene"><svg:g class="valid readonly" s:id="ocmp" s:key="ocmp" visibility="visible"/></insert><insert parent="ocmp"><svg:text s:id="ocmp~t">false false</svg:text></insert></frame>
+> eval d:hex
+= 47
+> eval d:kw
+= bcde
+> eval d:pipe
+= 62
+> eval d:chars
+= a-b-c-d-e
+> eval d:qn
+= integer
+> eval d:cmp
+= false false
+> state d:f
+= relevant=true readonly=false required=false valid=true validity=valid
+> set-value n 1
+= true
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-value-changed n
+e xforms-valid n
+e xforms-enabled n
+e xforms-optional n
+e xforms-readwrite n
+e xforms-value-changed ohex
+e xforms-valid ohex
+e xforms-enabled ohex
+e xforms-optional ohex
+e xforms-readonly ohex
+e xforms-value-changed opipe
+e xforms-valid opipe
+e xforms-enabled opipe
+e xforms-optional opipe
+e xforms-readonly opipe
+b 1 rebuilt=false
+  v - instance-1/r[1]/n[1]
+  v khex instance-1/r[1]/hex[1]
+  v kpipe instance-1/r[1]/pipe[1]
+> set-value s abc
+= true
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-value-changed s
+e xforms-valid s
+e xforms-enabled s
+e xforms-optional s
+e xforms-readwrite s
+e xforms-value-changed okw
+e xforms-valid okw
+e xforms-enabled okw
+e xforms-optional okw
+e xforms-readonly okw
+e xforms-value-changed ochars
+e xforms-valid ochars
+e xforms-enabled ochars
+e xforms-optional ochars
+e xforms-readonly ochars
+e xforms-disabled f
+b 2 rebuilt=false
+  v - instance-1/r[1]/s[1]
+  v kkw instance-1/r[1]/kw[1]
+  v kchars instance-1/r[1]/chars[1]
+  s kf instance-1/r[1]/f[1] relevant false
+> set-value u 1
+= true
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-value-changed u
+e xforms-valid u
+e xforms-enabled u
+e xforms-optional u
+e xforms-readwrite u
+e xforms-value-changed ocmp
+e xforms-valid ocmp
+e xforms-enabled ocmp
+e xforms-optional ocmp
+e xforms-readonly ocmp
+b 3 rebuilt=false
+  v - instance-1/r[1]/u[1]
+  v kcmp instance-1/r[1]/cmp[1]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><set id="f" name="visibility" value="hidden"/><content id="n~t">1</content><content id="s~t">abc</content><content id="u~t">1</content><content id="ohex~t">17</content><content id="okw~t">bc</content><content id="opipe~t">2</content><content id="ochars~t">a-b-c</content><content id="ocmp~t">false true</content></frame>
+> eval d:hex
+= 17
+> eval d:kw
+= bc
+> eval d:pipe
+= 2
+> eval d:chars
+= a-b-c
+> eval d:cmp
+= false true
+> state d:f
+= relevant=false readonly=false required=false valid=true validity=valid

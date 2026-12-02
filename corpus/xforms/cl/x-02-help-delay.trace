@@ -1,0 +1,18 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-help in
+e xforms-hint in
+e later m
+m modeless helped
+m ephemeral hinted
+m modal later ran
+> eval choose(d:a = 1, 'yes', 'no')
+= yes
+> eval choose(d:a = 2, 'yes', 'no')
+= no

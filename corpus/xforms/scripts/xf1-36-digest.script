@@ -1,0 +1,5 @@
+xf1 <xf:model><xf:instance><d:r/></xf:instance></xf:model>
+body -
+eval digest('abc', 'SHA-1', 'hex')
+eval digest('abc', 'SHA-256')
+eval hmac('Jefe', 'what do ya want for nothing?', 'MD5', 'hex')

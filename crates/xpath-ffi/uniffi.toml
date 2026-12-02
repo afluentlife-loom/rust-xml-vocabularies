@@ -1,0 +1,14 @@
+# uniffi's per-language configuration for xpath-ffi, read by
+# crates/uniffi-bindgen from this crate's root (cl plan-0221).
+#
+# Kotlin: an error is a kotlin.Exception, whose `message' is Throwable's; a
+# variant field named `message' is a second declaration of it and the
+# generated file does not compile (18 errors, kotlinc 2.4.21: 6 conflicting
+# declarations, 3 `message' hides a member of Throwable, 9 overload
+# ambiguities).
+# The field is `detail' in Kotlin only; Rust and Swift keep `message', and
+# the exception's own message stays uniffi's "code=…, detail=…".
+[bindings.kotlin.rename]
+"XPathError.Static.message" = "detail"
+"XPathError.Dynamic.message" = "detail"
+"XPathError.Unsupported.message" = "detail"

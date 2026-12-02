@@ -1,0 +1,8 @@
+# tools/fresh-snapshot.allow — hits tools/fresh-snapshot.sh does not count:
+# ROW<TAB>PERL-REGEX<TAB>WHY. Only a third-party source that IS the source.
+# The one address of ours is the project's declared public place (cl plan-0693's
+# rule, decision 1197; cl plan-0710): README.md gives the clone command. The
+# bare account name and any other account stay refused.
+host-url	^(?:https?://)?github\.com/rust-lang$	Cargo.lock: the crates.io registry index every registry package resolves from
+host-url	^https://github\.com/afluentlife[-]loom$	the project's declared public place: this port's repository, the engine's and the Swift port's, named by README.md, docs/ and CONTRIBUTING.md (decision 1210)
+host-url	^https://github\.com/Saxonica$	XT-Speedo, the benchmark docs/performance.md compares on: its upstream repository, where it is had from

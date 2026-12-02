@@ -1,0 +1,24 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate del
+= true
+e DOMActivate del
+e xforms-delete instance-1
+e xforms-rebuild m
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-value-changed title
+e xforms-valid title
+e xforms-enabled title
+e xforms-required title
+e xforms-readwrite title
+b 1 rebuilt=true
+  v v instance-1/r[1]/item[1]/@v
+  s v instance-1/r[1]/item[1]/@v required true
+  d detached/item[?]
+> state d:item[1]/@v
+= relevant=true readonly=false required=true valid=true validity=valid

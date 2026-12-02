@@ -1,0 +1,15 @@
+[package]
+name = "weft-xdm"
+description = "The hand-written XDM kernel a compiled stylesheet runs over: values, sequences, a document tree, a builder, the serializer."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]
+fancy-regex = "0.19.2"
+quick-xml = "0.37"
+xdm-generated = { workspace = true }
+
+[dev-dependencies]

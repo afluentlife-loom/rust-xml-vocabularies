@@ -1,0 +1,24 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-value-changed a
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-valid a
+e xforms-enabled a
+e xforms-optional a
+e xforms-readwrite a
+b 1 rebuilt=false
+  v ka instance-1/r[1]/a[1]
+  v kb instance-1/r[1]/b[1]
+> value kb
+= echo

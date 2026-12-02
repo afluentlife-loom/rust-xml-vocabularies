@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:a/><d:b/></d:r></xf:instance><xf:bind nodeset='d:a' type='xf:integer'/><xf:bind nodeset='d:b' type='xs:integer'/></xf:model>
+body -
+state d:a
+state d:b

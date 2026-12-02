@@ -1,0 +1,2 @@
+xf1 <xf:model><xf:instance><d:r><d:m>bound</d:m></d:r></xf:instance><xf:message ev:event='xforms-ready' ref='d:m'>inline</xf:message></xf:model>
+body -

@@ -1,0 +1,10 @@
+[package]
+name = "weft-xdm-generated"
+description = "Surfaces EMITTED from the cl-xml-vocabularies image's declared tables (tools/emit-rust.lisp). Do not hand-edit src/."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]

@@ -1,0 +1,6 @@
+xf1 <xf:model><xf:instance><d:r><d:i/><d:i/></d:r></xf:instance><xf:instance id='aux'><d:aux><d:v>side</d:v></d:aux></xf:instance></xf:model>
+body <xf:repeat id='rep' nodeset='d:i' startindex='2'><xf:output ref='.'/></xf:repeat>
+eval instance('aux')/d:v
+eval index('rep')
+eval index('none')
+eval property('version')

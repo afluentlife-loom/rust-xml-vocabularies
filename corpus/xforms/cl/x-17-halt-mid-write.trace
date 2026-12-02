@@ -1,0 +1,29 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g class="valid" s:id="title" s:key="title" s:label="T" visibility="visible"/></insert><insert parent="title"><svg:text s:id="title~t">a</svg:text></insert><insert parent="scene"><svg:g s:id="bad" s:key="bad" s:label="B"/></insert></frame>
+> activate bad
+= fatal xforms-binding-exception
+e DOMActivate bad
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+e xforms-value-changed title
+e xforms-valid title
+e xforms-enabled title
+e xforms-optional title
+e xforms-readwrite title
+e xforms-binding-exception action
+b 1 rebuilt=false
+  v v instance-1/r[1]/item[1]/@v
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><content id="title~t">w</content></frame>
+> set-value title zz
+= halted xforms-binding-exception
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"/>
+> eval d:item[1]/@v
+= w

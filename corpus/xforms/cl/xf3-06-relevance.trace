@@ -1,0 +1,13 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> perform-at d:n 2
+= done
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 1 rebuilt=false
+  v - instance-1/r[1]/n[1]
+  s kc instance-1/r[1]/c[1] relevant false

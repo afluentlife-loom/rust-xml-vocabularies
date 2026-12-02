@@ -1,0 +1,6 @@
+xf1 <xf:model><xf:instance><d:r><d:g><d:a>1</d:a><d:b/><d:c/></d:g></d:r></xf:instance><xf:bind nodeset='d:g'><xf:bind nodeset='d:c' calculate='../d:b + 1'/><xf:bind nodeset='d:b' calculate='../d:a * 2'/></xf:bind></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:g/d:a'>5</xf:setvalue></xf:trigger>
+eval d:g/d:c
+activate-label go
+eval d:g/d:b
+eval d:g/d:c

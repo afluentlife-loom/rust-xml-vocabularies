@@ -1,0 +1,114 @@
+[package]
+name = "weft-xpath-ir"
+description = "The CL engine's XPath IR in Rust: the exported wire form decoded and re-encoded, resolved into a plan, and evaluated over the xdm kernel."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+# The W3C-derived test data (25 MB: the QT3 universe, the oracle) stays in
+# the repository: tests' inputs, not the library's (cl plan-0655, plan-0648's
+# R-S1; NOTICE).
+exclude = ["tests/data/", "benches/data/"]
+
+[dependencies]
+xdm = { workspace = true }
+xdm-generated = { workspace = true }
+xquery-parser = { workspace = true }
+
+[features]
+# PARKED (ADMISSION.md; cl plan-0374, decision 621): XQuery 4.0 parity —
+# the XQuery reader and evaluator under 4.0 held to the qt4 corpus or the CL
+# oracle — serves no named host scenario (the scene / XForms runtime reads
+# XPath). Its test targets below build only with `--features parked', so no
+# green tier compiles them; the code they test stays.
+parked = []
+# The runtime XSLT compiler (plan-0039): src/xslt/, and fn:transform through
+# it. Off, the crate runs XPath and XQuery only and fn:transform is not yet.
+# UN-PARKED (ADMISSION.md; cl plan-0601, David's decision 1014): the
+# run-time XSLT compiler is the port's host-XSLT tier; in no default (the
+# device builds stay without it), and every green tier runs `--features xslt'.
+default = []
+xslt = []
+
+[[example]]
+name = "xslt"
+required-features = ["xslt"]
+
+# cl plan-0600: one XT-Speedo case through the run-time compiler (route A)
+[[example]]
+name = "speedo"
+required-features = ["xslt"]
+
+# cl plan-0635 (decisions 1056, 1104): route A as an XSLT polyfill's engine,
+# the module a page loads (wasm32-unknown-unknown) behind js/'s glue
+[[example]]
+name = "xslt_polyfill"
+crate-type = ["cdylib"]
+required-features = ["xslt"]
+
+# cl plan-0600: the allocation ratchet over the run-time compiler's paths,
+# in every tier's `--features xslt' set since cl plan-0601
+[[test]]
+name = "hot_paths_xslt_0600"
+required-features = ["xslt"]
+
+# cl plan-0601: the run-time compiler's default entry (XSLT 3.0 §2.3.4) and
+# its static parameters' types, the repairs the widened XSLT oracle found
+[[test]]
+name = "xslt_entry_0601"
+required-features = ["xslt"]
+
+# cl plan-0627 (decision 1057): the recursion bound, refused by name
+[[test]]
+name = "recursion_bound_0627"
+required-features = ["xslt"]
+
+[[test]]
+name = "positional_patterns_0630"
+required-features = ["xslt"]
+
+# cl plan-0637 (decision 1074): the tree walkers over a source a million deep
+[[test]]
+name = "tree_walkers_0637"
+required-features = ["xslt"]
+
+# cl plan-0637 (decision 1086): xsl:where-populated and the conditional in
+# the caller's output state
+[[test]]
+name = "output_state_0637"
+required-features = ["xslt"]
+
+# cl plan-0645 (decisions 1087, 1094): rule dispatch, positional access and
+# the joins' comparisons
+[[test]]
+name = "rule_dispatch_0645"
+required-features = ["xslt"]
+
+[[test]]
+name = "positional_access_0645"
+required-features = ["xslt"]
+
+[[test]]
+name = "comparisons_0645"
+required-features = ["xslt"]
+
+[[test]]
+name = "xquery_qt4_reads_40"
+required-features = ["parked"]
+
+[[test]]
+name = "xquery_40_grammar_0353"
+required-features = ["parked"]
+
+[[test]]
+name = "xquf_0368"
+required-features = ["parked"]
+
+[[test]]
+name = "generation_0368"
+required-features = ["parked"]
+
+[[test]]
+name = "expath_binary_0353"
+required-features = ["parked"]

@@ -1,0 +1,19 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-delete instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 1 rebuilt=true
+  d detached/i[?]
+> eval string-join(d:i, ',')
+= 2,3
+> eval index('rep')
+= 2

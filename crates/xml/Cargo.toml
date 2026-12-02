@@ -1,0 +1,20 @@
+[package]
+name = "weft-xml"
+description = "XPath 3.1, XQuery 3.1 and XSLT 3.0 in Rust: a command and the libraries under it, tested on the W3C suites"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+# The installed command (decision 1109): the crate-name prefix itself, written
+# by tools/crate-names.py with the package's name.
+[[bin]]
+name = "weft"
+path = "src/main.rs"
+
+[dependencies]
+# the port's own crates only — no crate from crates.io beyond theirs
+xdm = { workspace = true }
+xpath-ir = { workspace = true, features = ["xslt"] }
+xpath-parse = { workspace = true, features = ["xslt"] }

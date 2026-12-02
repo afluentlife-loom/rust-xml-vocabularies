@@ -1,0 +1,11 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> eval digest('abc', 'SHA-1', 'hex')
+= a9993e364706816aba3e25717850c26c9cd0d89d
+> eval digest('abc', 'SHA-256')
+= ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=
+> eval hmac('Jefe', 'what do ya want for nothing?', 'MD5', 'hex')
+= 750c783e6ab0b503eaa86e310a5db738

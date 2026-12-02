@@ -1,0 +1,2 @@
+xf1 <xf:model xmlns:xfc='urn:cl-xml-vocabularies:xforms-compiler'><xf:instance><d:r><d:a/></d:r></xf:instance><xf:bind id='k' nodeset='d:a' xfc:lens='cl-string'/></xf:model>
+body -

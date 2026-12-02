@@ -1,0 +1,4 @@
+# decision 462 (cl plan-0304): a model's XML Schema by its schema attribute (a schema elsewhere in the document) — Rust stage 1 refuses it at model creation
+xf3 <xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' id='s' targetNamespace='urn:intel-xf2-feed'><xs:element name='r'/></xs:schema><xf:model id='m' schema='#s'><xf:instance><d:r><d:item v='a'/></d:r></xf:instance></xf:model>
+body <xf:input id='title' ref='d:item[1]/@v'><xf:label>T</xf:label></xf:input>
+frame

@@ -1,0 +1,7 @@
+# XF1: Appendix C, a chain of calculates through the compiled edges
+xf1 <xf:model><xf:instance><d:r><d:a>1</d:a><d:b/><d:c/></d:r></xf:instance><xf:bind nodeset='d:c' calculate='../d:b + 1'/><xf:bind nodeset='d:b' calculate='../d:a * 2'/></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a'>5</xf:setvalue></xf:trigger>
+eval d:c
+activate-label go
+eval d:b
+eval d:c

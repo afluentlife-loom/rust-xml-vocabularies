@@ -1,0 +1,6 @@
+# decision 462 (cl plan-0304): submission, refused when used — a send action and a submit control
+xf3 <xf:model id='m'><xf:instance><d:r><d:item v='a'/></d:r></xf:instance><xf:submission id='sub' resource='urn:nowhere' method='post'/></xf:model>
+body <xf:trigger id='go'><xf:label>Go</xf:label><xf:send ev:event='DOMActivate' submission='sub'/></xf:trigger><xf:submit id='sb' submission='sub'><xf:label>Submit</xf:label></xf:submit>
+activate go
+activate sb
+eval d:item[1]/@v

@@ -1,0 +1,12 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-deselect c1
+e xforms-select c2
+m modal out c1
+m modal in c2

@@ -1,0 +1,42 @@
+{"format":"xquery-grammar-extension",
+"version":1,
+"extension":"xquery-update",
+"source":"src/xquery-update/grammar.lisp",
+"engine-revision":"8ae02873",
+"spec":"XQUF 3.0 Appendix A (W3C Working Group Note, 24 January 2017)",
+"rhs":"rendered from the term (TERM-TEXT): grammar.lisp carries no REC comment line",
+"bases":["xquery-31","xquery-40"],
+"deltas":[
+{"production":"ExprSingle","kind":"add-alternatives","terms":[["nt","InsertExpr"],["nt","DeleteExpr"],["nt","RenameExpr"],["nt","ReplaceExpr"],["nt","UpdatingFunctionCall"],["nt","CopyModifyExpr"]]},
+{"production":"Setter","kind":"add-alternatives","terms":[["nt","RevalidationDecl"]]},
+{"production":"AnnotatedDecl","kind":"replace-term","old":["star",["nt","Annotation"]],"new":["star",["alt",["nt","CompatibilityAnnotation"],["nt","Annotation"]]]},
+{"production":"CastExpr","kind":"insert-level","number":97,"level":"TransformWithExpr","suffix":["seq",["lit","transform"],["lit","with"],["lit","{"],["opt",["nt","Expr"]],["lit","}"]]}
+],
+"derived-xquery-31":[
+{"number":40,"name":"ExprSingle","id":"prod-xquery31-ExprSingle","rhs":"FLWORExpr | QuantifiedExpr | SwitchExpr | TypeswitchExpr | IfExpr | TryCatchExpr | OrExpr | InsertExpr | DeleteExpr | RenameExpr | ReplaceExpr | UpdatingFunctionCall | CopyModifyExpr","term":["alt",["nt","FLWORExpr"],["nt","QuantifiedExpr"],["nt","SwitchExpr"],["nt","TypeswitchExpr"],["nt","IfExpr"],["nt","TryCatchExpr"],["nt","OrExpr"],["nt","InsertExpr"],["nt","DeleteExpr"],["nt","RenameExpr"],["nt","ReplaceExpr"],["nt","UpdatingFunctionCall"],["nt","CopyModifyExpr"]]},
+{"number":8,"name":"Setter","id":"prod-xquery31-Setter","rhs":"BoundarySpaceDecl | DefaultCollationDecl | BaseURIDecl | ConstructionDecl | OrderingModeDecl | EmptyOrderDecl | CopyNamespacesDecl | DecimalFormatDecl | RevalidationDecl","term":["alt",["nt","BoundarySpaceDecl"],["nt","DefaultCollationDecl"],["nt","BaseURIDecl"],["nt","ConstructionDecl"],["nt","OrderingModeDecl"],["nt","EmptyOrderDecl"],["nt","CopyNamespacesDecl"],["nt","DecimalFormatDecl"],["nt","RevalidationDecl"]]},
+{"number":26,"name":"AnnotatedDecl","id":"prod-xquery31-AnnotatedDecl","rhs":"\"declare\" (CompatibilityAnnotation | Annotation)* (VarDecl | FunctionDecl)","term":["seq",["lit","declare"],["star",["alt",["nt","CompatibilityAnnotation"],["nt","Annotation"]]],["alt",["nt","VarDecl"],["nt","FunctionDecl"]]]},
+{"number":95,"name":"CastExpr","id":"prod-xquery31-CastExpr","rhs":"TransformWithExpr (\"cast\" \"as\" SingleType)?","term":["seq",["nt","TransformWithExpr"],["opt",["seq",["lit","cast"],["lit","as"],["nt","SingleType"]]]]},
+{"number":97,"name":"TransformWithExpr","id":"xquery-update-TransformWithExpr","rhs":"ArrowExpr (\"transform\" \"with\" \"{\" Expr? \"}\")?","term":["seq",["nt","ArrowExpr"],["opt",["seq",["lit","transform"],["lit","with"],["lit","{"],["opt",["nt","Expr"]],["lit","}"]]]]}
+],
+"derived-xquery-40":[
+{"number":40,"name":"ExprSingle","id":"prod-xquery31-ExprSingle","rhs":"FLWORExpr | QuantifiedExpr | SwitchExpr | TypeswitchExpr | IfExpr | TryCatchExpr | OrExpr | InsertExpr | DeleteExpr | RenameExpr | ReplaceExpr | UpdatingFunctionCall | CopyModifyExpr","term":["alt",["nt","FLWORExpr"],["nt","QuantifiedExpr"],["nt","SwitchExpr"],["nt","TypeswitchExpr"],["nt","IfExpr"],["nt","TryCatchExpr"],["nt","OrExpr"],["nt","InsertExpr"],["nt","DeleteExpr"],["nt","RenameExpr"],["nt","ReplaceExpr"],["nt","UpdatingFunctionCall"],["nt","CopyModifyExpr"]]},
+{"number":8,"name":"Setter","id":"prod-xquery31-Setter","rhs":"BoundarySpaceDecl | DefaultCollationDecl | BaseURIDecl | ConstructionDecl | OrderingModeDecl | EmptyOrderDecl | CopyNamespacesDecl | DecimalFormatDecl | RevalidationDecl","term":["alt",["nt","BoundarySpaceDecl"],["nt","DefaultCollationDecl"],["nt","BaseURIDecl"],["nt","ConstructionDecl"],["nt","OrderingModeDecl"],["nt","EmptyOrderDecl"],["nt","CopyNamespacesDecl"],["nt","DecimalFormatDecl"],["nt","RevalidationDecl"]]},
+{"number":26,"name":"AnnotatedDecl","id":"prod-xquery31-AnnotatedDecl","rhs":"\"declare\" (CompatibilityAnnotation | Annotation)* (VarDecl | FunctionDecl)","term":["seq",["lit","declare"],["star",["alt",["nt","CompatibilityAnnotation"],["nt","Annotation"]]],["alt",["nt","VarDecl"],["nt","FunctionDecl"]]]},
+{"number":33,"name":"CastExpr","id":"prod-xquery40-CastExpr","rhs":"TransformWithExpr (\"cast\" \"as\" CastTarget)?","term":["seq",["nt","TransformWithExpr"],["opt",["seq",["lit","cast"],["lit","as"],["nt","CastTarget"]]]]},
+{"number":97,"name":"TransformWithExpr","id":"xquery-update-TransformWithExpr","rhs":"PipelineExpr (\"transform\" \"with\" \"{\" Expr? \"}\")?","term":["seq",["nt","PipelineExpr"],["opt",["seq",["lit","transform"],["lit","with"],["lit","{"],["opt",["nt","Expr"]],["lit","}"]]]]}
+],
+"productions":[
+{"number":27,"name":"CompatibilityAnnotation","id":"xquery-update-CompatibilityAnnotation","rhs":"\"updating\"","term":["lit","updating"]},
+{"number":198,"name":"RevalidationDecl","id":"xquery-update-RevalidationDecl","rhs":"\"declare\" \"revalidation\" (\"strict\" | \"lax\" | \"skip\")","term":["seq",["lit","declare"],["lit","revalidation"],["alt",["lit","strict"],["lit","lax"],["lit","skip"]]]},
+{"number":199,"name":"InsertExprTargetChoice","id":"xquery-update-InsertExprTargetChoice","rhs":"(\"as\" (\"first\" | \"last\"))? \"into\" | \"after\" | \"before\"","term":["alt",["seq",["opt",["seq",["lit","as"],["alt",["lit","first"],["lit","last"]]]],["lit","into"]],["lit","after"],["lit","before"]]},
+{"number":200,"name":"InsertExpr","id":"xquery-update-InsertExpr","rhs":"\"insert\" (\"node\" | \"nodes\") SourceExpr InsertExprTargetChoice TargetExpr","term":["seq",["lit","insert"],["alt",["lit","node"],["lit","nodes"]],["nt","SourceExpr"],["nt","InsertExprTargetChoice"],["nt","TargetExpr"]]},
+{"number":201,"name":"DeleteExpr","id":"xquery-update-DeleteExpr","rhs":"\"delete\" (\"node\" | \"nodes\") TargetExpr","term":["seq",["lit","delete"],["alt",["lit","node"],["lit","nodes"]],["nt","TargetExpr"]]},
+{"number":202,"name":"ReplaceExpr","id":"xquery-update-ReplaceExpr","rhs":"\"replace\" (\"value\" \"of\")? \"node\" TargetExpr \"with\" ExprSingle","term":["seq",["lit","replace"],["opt",["seq",["lit","value"],["lit","of"]]],["lit","node"],["nt","TargetExpr"],["lit","with"],["nt","ExprSingle"]]},
+{"number":203,"name":"RenameExpr","id":"xquery-update-RenameExpr","rhs":"\"rename\" \"node\" TargetExpr \"as\" NewNameExpr","term":["seq",["lit","rename"],["lit","node"],["nt","TargetExpr"],["lit","as"],["nt","NewNameExpr"]]},
+{"number":204,"name":"SourceExpr","id":"xquery-update-SourceExpr","rhs":"ExprSingle","term":["nt","ExprSingle"]},
+{"number":205,"name":"TargetExpr","id":"xquery-update-TargetExpr","rhs":"ExprSingle","term":["nt","ExprSingle"]},
+{"number":206,"name":"NewNameExpr","id":"xquery-update-NewNameExpr","rhs":"ExprSingle","term":["nt","ExprSingle"]},
+{"number":207,"name":"UpdatingFunctionCall","id":"xquery-update-UpdatingFunctionCall","rhs":"\"invoke\" \"updating\" PrimaryExpr \"(\" (ExprSingle (\",\" ExprSingle)*)? \")\"","term":["seq",["lit","invoke"],["lit","updating"],["nt","PrimaryExpr"],["lit","("],["opt",["seq",["nt","ExprSingle"],["star",["seq",["lit",","],["nt","ExprSingle"]]]]],["lit",")"]]},
+{"number":208,"name":"CopyModifyExpr","id":"xquery-update-CopyModifyExpr","rhs":"\"copy\" \"$\" VarName \":=\" ExprSingle (\",\" \"$\" VarName \":=\" ExprSingle)* \"modify\" ExprSingle \"return\" ExprSingle","term":["seq",["lit","copy"],["lit","$"],["nt","VarName"],["lit",":="],["nt","ExprSingle"],["star",["seq",["lit",","],["lit","$"],["nt","VarName"],["lit",":="],["nt","ExprSingle"]]],["lit","modify"],["nt","ExprSingle"],["lit","return"],["nt","ExprSingle"]]}
+]}

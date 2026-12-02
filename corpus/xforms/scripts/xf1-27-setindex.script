@@ -1,0 +1,5 @@
+xf1 <xf:model><xf:instance><d:r><d:i/><d:i/></d:r></xf:instance></xf:model>
+body <xf:repeat id='rep' nodeset='d:i' startindex='2'><xf:output ref='.'/><xf:message ev:event='xforms-scroll-first'>first</xf:message></xf:repeat><xf:trigger><xf:label>go</xf:label><xf:setindex ev:event='DOMActivate' repeat='rep' index='0'/></xf:trigger>
+eval index('rep')
+activate-label go
+eval index('rep')

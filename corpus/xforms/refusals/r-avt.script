@@ -1,0 +1,4 @@
+# decision 462 (cl plan-0304): an SVG attribute value template — CL binds it as a host (stage 2), Rust stage 1 refuses it at model creation
+xf3 <xf:model id='m'><xf:instance><d:r><d:item v='a'/></d:r></xf:instance></xf:model>
+body <xf:input id='title' ref='d:item[1]/@v'><xf:label>T</xf:label></xf:input><svg:svg xmlns:svg='http://www.w3.org/2000/svg'><svg:rect width='{string-length(d:item[1]/@v)}'/></svg:svg>
+frame

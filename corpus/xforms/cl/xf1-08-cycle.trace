@@ -1,0 +1,4 @@
+> init
+= fatal xforms-compute-exception
+e xforms-model-construct model-1
+e xforms-compute-exception model-1

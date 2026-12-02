@@ -1,0 +1,31 @@
+[package]
+name = "weft-xquery-parser"
+description = "XQuery 3.1 and XPath 3.1 text read by a parser generated from the CL engine's grammar JSON, into the CL engine's IR (plan-0030; its own crate since plan-0032)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]
+xdm = { workspace = true }
+
+[features]
+# PARKED (ADMISSION.md; cl plan-0374, decision 621): XQuery 4.0 parity —
+# the XQuery reader and evaluator under 4.0 held to the qt4 corpus or the CL
+# oracle — serves no named host scenario (the scene / XForms runtime reads
+# XPath). Its test targets below build only with `--features parked', so no
+# green tier compiles them; the code they test stays.
+parked = []
+
+[[test]]
+name = "raw_40_0355"
+required-features = ["parked"]
+
+[[test]]
+name = "axes_40_0347"
+required-features = ["parked"]
+
+[[test]]
+name = "for_over_0366"
+required-features = ["parked"]

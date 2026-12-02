@@ -1,0 +1,39 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g class="valid" s:id="a" s:key="a" s:label="A" visibility="visible"/></insert><insert parent="a"><svg:text s:id="a~t">plain</svg:text></insert><insert parent="scene"><svg:g s:id="trigger" s:key="trigger" s:label="go"/></insert><insert parent="scene"><svg:g s:id="trigger-2" s:key="trigger-2" s:label="long"/></insert></frame>
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed a
+e xforms-valid a
+e xforms-enabled a
+e xforms-optional a
+e xforms-readwrite a
+b 1 rebuilt=false
+  v a instance-1/r[1]/a[1]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><content id="a~t">x&#133;&#8232;
+&lt;&amp;"y</content></frame>
+> activate-label long
+= true
+e DOMActivate trigger-2
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed a
+e xforms-invalid a
+e xforms-enabled a
+e xforms-optional a
+e xforms-readwrite a
+b 2 rebuilt=false
+  v a instance-1/r[1]/a[1]
+  s a instance-1/r[1]/a[1] valid false
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"><set id="a" name="class" value="invalid"/><content id="a~t">1234567891011121314151617181920</content></frame>

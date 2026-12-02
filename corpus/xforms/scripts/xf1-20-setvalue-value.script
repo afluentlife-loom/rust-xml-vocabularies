@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:a><d:x>in</d:x></d:a><d:b/></d:r></xf:instance></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:b' value='concat(../d:a/d:x, "!")'>content</xf:setvalue></xf:trigger>
+activate-label go
+eval d:b

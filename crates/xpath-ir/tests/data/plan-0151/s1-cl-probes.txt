@@ -1,0 +1,82 @@
+PIN $HOME/play/remote-gate/wt/ex-af67/
+CELL	sum#1/U/3.1	OK 2 double
+CELL	sum#1/U/4.0	OK 2 double
+CELL	sum#1/UN/3.1	OK 2 double
+CELL	sum#1/UN/4.0	OK 2 double
+CELL	sum#1/N/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#1/N/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#1/NN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#1/NN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#1/M/3.1	OK 6 double
+CELL	sum#1/M/4.0	OK 6 double
+CELL	sum#1/MN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#1/MN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#1/MD/3.1	OK 3.5 double
+CELL	sum#1/MD/4.0	OK 3.5 double
+CELL	sum#1/E/3.1	OK 0 integer
+CELL	sum#1/E/4.0	OK 0 integer
+CELL	sum#2/U/3.1	OK 2 double
+CELL	sum#2/U/4.0	OK 2 double
+CELL	sum#2/UN/3.1	OK 2 double
+CELL	sum#2/UN/4.0	OK 2 double
+CELL	sum#2/N/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#2/N/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#2/NN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#2/NN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#2/M/3.1	OK 6 double
+CELL	sum#2/M/4.0	OK 6 double
+CELL	sum#2/MN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#2/MN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	sum#2/MD/3.1	OK 3.5 double
+CELL	sum#2/MD/4.0	OK 3.5 double
+CELL	sum#2/E/3.1	OK abc untypedAtomic
+CELL	sum#2/E/4.0	OK abc untypedAtomic
+CELL	avg#1/U/3.1	OK 2 double
+CELL	avg#1/U/4.0	OK 2 double
+CELL	avg#1/UN/3.1	OK 2 double
+CELL	avg#1/UN/4.0	OK 2 double
+CELL	avg#1/N/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	avg#1/N/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	avg#1/NN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	avg#1/NN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	avg#1/M/3.1	OK 2 double
+CELL	avg#1/M/4.0	OK 2 double
+CELL	avg#1/MN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	avg#1/MN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	avg#1/MD/3.1	OK 1.75 double
+CELL	avg#1/MD/4.0	OK 1.75 double
+CELL	avg#1/E/3.1	OK ()
+CELL	avg#1/E/4.0	OK ()
+CELL	min#1/U/3.1	OK 2 double
+CELL	min#1/U/4.0	OK 2 double
+CELL	min#1/UN/3.1	OK 2 double
+CELL	min#1/UN/4.0	OK 2 double
+CELL	min#1/N/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	min#1/N/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	min#1/NN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	min#1/NN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	min#1/M/3.1	OK 1 double
+CELL	min#1/M/4.0	OK 1 integer
+CELL	min#1/MN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	min#1/MN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	min#1/MD/3.1	OK 1.5 double
+CELL	min#1/MD/4.0	OK 1.5 decimal
+CELL	min#1/E/3.1	OK ()
+CELL	min#1/E/4.0	OK ()
+CELL	max#1/U/3.1	OK 2 double
+CELL	max#1/U/4.0	OK 2 double
+CELL	max#1/UN/3.1	OK 2 double
+CELL	max#1/UN/4.0	OK 2 double
+CELL	max#1/N/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	max#1/N/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	max#1/NN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	max#1/NN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	max#1/M/3.1	OK 3 double
+CELL	max#1/M/4.0	OK 3 integer
+CELL	max#1/MN/3.1	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	max#1/MN/4.0	ERROR SIMPLE-ERROR err:FORG0001 — cannot cast xs:untypedAtomic "abc" to xs:double (fn:sum/avg/min/max cast every untypedAtomic operand to xs:double)
+CELL	max#1/MD/3.1	OK 2 double
+CELL	max#1/MD/4.0	OK 2 double
+CELL	max#1/E/3.1	OK ()
+CELL	max#1/E/4.0	OK ()
+isolation: this run wrote nothing to the primary cache or linked inputs

@@ -1,0 +1,13 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate go
+= unsupported submission
+e DOMActivate go
+> activate sb
+= unsupported submission
+e DOMActivate sb
+> eval d:item[1]/@v
+= a

@@ -1,0 +1,3 @@
+xf1 <xf:model id='m'><xf:instance><d:r/></xf:instance><xf:message ev:event='my-event'>got it</xf:message></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:dispatch ev:event='DOMActivate' name='my-event' targetid='m'/></xf:trigger>
+activate-label go

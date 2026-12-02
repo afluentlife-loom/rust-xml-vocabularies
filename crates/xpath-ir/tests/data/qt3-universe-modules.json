@@ -1,0 +1,396 @@
+{
+ "cases": {
+  "fn-function-lookup-760": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-005": [
+   {
+    "file": "fn/load-xquery-module/invalid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/invalid/module"
+   }
+  ],
+  "fn-load-xquery-module-006": [
+   {
+    "file": "fn/load-xquery-module/invalid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/invalid/module"
+   }
+  ],
+  "fn-load-xquery-module-007": [
+   {
+    "file": "fn/load-xquery-module/external-var-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-var/module"
+   }
+  ],
+  "fn-load-xquery-module-008": [
+   {
+    "file": "fn/load-xquery-module/external-var-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-var/module"
+   }
+  ],
+  "fn-load-xquery-module-009": [
+   {
+    "file": "fn/load-xquery-module/context-item-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/context-item/module"
+   }
+  ],
+  "fn-load-xquery-module-010": [
+   {
+    "file": "fn/load-xquery-module/context-item-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/context-item/module"
+   }
+  ],
+  "fn-load-xquery-module-011": [
+   {
+    "file": "fn/load-xquery-module/external-var-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-var/module"
+   }
+  ],
+  "fn-load-xquery-module-012": [
+   {
+    "file": "fn/load-xquery-module/dynamic-error-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/dynamic-error/module"
+   }
+  ],
+  "fn-load-xquery-module-013": [
+   {
+    "file": "fn/load-xquery-module/dynamic-error-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/dynamic-error/module"
+   }
+  ],
+  "fn-load-xquery-module-014": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-015": [
+   {
+    "file": "fn/load-xquery-module/external-var-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-var/module"
+   }
+  ],
+  "fn-load-xquery-module-018": [
+   {
+    "file": "fn/load-xquery-module/functions-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/functions/module"
+   }
+  ],
+  "fn-load-xquery-module-019": [
+   {
+    "file": "fn/load-xquery-module/functions2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/functions/module"
+   }
+  ],
+  "fn-load-xquery-module-020": [
+   {
+    "file": "fn/load-xquery-module/external-vars-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-021": [
+   {
+    "file": "fn/load-xquery-module/external-vars-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-022": [
+   {
+    "file": "fn/load-xquery-module/import-func-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import-func/module"
+   },
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-023": [
+   {
+    "file": "fn/load-xquery-module/import-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import/module"
+   },
+   {
+    "file": "prod/ModuleImport/module1-lib.xq",
+    "uri": "http://www.w3.org/TestModules/module1"
+   },
+   {
+    "file": "prod/ModuleImport/module2-lib.xq",
+    "uri": "http://www.w3.org/TestModules/module2"
+   }
+  ],
+  "fn-load-xquery-module-024": [
+   {
+    "file": "fn/load-xquery-module/import-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import/module"
+   },
+   {
+    "file": "prod/ModuleImport/module1-lib.xq",
+    "uri": "http://www.w3.org/TestModules/module1"
+   },
+   {
+    "file": "prod/ModuleImport/module2-lib.xq",
+    "uri": "http://www.w3.org/TestModules/module2"
+   }
+  ],
+  "fn-load-xquery-module-025": [
+   {
+    "file": "fn/load-xquery-module/import-vars-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import-vars/module"
+   },
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-026": [
+   {
+    "file": "fn/load-xquery-module/import-vars2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import-vars/module"
+   },
+   {
+    "file": "fn/load-xquery-module/external-vars2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-027": [
+   {
+    "file": "fn/load-xquery-module/import2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import/module"
+   },
+   {
+    "file": "fn/load-xquery-module/middle-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/middle/module"
+   },
+   {
+    "file": "fn/load-xquery-module/external-vars2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-028": [
+   {
+    "file": "fn/load-xquery-module/import-vars3-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import-vars/module"
+   },
+   {
+    "file": "fn/load-xquery-module/external-vars-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-029": [
+   {
+    "file": "fn/load-xquery-module/import-self-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/import-self/module"
+   }
+  ],
+  "fn-load-xquery-module-030": [
+   {
+    "file": "prod/ModuleImport/test1c1-lib.xq",
+    "uri": "http://www.w3.org/TestModules/test1"
+   },
+   {
+    "file": "prod/ModuleImport/test2c1-lib.xq",
+    "uri": "http://www.w3.org/TestModules/test2"
+   }
+  ],
+  "fn-load-xquery-module-033": [
+   {
+    "file": "fn/load-xquery-module/external-vars-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-034": [
+   {
+    "file": "fn/load-xquery-module/external-vars-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/external-vars/module"
+   }
+  ],
+  "fn-load-xquery-module-035": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   },
+   {
+    "file": "fn/load-xquery-module/load-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/load/module"
+   }
+  ],
+  "fn-load-xquery-module-036": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   },
+   {
+    "file": "fn/load-xquery-module/load-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/load/module"
+   }
+  ],
+  "fn-load-xquery-module-037": [
+   {
+    "file": "fn/load-xquery-module/load-self-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/load-self/module"
+   }
+  ],
+  "fn-load-xquery-module-040": [
+   {
+    "file": "fn/load-xquery-module/decimal-format-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/decimal-format/module"
+   }
+  ],
+  "fn-load-xquery-module-041": [
+   {
+    "file": "fn/load-xquery-module/empty-least-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/functions/module"
+   }
+  ],
+  "fn-load-xquery-module-042": [
+   {
+    "file": "fn/load-xquery-module/empty-greatest-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/functions/module"
+   }
+  ],
+  "fn-load-xquery-module-045": [
+   {
+    "file": "fn/load-xquery-module/boundary-space1-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/functions/module"
+   }
+  ],
+  "fn-load-xquery-module-046": [
+   {
+    "file": "fn/load-xquery-module/boundary-space2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/functions/module"
+   }
+  ],
+  "fn-load-xquery-module-060": [
+   {
+    "file": "fn/load-xquery-module/context-item2-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/context-item/module"
+   }
+  ],
+  "fn-load-xquery-module-061": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-062": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-063": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-064": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-065": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-066": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-067": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-068": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-069": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-070": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-071": [
+   {
+    "file": "fn/load-xquery-module/main-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/main/module"
+   }
+  ],
+  "fn-load-xquery-module-072": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-073": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-074": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ],
+  "fn-load-xquery-module-915": [
+   {
+    "file": "fn/load-xquery-module/valid-module.xqm",
+    "uri": "http://www.w3.org/fots/fn/load-xquery-module/valid/module"
+   }
+  ]
+ },
+ "corpus": "qt3tests-83993587711d",
+ "files": {
+  "fn/load-xquery-module/boundary-space1-module.xqm": "xquery version \"3.1\";\n\nmodule namespace local = \"http://www.w3.org/fots/fn/load-xquery-module/functions/module\";\n\ndeclare boundary-space strip;\n\ndeclare function local:func($str as xs:string) {\n    <a>  {$str}  </a>\n};\n",
+  "fn/load-xquery-module/boundary-space2-module.xqm": "xquery version \"3.1\";\n\nmodule namespace local = \"http://www.w3.org/fots/fn/load-xquery-module/functions/module\";\n\ndeclare boundary-space preserve;\n\ndeclare function local:func($str as xs:string) {\n    <a>  {$str}  </a>\n};\n",
+  "fn/load-xquery-module/context-item-module.xqm": "xquery version \"3.1\";\n\nmodule namespace cim = \"http://www.w3.org/fots/fn/load-xquery-module/context-item/module\";\n\ndeclare variable $cim:context := .;\n\ndeclare function cim:get-context-child() as node()* {\n    $cim:context/child::node()\n};",
+  "fn/load-xquery-module/context-item2-module.xqm": "xquery version \"3.1\";\n\nmodule namespace cim = \"http://www.w3.org/fots/fn/load-xquery-module/context-item/module\";\n\ndeclare context item as node() external;\n\ndeclare variable $cim:context := .;\n\ndeclare function cim:get-context-child() as node()* {\n    $cim:context/child::node()\n};\n",
+  "fn/load-xquery-module/decimal-format-module.xqm": "xquery version \"3.1\";\n\nmodule namespace local = \"http://www.w3.org/fots/fn/load-xquery-module/decimal-format/module\";\n\ndeclare decimal-format local:de decimal-separator = \",\" grouping-separator = \".\"; \n\ndeclare variable $local:locale external := \"local:de\";\n\ndeclare function local:func($i) {\n   format-number($i, \"#.###,##\", $local:locale)\n};\n\n",
+  "fn/load-xquery-module/dynamic-error-module.xqm": "xquery version \"3.1\";\n\nmodule namespace dem = \"http://www.w3.org/fots/fn/load-xquery-module/dynamic-error/module\";\n\ndeclare variable $dem:cause-dynamic-error :=   map {\n    xs:date(\"2015-02-01\") : \"no timezone date\",\n    xs:date(\"2015-02-01+01:00\") : \"timezone date\",\n    xs:dateTime(\"2015-02-01T12:28:00.000\") : \"no timezone time\",\n    xs:dateTime(\"2015-02-01T12:28:00.000+01:00\") : \"timezone time\",\n    \"a\" : 10 div (if (current-date() lt xs:date('1900-01-01')) then 1 else 0)\n};\n\ndeclare function dem:placeholder() {\n    <placeholder/>\n};",
+  "fn/load-xquery-module/empty-greatest-module.xqm": "xquery version \"3.1\";\n\nmodule namespace local = \"http://www.w3.org/fots/fn/load-xquery-module/functions/module\";\n\ndeclare default order empty greatest;\n\ndeclare function local:func($seq as item()*) {\n    for $i in 1 to 5\n    let $x := subsequence($seq, $i, 1)\n    order by $x\n    return count($x)\n};\n",
+  "fn/load-xquery-module/empty-least-module.xqm": "xquery version \"3.1\";\n\nmodule namespace local = \"http://www.w3.org/fots/fn/load-xquery-module/functions/module\";\n\ndeclare default order empty least;\n\ndeclare function local:func($seq as item()*) {\n    for $i in 1 to 5\n    let $x := subsequence($seq, $i, 1)\n    order by $x\n    return count($x)\n};\n",
+  "fn/load-xquery-module/external-var-module.xqm": "xquery version \"3.1\";\n\nmodule namespace evm = \"http://www.w3.org/fots/fn/load-xquery-module/external-var/module\";\n\ndeclare variable $evm:var1 as xs:string external;\n\ndeclare function evm:get-var1() as xs:string {\n    $evm:var1\n};",
+  "fn/load-xquery-module/external-vars-module.xqm": "xquery version \"3.1\";\n\nmodule namespace evm = \"http://www.w3.org/fots/fn/load-xquery-module/external-vars/module\";\n\ndeclare variable $evm:var1 as xs:string external := \"this\";\ndeclare variable $evm:var2 as xs:integer external := 11;\ndeclare variable $evm:var3 as map(*) external;\ndeclare variable $evm:var4 as xs:string := \"that\";\n\ndeclare function evm:get-var1() as xs:string {\n    $evm:var1\n};\ndeclare function evm:get-var2() as xs:integer {\n    $evm:var2\n};",
+  "fn/load-xquery-module/external-vars2-module.xqm": "xquery version \"3.1\";\n\nmodule namespace evm = \"http://www.w3.org/fots/fn/load-xquery-module/external-vars/module\";\n\ndeclare variable $evm:var1 as xs:string external := \"this\";",
+  "fn/load-xquery-module/functions-module.xqm": "xquery version \"3.1\";\n\nmodule namespace vm = \"http://www.w3.org/fots/fn/load-xquery-module/functions/module\";\n\ndeclare function vm:func1() {\n    \"func1\"\n};\n\ndeclare function vm:func2() {\n    \"func2\"\n};",
+  "fn/load-xquery-module/functions2-module.xqm": "xquery version \"3.1\";\n\nmodule namespace vm = \"http://www.w3.org/fots/fn/load-xquery-module/functions/module\";\n\ndeclare function vm:func1() {\n    \"func1\"\n};\n\ndeclare function vm:func1($string) {\n    \"func1\"||$string\n};\n\ndeclare function vm:func2() {\n    \"func2\"\n};\n\ndeclare function vm:func2($string as xs:string) {\n    $string\n};",
+  "fn/load-xquery-module/import-func-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import-func/module\";\n\nimport module namespace vm = \"http://www.w3.org/fots/fn/load-xquery-module/valid/module\"; \n\ndeclare function imp:func1() {\n    \"func1\"\n};",
+  "fn/load-xquery-module/import-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import/module\";\n\nimport module namespace mod1=\"http://www.w3.org/TestModules/module1\"; \nimport module namespace mod2=\"http://www.w3.org/TestModules/module2\"; ",
+  "fn/load-xquery-module/import-self-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import-self/module\";\n\nimport module \"http://www.w3.org/fots/fn/load-xquery-module/import-self/module\"; \n\ndeclare variable $imp:var1 as xs:string := \"this\";",
+  "fn/load-xquery-module/import-vars-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import-vars/module\";\n\nimport module namespace vm = \"http://www.w3.org/fots/fn/load-xquery-module/valid/module\"; ",
+  "fn/load-xquery-module/import-vars2-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import-vars/module\";\n\nimport module namespace evm = \"http://www.w3.org/fots/fn/load-xquery-module/external-vars/module\"; \n\ndeclare variable $imp:var1 as xs:string := $evm:var1;",
+  "fn/load-xquery-module/import-vars3-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import-vars/module\";\n\nimport module namespace evm = \"http://www.w3.org/fots/fn/load-xquery-module/external-vars/module\"; \n\ndeclare function imp:and() as xs:string {\n    concat($evm:var1, ' and ', $evm:var4)\n};",
+  "fn/load-xquery-module/import2-module.xqm": "xquery version \"3.1\";\n\nmodule namespace imp = \"http://www.w3.org/fots/fn/load-xquery-module/import/module\";\n\nimport module namespace mid = \"http://www.w3.org/fots/fn/load-xquery-module/middle/module\"; \n\ndeclare variable $imp:var1 as xs:string := $mid:var1;",
+  "fn/load-xquery-module/invalid-module.xqm": "xquery version \"3.1\";\n\nmodule namespace im = \"http://www.w3.org/fots/fn/load-xquery-module/invalid/module\";\n\ninavlid:module/junk\n",
+  "fn/load-xquery-module/load-module.xqm": "xquery version \"3.1\";\n\nmodule namespace evm = \"http://www.w3.org/fots/fn/load-xquery-module/load/module\";\n\ndeclare variable $evm:var1 as xs:string := \"this\";\ndeclare variable $evm:var2 as xs:integer := 11;\ndeclare variable $evm:var3 as map(*) := \nload-xquery-module(\"http://www.w3.org/fots/fn/load-xquery-module/valid/module\");\n\ndeclare function evm:get-var1() as xs:string {\n    $evm:var1\n};\ndeclare function evm:get-var2() as xs:integer {\n    $evm:var2\n};",
+  "fn/load-xquery-module/load-self-module.xqm": "xquery version \"3.1\";\n\nmodule namespace test = \"http://www.w3.org/fots/fn/load-xquery-module/load-self/module\";\n\ndeclare variable $test:b as xs:boolean external;  \ndeclare variable $test:var1 := \nif ($test:b eq true()) then\nload-xquery-module(\"http://www.w3.org/fots/fn/load-xquery-module/load-self/module\", \nmap {\"variables\" : map { QName(\"http://www.w3.org/fots/fn/load-xquery-module/load-self/module\", \"b\") : false()}})\nelse \"end\";\n",
+  "fn/load-xquery-module/main-module.xqm": "xquery version \"3.1\";\n\nmodule namespace main = \"http://www.w3.org/fots/fn/load-xquery-module/main/module\";\n\ndeclare variable $main:var1 as xs:string external := \"var1\";\n\n\"query body\"",
+  "fn/load-xquery-module/middle-module.xqm": "xquery version \"3.1\";\n\nmodule namespace mid = \"http://www.w3.org/fots/fn/load-xquery-module/middle/module\";\n\nimport module namespace evm=\"http://www.w3.org/fots/fn/load-xquery-module/external-vars/module\"; \n\ndeclare variable $mid:var1 as xs:string := $evm:var1;",
+  "fn/load-xquery-module/valid-module.xqm": "xquery version \"3.1\";\n\nmodule namespace vm = \"http://www.w3.org/fots/fn/load-xquery-module/valid/module\";\n\ndeclare variable $vm:var1 := \"var1\";\ndeclare variable $vm:var2 := \"var2\";\ndeclare %private variable $vm:var3 := \"var3\";\n\ndeclare function vm:func1() {\n    \"func1\"\n};\n\ndeclare function vm:func2() {\n    \"func2\"\n};\n\ndeclare %private function vm:func3() {\n    \"func3\"\n};",
+  "prod/ModuleImport/module1-lib.xq": "(:*******************************************************:)\n(: Test: module1-lib.xq                                  :)\n(: Written By: Carmelo Montanez                         :)\n(: Date: 2006/07/13                                     :)\n(: Purpose: Library module with function                :)\n(:*******************************************************:)\n\nmodule namespace mod1=\"http://www.w3.org/TestModules/module1\";\n\nimport module namespace mod2=\"http://www.w3.org/TestModules/module2\";\n\ndeclare function mod1:x() {\"x\", mod2:y(), \"x\"};",
+  "prod/ModuleImport/module2-lib.xq": "(:*******************************************************:)\n(: Test: module2-lib.xq                                  :)\n(: Written By: Carmelo Montanez                         :)\n(: Date: 2006/07/13                                     :)\n(: Purpose: Library module with function called by another module.:)\n(:*******************************************************:)\n\nmodule namespace mod2=\"http://www.w3.org/TestModules/module2\";\n\ndeclare function mod2:y() {\"y\"};",
+  "prod/ModuleImport/test1c1-lib.xq": "(:*******************************************************:)\n(: Test: test1c1-lib.xq                                  :)\n(: Written By: Mary Holstege                             :)\n(: Date: 2005/12/05 14:47:00                             :)\n(: Purpose: Circular import test                         :)\n(:*******************************************************:)\n\nmodule namespace test1=\"http://www.w3.org/TestModules/test1\";\n\n(: start-insert :)\nimport module namespace test2=\"http://www.w3.org/TestModules/test2\";\n(: end-insert :)\n\ndeclare function test1:ok ()\n{\n   \"ok\"\n};\n",
+  "prod/ModuleImport/test2c1-lib.xq": "(:*******************************************************:)\n(: Test: test2c1-lib.xq                                  :)\n(: Written By: Mary Holstege                             :)\n(: Date: 2005/12/05 14:47:00                             :)\n(: Purpose: Circular import test                         :)\n(:*******************************************************:)\n\nmodule namespace test2=\"http://www.w3.org/TestModules/test2\";\n\n(: start-insert :)\nimport module namespace test1=\"http://www.w3.org/TestModules/test1\";\n(: end-insert :)\n\ndeclare function test2:ok ()\n{\n   \"ok\"\n};\n"
+ },
+ "format": "qt3-universe-modules"
+}

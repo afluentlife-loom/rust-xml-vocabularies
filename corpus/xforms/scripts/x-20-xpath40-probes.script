@@ -1,0 +1,32 @@
+# cl plan-0342 (redone by plan-0344): plan-0342's probes but fn:round#3 (the port's booked
+# residue) as a host's probes of x-11's form read under XPath 4.0, each string-joined
+language 4.0
+xf3 <xf:model id='m'><xf:instance><d:r><d:item v='a'/><d:item v='b'/></d:r></xf:instance><xf:bind nodeset='d:item/@v' required="../@q = '1'" readonly="../@ro = '1'" relevant="not(../@ir = '1')"/></xf:model>
+body <xf:input id='title' ref='d:item[1]/@v'><xf:label>T</xf:label></xf:input><xf:trigger id='del'><xf:label>D</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:item' at='1'/></xf:trigger><xf:trigger id='bad'><xf:label>B</xf:label><xf:insert ev:event='DOMActivate' nodeset="d:item[1 div 'a']"/></xf:trigger>
+eval string-join((1 + 2) ! string(.), ' ; ')
+eval string-join((string(d:item[1]/@v)) ! string(.), ' ; ')
+eval string-join((count(d:item)) ! string(.), ' ; ')
+eval string-join((nosuch()) ! string(.), ' ; ')
+eval string-join((0x1F + 1) ! string(.), ' ; ')
+eval string-join((1_000 + 1) ! string(.), ' ; ')
+eval string-join((fn { . + 1 }(2)) ! string(.), ' ; ')
+eval string-join((fn($x) { $x + 1 }(2)) ! string(.), ' ; ')
+eval string-join((substring('abcde', start := 2)) ! string(.), ' ; ')
+eval string-join((string-join(('a', 'b'), separator := '-')) ! string(.), ' ; ')
+eval string-join((local-name-from-QName(#xs:integer)) ! string(.), ' ; ')
+eval string-join((count(d:item[1]/following-sibling-or-self::*)) ! string(.), ' ; ')
+eval string-join(({ 'a': 1 }?a) ! string(.), ' ; ')
+eval string-join(((1, 2) =!> string()) ! string(.), ' ; ')
+eval string-join(('abc' -> string-length(.)) ! string(.), ' ; ')
+eval string-join((count(map { map { 'a': 1 }, map { 'b': 2 } }?*)) ! string(.), ' ; ')
+eval string-join(('a' instance of enum('a', 'b')) ! string(.), ' ; ')
+eval string-join((1 instance of (xs:string | xs:integer)) ! string(.), ' ; ')
+eval string-join((d:item[1]/@v -> string(.)) ! string(.), ' ; ')
+eval string-join((fn { string(@v) }(d:item[2])) ! string(.), ' ; ')
+eval string-join((0.1e0 eq 0.1) ! string(.), ' ; ')
+eval string-join((xs:untypedAtomic('1.00000000000000000001') = 1) ! string(.), ' ; ')
+eval string-join((function($x as xs:decimal) { $x }(1.5e0)) ! string(.), ' ; ')
+eval string-join((characters('ab')) ! string(.), ' ; ')
+eval string-join((foot((1, 2, 3))) ! string(.), ' ; ')
+eval string-join((is-NaN(1)) ! string(.), ' ; ')
+eval string-join((count-non-empty(d:item/@v) + 0x0) ! string(.), ' ; ')

@@ -1,0 +1,9 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> state d:g
+= relevant=true readonly=false required=true valid=false validity=invalid
+> state d:g/d:a
+= relevant=true readonly=false required=false valid=true validity=valid

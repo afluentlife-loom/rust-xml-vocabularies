@@ -1,0 +1,5 @@
+xf1 <xf:model><xf:instance><d:r><d:a/><d:b/></d:r></xf:instance><xf:bind id='ka' nodeset='d:a' readonly='true()'/><xf:bind id='kb' nodeset='d:b'/></xf:model>
+body -
+write ka x
+write kb y
+value kb

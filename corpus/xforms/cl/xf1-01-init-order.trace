@@ -1,0 +1,14 @@
+> init
+= ok
+e xforms-model-construct m1
+e xforms-model-construct m2
+e xforms-model-construct-done m1
+e xforms-model-construct-done m2
+e xforms-ready m1
+e xforms-ready m2
+m modal c1
+m modal c2
+m modal cd1
+m modal cd2
+m modal r1
+m modal r2

@@ -1,0 +1,59 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> eval string-join((1 + 2) ! string(.), ' ; ')
+= 3
+> eval string-join((string(d:item[1]/@v)) ! string(.), ' ; ')
+= a
+> eval string-join((count(d:item)) ! string(.), ' ; ')
+= 2
+> eval string-join((nosuch()) ! string(.), ' ; ')
+= unsupported a function the engine does not have
+> eval string-join((0x1F + 1) ! string(.), ' ; ')
+= 32
+> eval string-join((1_000 + 1) ! string(.), ' ; ')
+= 1001
+> eval string-join((fn { . + 1 }(2)) ! string(.), ' ; ')
+= 3
+> eval string-join((fn($x) { $x + 1 }(2)) ! string(.), ' ; ')
+= 3
+> eval string-join((substring('abcde', start := 2)) ! string(.), ' ; ')
+= bcde
+> eval string-join((string-join(('a', 'b'), separator := '-')) ! string(.), ' ; ')
+= a-b
+> eval string-join((local-name-from-QName(#xs:integer)) ! string(.), ' ; ')
+= integer
+> eval string-join((count(d:item[1]/following-sibling-or-self::*)) ! string(.), ' ; ')
+= 2
+> eval string-join(({ 'a': 1 }?a) ! string(.), ' ; ')
+= 1
+> eval string-join(((1, 2) =!> string()) ! string(.), ' ; ')
+= 1 ; 2
+> eval string-join(('abc' -> string-length(.)) ! string(.), ' ; ')
+= 3
+> eval string-join((count(map { map { 'a': 1 }, map { 'b': 2 } }?*)) ! string(.), ' ; ')
+= 2
+> eval string-join(('a' instance of enum('a', 'b')) ! string(.), ' ; ')
+= true
+> eval string-join((1 instance of (xs:string | xs:integer)) ! string(.), ' ; ')
+= true
+> eval string-join((d:item[1]/@v -> string(.)) ! string(.), ' ; ')
+= a
+> eval string-join((fn { string(@v) }(d:item[2])) ! string(.), ' ; ')
+= b
+> eval string-join((0.1e0 eq 0.1) ! string(.), ' ; ')
+= false
+> eval string-join((xs:untypedAtomic('1.00000000000000000001') = 1) ! string(.), ' ; ')
+= false
+> eval string-join((function($x as xs:decimal) { $x }(1.5e0)) ! string(.), ' ; ')
+= 1.5
+> eval string-join((characters('ab')) ! string(.), ' ; ')
+= a ; b
+> eval string-join((foot((1, 2, 3))) ! string(.), ' ; ')
+= 3
+> eval string-join((is-NaN(1)) ! string(.), ' ; ')
+= false
+> eval string-join((count-non-empty(d:item/@v) + 0x0) ! string(.), ' ; ')
+= 2

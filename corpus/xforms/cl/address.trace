@@ -1,0 +1,494 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g s:id="steps" s:key="steps"/></insert><insert parent="steps"><svg:g s:id="ask-country" s:key="ask-country" visibility="visible"/></insert><insert parent="ask-country"><svg:g class="invalid required" s:id="country" s:key="country" s:label="Country" visibility="visible"/></insert><insert parent="country"><svg:text s:id="country~t"/></insert><insert parent="ask-country"><svg:g class="valid readonly" s:id="addressingFor" s:key="addressingFor" s:label="Addressing for" visibility="hidden"/></insert><insert parent="addressingFor"><svg:text s:id="addressingFor~t"/></insert><insert parent="ask-country"><svg:g class="valid readonly" s:id="continue" s:key="continue" s:label="Next: " visibility="hidden"/></insert><insert parent="steps"><svg:g s:id="address-AU" s:key="address-AU" visibility="hidden"/></insert><insert parent="address-AU"><svg:g s:id="backAU" s:key="backAU" s:label="Country"/></insert><insert parent="address-AU"><svg:g class="invalid required" s:id="nameAU" s:key="nameAU" s:label="Name" visibility="visible"/></insert><insert parent="nameAU"><svg:text s:id="nameAU~t"/></insert><insert parent="address-AU"><svg:g class="valid" s:id="kindAU" s:key="kindAU" s:label="Kind of address" visibility="visible"/></insert><insert parent="kindAU"><svg:text s:id="kindAU~t">false</svg:text></insert><insert parent="address-AU"><svg:g s:id="mapAU" s:key="mapAU" s:label="Find the place on a map"/></insert><insert parent="address-AU"><svg:g class="valid" s:id="propertyAU" s:key="propertyAU" s:label="Property name, if it has one" visibility="hidden"/></insert><insert parent="propertyAU"><svg:text s:id="propertyAU~t"/></insert><insert parent="address-AU"><svg:g class="invalid required" s:id="streetAU" s:key="streetAU" s:label="Street address" visibility="visible"/></insert><insert parent="streetAU"><svg:text s:id="streetAU~t"/></insert><insert parent="address-AU"><svg:g class="invalid required" s:id="suburb" s:key="suburb" s:label="Suburb or locality" visibility="visible"/></insert><insert parent="suburb"><svg:text s:id="suburb~t"/></insert><insert parent="address-AU"><svg:g class="invalid required" s:id="state" s:key="state" s:label="State" visibility="visible"/></insert><insert parent="state"><svg:text s:id="state~t"/></insert><insert parent="address-AU"><svg:g class="invalid required" s:id="postcodeAU" s:key="postcodeAU" s:label="Postcode" visibility="visible"/></insert><insert parent="postcodeAU"><svg:text s:id="postcodeAU~t"/></insert><insert parent="address-AU"><svg:g class="valid" s:id="landAU" s:key="landAU" s:label="Land title, such as Esperance Location 1514" visibility="hidden"/></insert><insert parent="landAU"><svg:text s:id="landAU~t"/></insert><insert parent="address-AU"><svg:g class="valid" s:id="coordinatesAU" s:key="coordinatesAU" s:label="Coordinates, as Maps copies them (33.62503° S, 121.64822° E)" visibility="hidden"/></insert><insert parent="coordinatesAU"><svg:text s:id="coordinatesAU~t"/></insert><insert parent="address-AU"><svg:g class="valid readonly" s:id="readingAU" s:key="readingAU" s:label="Read as" visibility="hidden"/></insert><insert parent="readingAU"><svg:text s:id="readingAU~t">Latitude , longitude </svg:text></insert><insert parent="address-AU"><svg:g class="valid readonly" s:id="writtenAU" s:key="writtenAU" s:label="As it will be written" visibility="hidden"/></insert><insert parent="writtenAU"><svg:text s:id="writtenAU~t"/></insert><insert parent="steps"><svg:g s:id="address-US" s:key="address-US" visibility="hidden"/></insert><insert parent="address-US"><svg:g s:id="backUS" s:key="backUS" s:label="Country"/></insert><insert parent="address-US"><svg:g class="invalid required" s:id="nameUS" s:key="nameUS" s:label="Name" visibility="visible"/></insert><insert parent="nameUS"><svg:text s:id="nameUS~t"/></insert><insert parent="address-US"><svg:g class="invalid required" s:id="streetUS" s:key="streetUS" s:label="Street address" visibility="visible"/></insert><insert parent="streetUS"><svg:text s:id="streetUS~t"/></insert><insert parent="address-US"><svg:g class="invalid required" s:id="city" s:key="city" s:label="City" visibility="visible"/></insert><insert parent="city"><svg:text s:id="city~t"/></insert><insert parent="address-US"><svg:g class="invalid required" s:id="stateUS" s:key="stateUS" s:label="State" visibility="visible"/></insert><insert parent="stateUS"><svg:text s:id="stateUS~t"/></insert><insert parent="address-US"><svg:g class="invalid required" s:id="zip" s:key="zip" s:label="ZIP code" visibility="visible"/></insert><insert parent="zip"><svg:text s:id="zip~t"/></insert><insert parent="address-US"><svg:g class="valid readonly" s:id="writtenUS" s:key="writtenUS" s:label="As it will be written" visibility="hidden"/></insert><insert parent="writtenUS"><svg:text s:id="writtenUS~t"/></insert><insert parent="steps"><svg:g s:id="address-GB" s:key="address-GB" visibility="hidden"/></insert><insert parent="address-GB"><svg:g s:id="backGB" s:key="backGB" s:label="Country"/></insert><insert parent="address-GB"><svg:g class="invalid required" s:id="nameGB" s:key="nameGB" s:label="Name" visibility="visible"/></insert><insert parent="nameGB"><svg:text s:id="nameGB~t"/></insert><insert parent="address-GB"><svg:g class="invalid required" s:id="streetGB" s:key="streetGB" s:label="Street address" visibility="visible"/></insert><insert parent="streetGB"><svg:text s:id="streetGB~t"/></insert><insert parent="address-GB"><svg:g class="invalid required" s:id="town" s:key="town" s:label="Post town" visibility="visible"/></insert><insert parent="town"><svg:text s:id="town~t"/></insert><insert parent="address-GB"><svg:g class="invalid required" s:id="postcodeGB" s:key="postcodeGB" s:label="Postcode" visibility="visible"/></insert><insert parent="postcodeGB"><svg:text s:id="postcodeGB~t"/></insert><insert parent="address-GB"><svg:g class="valid readonly" s:id="writtenGB" s:key="writtenGB" s:label="As it will be written" visibility="hidden"/></insert><insert parent="writtenGB"><svg:text s:id="writtenGB~t"/></insert><insert parent="steps"><svg:g s:id="address-JP" s:key="address-JP" visibility="hidden"/></insert><insert parent="address-JP"><svg:g s:id="backJP" s:key="backJP" s:label="Country"/></insert><insert parent="address-JP"><svg:g class="invalid required" s:id="postcodeJP" s:key="postcodeJP" s:label="Postal code 〒" visibility="visible"/></insert><insert parent="postcodeJP"><svg:text s:id="postcodeJP~t"/></insert><insert parent="address-JP"><svg:g class="invalid required" s:id="prefecture" s:key="prefecture" s:label="Prefecture" visibility="visible"/></insert><insert parent="prefecture"><svg:text s:id="prefecture~t"/></insert><insert parent="address-JP"><svg:g class="invalid required" s:id="cityJP" s:key="cityJP" s:label="City, ward or town" visibility="visible"/></insert><insert parent="cityJP"><svg:text s:id="cityJP~t"/></insert><insert parent="address-JP"><svg:g class="invalid required" s:id="streetJP" s:key="streetJP" s:label="Street address" visibility="visible"/></insert><insert parent="streetJP"><svg:text s:id="streetJP~t"/></insert><insert parent="address-JP"><svg:g class="invalid required" s:id="nameJP" s:key="nameJP" s:label="Name" visibility="visible"/></insert><insert parent="nameJP"><svg:text s:id="nameJP~t"/></insert><insert parent="address-JP"><svg:g class="valid readonly" s:id="writtenJP" s:key="writtenJP" s:label="As it will be written" visibility="hidden"/></insert><insert parent="writtenJP"><svg:text s:id="writtenJP~t"/></insert></frame>
+> set-value country australia
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed country
+e xforms-valid country
+e xforms-enabled country
+e xforms-required country
+e xforms-readwrite country
+e xforms-value-changed addressingFor
+e xforms-valid addressingFor
+e xforms-enabled addressingFor
+e xforms-optional addressingFor
+e xforms-readonly addressingFor
+e xforms-value-changed continue
+e xforms-valid continue
+e xforms-enabled continue
+e xforms-optional continue
+e xforms-readonly continue
+e xforms-enabled writtenAU
+e xforms-enabled writtenUS
+e xforms-enabled writtenGB
+e xforms-enabled writtenJP
+b 1 rebuilt=false
+  v b-country address/address[1]/country[1]
+  v code address/address[1]/code[1]
+  v b-recognised address/address[1]/recognised[1]
+  v b-next address/address[1]/next[1]
+  s b-country address/address[1]/country[1] valid true
+  s b-recognised address/address[1]/recognised[1] relevant true
+  s b-written address/address[1]/written[1] relevant true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><set id="country" name="class" value="valid required"/><set id="addressingFor" name="visibility" value="visible"/><set id="continue" name="s:label" value="Next: Australian address"/><set id="continue" name="visibility" value="visible"/><set id="writtenAU" name="visibility" value="visible"/><set id="writtenUS" name="visibility" value="visible"/><set id="writtenGB" name="visibility" value="visible"/><set id="writtenJP" name="visibility" value="visible"/><content id="country~t">australia</content><content id="addressingFor~t">Australia</content></frame>
+> activate country
+= true
+e DOMActivate country
+e xforms-deselect ask-country
+e xforms-select address-AU
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"><set id="ask-country" name="visibility" value="hidden"/><set id="address-AU" name="visibility" value="visible"/></frame>
+> set-value nameAU David Hart
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed nameAU
+e xforms-valid nameAU
+e xforms-enabled nameAU
+e xforms-required nameAU
+e xforms-readwrite nameAU
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-value-changed nameUS
+e xforms-valid nameUS
+e xforms-enabled nameUS
+e xforms-required nameUS
+e xforms-readwrite nameUS
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed nameGB
+e xforms-valid nameGB
+e xforms-enabled nameGB
+e xforms-required nameGB
+e xforms-readwrite nameGB
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-value-changed nameJP
+e xforms-valid nameJP
+e xforms-enabled nameJP
+e xforms-required nameJP
+e xforms-readwrite nameJP
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 2 rebuilt=false
+  v b-name address/address[1]/name[1]
+  v b-written address/address[1]/written[1]
+  s b-name address/address[1]/name[1] valid true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="3"><set id="nameAU" name="class" value="valid required"/><set id="nameUS" name="class" value="valid required"/><set id="nameGB" name="class" value="valid required"/><set id="nameJP" name="class" value="valid required"/><content id="nameAU~t">David Hart</content><content id="writtenAU~t">David Hart</content><content id="nameUS~t">David Hart</content><content id="writtenUS~t">David Hart</content><content id="nameGB~t">David Hart</content><content id="writtenGB~t">David Hart</content><content id="nameJP~t">David Hart</content><content id="writtenJP~t">David Hart</content></frame>
+> set-value streetAU 1 Example St
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed streetAU
+e xforms-valid streetAU
+e xforms-enabled streetAU
+e xforms-required streetAU
+e xforms-readwrite streetAU
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-value-changed streetUS
+e xforms-valid streetUS
+e xforms-enabled streetUS
+e xforms-required streetUS
+e xforms-readwrite streetUS
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed streetGB
+e xforms-valid streetGB
+e xforms-enabled streetGB
+e xforms-required streetGB
+e xforms-readwrite streetGB
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-value-changed streetJP
+e xforms-valid streetJP
+e xforms-enabled streetJP
+e xforms-required streetJP
+e xforms-readwrite streetJP
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 3 rebuilt=false
+  v b-street address/address[1]/street[1]
+  v b-written address/address[1]/written[1]
+  s b-street address/address[1]/street[1] valid true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="4"><set id="streetAU" name="class" value="valid required"/><set id="streetUS" name="class" value="valid required"/><set id="streetGB" name="class" value="valid required"/><set id="streetJP" name="class" value="valid required"/><content id="streetAU~t">1 Example St</content><content id="writtenAU~t">David Hart, 1 Example St</content><content id="streetUS~t">1 Example St</content><content id="writtenUS~t">David Hart, 1 Example St</content><content id="streetGB~t">1 Example St</content><content id="writtenGB~t">David Hart, 1 Example St</content><content id="streetJP~t">1 Example St</content><content id="writtenJP~t">David Hart, 1 Example St</content></frame>
+> set-value suburb Newtown
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed suburb
+e xforms-valid suburb
+e xforms-enabled suburb
+e xforms-required suburb
+e xforms-readwrite suburb
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-value-changed city
+e xforms-valid city
+e xforms-enabled city
+e xforms-required city
+e xforms-readwrite city
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed town
+e xforms-valid town
+e xforms-enabled town
+e xforms-required town
+e xforms-readwrite town
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-value-changed cityJP
+e xforms-valid cityJP
+e xforms-enabled cityJP
+e xforms-required cityJP
+e xforms-readwrite cityJP
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 4 rebuilt=false
+  v b-locality address/address[1]/locality[1]
+  v b-written address/address[1]/written[1]
+  s b-locality address/address[1]/locality[1] valid true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="5"><set id="suburb" name="class" value="valid required"/><set id="city" name="class" value="valid required"/><set id="town" name="class" value="valid required"/><set id="cityJP" name="class" value="valid required"/><content id="suburb~t">Newtown</content><content id="writtenAU~t">David Hart, 1 Example St, NEWTOWN</content><content id="city~t">Newtown</content><content id="writtenUS~t">David Hart, 1 Example St, NEWTOWN</content><content id="town~t">Newtown</content><content id="writtenGB~t">David Hart, 1 Example St, NEWTOWN</content><content id="cityJP~t">Newtown</content><content id="writtenJP~t">David Hart, 1 Example St, NEWTOWN</content></frame>
+> set-value state nsw
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed state
+e xforms-valid state
+e xforms-enabled state
+e xforms-required state
+e xforms-readwrite state
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-value-changed stateUS
+e xforms-valid stateUS
+e xforms-enabled stateUS
+e xforms-required stateUS
+e xforms-readwrite stateUS
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-value-changed prefecture
+e xforms-valid prefecture
+e xforms-enabled prefecture
+e xforms-required prefecture
+e xforms-readwrite prefecture
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 5 rebuilt=false
+  v b-region address/address[1]/region[1]
+  v b-written address/address[1]/written[1]
+  s b-region address/address[1]/region[1] valid true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="6"><set id="state" name="class" value="valid required"/><set id="stateUS" name="class" value="valid required"/><set id="prefecture" name="class" value="valid required"/><content id="state~t">nsw</content><content id="writtenAU~t">David Hart, 1 Example St, NEWTOWN NSW</content><content id="stateUS~t">nsw</content><content id="writtenUS~t">David Hart, 1 Example St, NEWTOWN NSW</content><content id="writtenGB~t">David Hart, 1 Example St, NEWTOWN NSW</content><content id="prefecture~t">nsw</content><content id="writtenJP~t">David Hart, 1 Example St, NEWTOWN NSW</content></frame>
+> set-value postcodeAU 2042
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed postcodeAU
+e xforms-valid postcodeAU
+e xforms-enabled postcodeAU
+e xforms-required postcodeAU
+e xforms-readwrite postcodeAU
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-value-changed zip
+e xforms-valid zip
+e xforms-enabled zip
+e xforms-required zip
+e xforms-readwrite zip
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed postcodeGB
+e xforms-valid postcodeGB
+e xforms-enabled postcodeGB
+e xforms-required postcodeGB
+e xforms-readwrite postcodeGB
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-value-changed postcodeJP
+e xforms-valid postcodeJP
+e xforms-enabled postcodeJP
+e xforms-required postcodeJP
+e xforms-readwrite postcodeJP
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 6 rebuilt=false
+  v b-postcode address/address[1]/postcode[1]
+  v b-written address/address[1]/written[1]
+  s b-postcode address/address[1]/postcode[1] valid true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="7"><set id="postcodeAU" name="class" value="valid required"/><set id="zip" name="class" value="valid required"/><set id="postcodeGB" name="class" value="valid required"/><set id="postcodeJP" name="class" value="valid required"/><content id="postcodeAU~t">2042</content><content id="writtenAU~t">David Hart, 1 Example St, NEWTOWN NSW 2042</content><content id="zip~t">2042</content><content id="writtenUS~t">David Hart, 1 Example St, NEWTOWN NSW 2042</content><content id="postcodeGB~t">2042</content><content id="writtenGB~t">David Hart, 1 Example St, NEWTOWN NSW 2042</content><content id="postcodeJP~t">2042</content><content id="writtenJP~t">David Hart, 1 Example St, NEWTOWN NSW 2042</content></frame>
+> activate backAU
+= true
+e DOMActivate backAU
+e xforms-deselect address-AU
+e xforms-select ask-country
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="8"><set id="ask-country" name="visibility" value="visible"/><set id="address-AU" name="visibility" value="hidden"/></frame>
+> set-value country narnia
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed country
+e xforms-invalid country
+e xforms-enabled country
+e xforms-required country
+e xforms-readwrite country
+e xforms-value-changed addressingFor
+e xforms-valid addressingFor
+e xforms-disabled addressingFor
+e xforms-optional addressingFor
+e xforms-readonly addressingFor
+e xforms-value-changed continue
+e xforms-valid continue
+e xforms-disabled continue
+e xforms-optional continue
+e xforms-readonly continue
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-disabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-disabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-disabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-disabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 7 rebuilt=false
+  v b-country address/address[1]/country[1]
+  v code address/address[1]/code[1]
+  v b-recognised address/address[1]/recognised[1]
+  v b-next address/address[1]/next[1]
+  v b-written address/address[1]/written[1]
+  s b-country address/address[1]/country[1] valid false
+  s b-recognised address/address[1]/recognised[1] relevant false
+  s b-written address/address[1]/written[1] relevant false
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="9"><set id="country" name="class" value="invalid required"/><set id="addressingFor" name="visibility" value="hidden"/><set id="continue" name="s:label" value="Next: "/><set id="continue" name="visibility" value="hidden"/><set id="writtenAU" name="visibility" value="hidden"/><set id="writtenUS" name="visibility" value="hidden"/><set id="writtenGB" name="visibility" value="hidden"/><set id="writtenJP" name="visibility" value="hidden"/><content id="country~t">narnia</content><content id="addressingFor~t"/><content id="writtenAU~t"/><content id="writtenUS~t"/><content id="writtenGB~t"/><content id="writtenJP~t"/></frame>
+> activate country
+= true
+e DOMActivate country
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="10"/>
+> set-value country uk
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed country
+e xforms-valid country
+e xforms-enabled country
+e xforms-required country
+e xforms-readwrite country
+e xforms-value-changed addressingFor
+e xforms-valid addressingFor
+e xforms-enabled addressingFor
+e xforms-optional addressingFor
+e xforms-readonly addressingFor
+e xforms-value-changed continue
+e xforms-valid continue
+e xforms-enabled continue
+e xforms-optional continue
+e xforms-readonly continue
+e xforms-optional state
+e xforms-invalid postcodeAU
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-optional stateUS
+e xforms-invalid zip
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-invalid postcodeGB
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-invalid postcodeJP
+e xforms-optional prefecture
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 8 rebuilt=false
+  v b-country address/address[1]/country[1]
+  v code address/address[1]/code[1]
+  v b-recognised address/address[1]/recognised[1]
+  v b-next address/address[1]/next[1]
+  v b-written address/address[1]/written[1]
+  s b-country address/address[1]/country[1] valid true
+  s b-recognised address/address[1]/recognised[1] relevant true
+  s b-region address/address[1]/region[1] required false
+  s b-postcode address/address[1]/postcode[1] valid false
+  s b-written address/address[1]/written[1] relevant true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="11"><set id="country" name="class" value="valid required"/><set id="addressingFor" name="visibility" value="visible"/><set id="continue" name="s:label" value="Next: UK address"/><set id="continue" name="visibility" value="visible"/><set id="state" name="class" value="valid"/><set id="postcodeAU" name="class" value="invalid required"/><set id="writtenAU" name="visibility" value="visible"/><set id="stateUS" name="class" value="valid"/><set id="zip" name="class" value="invalid required"/><set id="writtenUS" name="visibility" value="visible"/><set id="postcodeGB" name="class" value="invalid required"/><set id="writtenGB" name="visibility" value="visible"/><set id="postcodeJP" name="class" value="invalid required"/><set id="prefecture" name="class" value="valid"/><set id="writtenJP" name="visibility" value="visible"/><content id="country~t">uk</content><content id="addressingFor~t">United Kingdom</content><content id="writtenAU~t">David Hart, 1 Example St, NEWTOWN, 2042</content><content id="writtenUS~t">David Hart, 1 Example St, NEWTOWN, 2042</content><content id="writtenGB~t">David Hart, 1 Example St, NEWTOWN, 2042</content><content id="writtenJP~t">David Hart, 1 Example St, NEWTOWN, 2042</content></frame>
+> activate continue
+= true
+e DOMActivate continue
+e xforms-deselect ask-country
+e xforms-select address-GB
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="12"><set id="ask-country" name="visibility" value="hidden"/><set id="address-GB" name="visibility" value="visible"/></frame>
+> activate backGB
+= true
+e DOMActivate backGB
+e xforms-deselect address-GB
+e xforms-select ask-country
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="13"><set id="ask-country" name="visibility" value="visible"/><set id="address-GB" name="visibility" value="hidden"/></frame>
+> set-value country Japan
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed country
+e xforms-valid country
+e xforms-enabled country
+e xforms-required country
+e xforms-readwrite country
+e xforms-value-changed addressingFor
+e xforms-valid addressingFor
+e xforms-enabled addressingFor
+e xforms-optional addressingFor
+e xforms-readonly addressingFor
+e xforms-value-changed continue
+e xforms-valid continue
+e xforms-enabled continue
+e xforms-optional continue
+e xforms-readonly continue
+e xforms-required state
+e xforms-value-changed writtenAU
+e xforms-valid writtenAU
+e xforms-enabled writtenAU
+e xforms-optional writtenAU
+e xforms-readonly writtenAU
+e xforms-required stateUS
+e xforms-value-changed writtenUS
+e xforms-valid writtenUS
+e xforms-enabled writtenUS
+e xforms-optional writtenUS
+e xforms-readonly writtenUS
+e xforms-value-changed writtenGB
+e xforms-valid writtenGB
+e xforms-enabled writtenGB
+e xforms-optional writtenGB
+e xforms-readonly writtenGB
+e xforms-required prefecture
+e xforms-value-changed writtenJP
+e xforms-valid writtenJP
+e xforms-enabled writtenJP
+e xforms-optional writtenJP
+e xforms-readonly writtenJP
+b 9 rebuilt=false
+  v b-country address/address[1]/country[1]
+  v code address/address[1]/code[1]
+  v b-recognised address/address[1]/recognised[1]
+  v b-next address/address[1]/next[1]
+  v b-written address/address[1]/written[1]
+  s b-region address/address[1]/region[1] required true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="14"><set id="continue" name="s:label" value="Next: Japanese address"/><set id="state" name="class" value="valid required"/><set id="stateUS" name="class" value="valid required"/><set id="prefecture" name="class" value="valid required"/><content id="country~t">Japan</content><content id="addressingFor~t">Japan</content><content id="writtenAU~t">〒2042, nsw, Newtown, 1 Example St, David Hart</content><content id="writtenUS~t">〒2042, nsw, Newtown, 1 Example St, David Hart</content><content id="writtenGB~t">〒2042, nsw, Newtown, 1 Example St, David Hart</content><content id="writtenJP~t">〒2042, nsw, Newtown, 1 Example St, David Hart</content></frame>
+> activate country
+= true
+e DOMActivate country
+e xforms-deselect ask-country
+e xforms-select address-JP
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="15"><set id="ask-country" name="visibility" value="hidden"/><set id="address-JP" name="visibility" value="visible"/></frame>

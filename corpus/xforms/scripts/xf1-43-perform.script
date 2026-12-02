@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:a/><d:b/><d:c/></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/><xf:bind id='kb' nodeset='d:b'/><xf:bind id='kc' nodeset='d:c' calculate='concat(../d:a, ../d:b)'/></xf:model>
+body -
+perform ka=1 kb=2
+value kc

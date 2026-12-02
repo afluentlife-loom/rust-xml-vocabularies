@@ -1,0 +1,3 @@
+xf1 <xf:model><xf:instance><d:r><d:a/></d:r></xf:instance></xf:model>
+body <xf:input ref='d:a'><xf:label>A</xf:label><xf:message ev:event='xforms-value-changed'>changed</xf:message><xf:message ev:event='xforms-enabled'>enabled</xf:message></xf:input><xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a'>v</xf:setvalue></xf:trigger>
+activate-label go

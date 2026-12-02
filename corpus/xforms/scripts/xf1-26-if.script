@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:a>x</d:a></d:r></xf:instance></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:action ev:event='DOMActivate'><xf:setvalue ref='d:a' if='false()'>no</xf:setvalue><xf:message if='d:a = "x"'>yes</xf:message></xf:action></xf:trigger>
+activate-label go
+eval d:a

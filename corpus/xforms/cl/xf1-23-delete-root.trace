@@ -1,0 +1,10 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> activate-label go
+= true
+e DOMActivate trigger
+> eval count(/d:r)
+= 1

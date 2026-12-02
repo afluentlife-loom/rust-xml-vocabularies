@@ -1,0 +1,6 @@
+xf1 <xf:model><xf:instance><d:r><d:a>5</d:a><d:b/><d:c>abc</d:c><d:e>12</d:e></d:r></xf:instance><xf:bind nodeset='d:a' constraint='. &gt; 9'/><xf:bind nodeset='d:b' required='true()'/><xf:bind nodeset='d:c' type='xs:integer'/><xf:bind nodeset='d:e' type='xs:integer'/></xf:model>
+body -
+state d:a
+state d:b
+state d:c
+state d:e

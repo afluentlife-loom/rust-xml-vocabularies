@@ -1,0 +1,445 @@
+//! plan-0039: THE XSLT RUN — the runtime XSLT compiler over the W3C XSLT
+//! 3.0 cases, compared byte for byte with the CL engine's answers, as
+//! tools/ratchet.sh compares the AOT crate's:
+//!
+//!   XDM_CORPUS_ROOT=SUITE-ROOT cargo run --release -p weft-xpath-ir --example xslt -- ORACLE-DIR [--verdicts FILE] [--only SUBSTRING] [--set SET] [--aot docs/ratchet-cases.tsv] [--show]
+//!
+//! ORACLE-DIR defaults to $XSLT_ENGINE_ANSWERS; docs/frozen-inputs.tsv pins
+//! the directory under that name (an `external' row, plan-0055 S3).
+//!
+//! ORACLE-DIR is what the engine-answers script wrote: manifest.tsv (case,
+//! set, module, stylesheet, source, ok|error, inline|file, initial
+//! template, and since cl plan-0601 the case's parameters and its initial
+//! mode — a row of eight read as one with neither) and expected/MODULE.txt;
+//! options.tsv, when there, what the run must match (`evaluate yes':
+//! xsl:evaluate enabled, as CL's xslt30 driver enables it). Each case is compiled from its
+//! stylesheet file, run over its source, its principal result serialized
+//! with the output definition in force and a newline added (as the
+//! engine-answers script and xslt-runner print it). SAME / DIFF compare
+//! texts; ERR-SAME means both raised the same code (the oracle's answer
+//! `CODE — message', its code read by [`oracle_code`]); ERR-CODE that both
+//! raised, at different codes, or that the case's child died where the
+//! oracle raised (cl plan-0637, decision 1077: a change of code is a change
+//! of verdict); ERR-DIFF means one raised; NOTYET is a
+//! raise of the compiler's own not-yet, counted apart (never agreement).
+//! REFUSED is apart too (cl plan-0715): this port refused the stylesheet as a
+//! non-schema-aware processor must (XTSE1650, XTSE1660), where the oracle, a
+//! schema-aware engine, answered otherwise — with a result, or with an error
+//! of its own validation's, which is not the same refusal and so is not
+//! agreement either.
+//! With --aot, the totals are given again over the AOT crate's compiled
+//! cases (H1).
+//!
+//! The directory names no host (plan-0070 S3): a stylesheet or file source
+//! path is relative to the suite root, $XDM_CORPUS_ROOT (as tools/ratchet.sh
+//! hands its runner), an inline source's to ORACLE-DIR, and an answer holds
+//! [`CORPUS_ROOT_MARK`] where the engine printed the suite root. A directory
+//! written before that, with absolute paths, still runs.
+
+use std::collections::BTreeMap;
+use std::sync::mpsc;
+use std::time::Duration;
+use xdm::arena::TreeArena;
+use xdm::rt::Item;
+use xdm::{Document, XdmError};
+use weft_xpath_ir::ctx::{DocSource, Dyn};
+use weft_xpath_ir::xslt::transform::{run, Invocation};
+use weft_xpath_ir::xslt::{compile_text, Resources};
+
+struct Fs;
+
+fn path_of_uri(uri: &str) -> String {
+    let p = uri.strip_prefix("file://").unwrap_or(uri);
+    percent_decode(p)
+}
+
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+impl Resources for Fs {
+    fn read(&self, uri: &str) -> Option<Vec<u8>> {
+        std::fs::read(path_of_uri(uri)).ok()
+    }
+}
+
+impl DocSource for Fs {
+    fn path_of(&self, uri: &str) -> Option<String> {
+        let p = path_of_uri(uri);
+        std::path::Path::new(&p).is_file().then_some(p)
+    }
+    fn bytes(&self, path: &str) -> Option<&[u8]> {
+        // read once per evaluation (Dyn::loaded caches the document), kept
+        // for the run's life
+        std::fs::read(path).ok().map(|v| &*Box::leak(v.into_boxed_slice()))
+    }
+    fn uri_of(&self, path: &str) -> String {
+        format!("file://{path}")
+    }
+}
+
+static FS: Fs = Fs;
+
+/// A parameter a manifest row names (cl plan-0601 R2): its kind (`p' a
+/// stylesheet parameter, `s' a static one, `t' an initial template's or
+/// mode's, `u' a tunnel one), its name as the plan names it (`local', `Q{uri}local'), and the
+/// XPath that yields its value with no context, as CL's driver evaluates it.
+struct Param {
+    kind: char,
+    name: String,
+    expr: String,
+}
+
+/// The manifest's parameters column: KIND US NAME US EXPRESSION each, RS
+/// between; `-' none.
+fn params_of(col: &str) -> Vec<Param> {
+    if col == "-" {
+        return Vec::new();
+    }
+    col.split('\u{1e}')
+        .filter_map(|e| {
+            let f: Vec<&str> = e.split('\u{1f}').collect();
+            (f.len() == 3).then(|| Param { kind: f[0].chars().next().unwrap_or('p'), name: f[1].to_string(), expr: f[2].to_string() })
+        })
+        .collect()
+}
+
+/// EXPR's value with no context, by the run-time compiler itself: a
+/// stylesheet whose one template is `xsl:sequence select=EXPR', called raw
+/// in the case's arena.
+fn value_of<'d>(expr: &str, arena: &'d TreeArena) -> Result<xdm::rt::Seq<'d>, XdmError> {
+    let select = expr.replace('&', "&amp;").replace('<', "&lt;").replace('"', "&quot;");
+    let text = format!(r#"<xsl:stylesheet xmlns:xsl="{}" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0"><xsl:template name="v"><xsl:sequence select="{select}"/></xsl:template></xsl:stylesheet>"#, weft_xpath_ir::xslt::XSL_NS);
+    let sheet = compile_text(&text, "file:///parameter.xsl", &FS)?;
+    let mut d = Dyn::empty();
+    d.arena = Some(arena);
+    d.docs = Some(&FS);
+    Ok(run(&sheet, &d, Invocation { template: Some("v".to_string()), raw: true, ..Invocation::default() })?.raw)
+}
+
+/// One case: its result text (with the newline), or its error.
+fn one(stylesheet: &str, source: &str, inline: bool, template: Option<&str>, params: &[Param], mode: Option<&str>, evaluate: bool) -> Result<String, XdmError> {
+    let bytes = std::fs::read(stylesheet).map_err(|e| XdmError::new("FODC0002", e.to_string()))?;
+    let text = weft_xpath_ir::xslt::compile::decode(&bytes).ok_or_else(|| XdmError::new("FODC0002", "the stylesheet is not text"))?;
+    let base = format!("file://{stylesheet}");
+    let arena = TreeArena::new();
+    // the static parameters, given before compilation (XSLT 3.0 §9.5)
+    let mut statics = Vec::new();
+    for p in params.iter().filter(|p| p.kind == 's') {
+        let v = value_of(&p.expr, &arena)?;
+        let atoms = v.into_iter().map(|i| match i {
+            Item::Atomic(a) => Ok(a),
+            _ => Err(XdmError::new("XTTE0590", "a static parameter's value is not atomic")),
+        });
+        statics.push((p.name.clone(), atoms.collect::<Result<Vec<_>, _>>()?));
+    }
+    let sheet = weft_xpath_ir::xslt::compile::compile_text_with(&text, &base, &FS, &statics)?;
+    let mut d = Dyn::empty();
+    d.arena = Some(&arena);
+    d.docs = Some(&FS);
+    // xsl:evaluate as the oracle ran it (cl plan-0592 P4, plan-0601 R2)
+    d.xsl.evaluate_enabled.set(evaluate);
+    let source_item = if source == "-" {
+        None
+    } else {
+        let sb = std::fs::read(source).map_err(|e| XdmError::new("FODC0002", e.to_string()))?;
+        let st = weft_xpath_ir::xslt::compile::decode(&sb).ok_or_else(|| XdmError::new("FODC0002", "the source is not text"))?;
+        let doc = if inline { Document::parse(&st)? } else { Document::parse_at(&st, &format!("file://{source}"))? };
+        let doc: &Document = arena.alloc(doc);
+        let doc = weft_xpath_ir::xslt::transform::strip(&sheet, doc, &d);
+        Some(Item::Node(doc.root_ref()))
+    };
+    // a collection URI that names a directory is its files, as the engine
+    // reads one (its directory collections): each literal the stylesheet
+    // passes to fn:collection, resolved against the stylesheet's directory
+    let ss_dir = std::path::Path::new(stylesheet).parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    let mut rest = text.as_str();
+    while let Some(k) = rest.find("collection(") {
+        rest = &rest[k + 11..];
+        let t = rest.trim_start();
+        let Some(q) = t.chars().next().filter(|c| *c == '\'' || *c == '"') else { continue };
+        let Some(end) = t[1..].find(q) else { continue };
+        let lit = &t[1..1 + end];
+        let dir = ss_dir.join(lit);
+        if dir.is_dir() {
+            let mut files: Vec<String> = std::fs::read_dir(&dir).map(|rd| rd.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.is_file()).map(|p| p.to_string_lossy().to_string()).collect()).unwrap_or_default();
+            files.sort();
+            if !d.collections.borrow().iter().any(|(x, _)| x == lit) {
+                d.collections.borrow_mut().push((lit.to_string(), Some(files)));
+            }
+        }
+    }
+    let template = template.map(|t| if t == "xsl:initial-template" { format!("Q{{{}}}initial-template", weft_xpath_ir::xslt::XSL_NS) } else { t.to_string() });
+    let mut inv = Invocation { source: source_item, template, mode: mode.map(str::to_string), ..Invocation::default() };
+    for p in params.iter().filter(|p| p.kind != 's') {
+        let v = value_of(&p.expr, &arena)?;
+        match p.kind {
+            't' => inv.template_params.push((p.name.clone(), v)),
+            'u' => inv.tunnel_params.push((p.name.clone(), v)),
+            _ => inv.params.push((p.name.clone(), v)),
+        }
+    }
+    xdm::rt::current_datetime_reset();
+    let mut out = run(&sheet, &d, inv)?;
+    // the oracle's answers are serialized by the declared method (the
+    // unnamed xsl:output's, else xml): tools/xslt-engine-answers.lisp sets
+    // the output definition's method declared, so §26's default for an
+    // html root is not the engine's answer here (cl plan-0628)
+    if out.output_method_by_default {
+        out.params.method = sheet.output.method.clone();
+    }
+    let doc = out.tree.expect("a tree");
+    let text = weft_xpath_ir::serfn::serialize_document_checked(&doc, &out.params)?;
+    Ok(format!("{text}\n"))
+}
+
+/// What tools/xslt-engine-answers.lisp writes in an answer where the engine
+/// printed the suite root (its *CORPUS-ROOT-MARK*).
+const CORPUS_ROOT_MARK: &str = "{XDM_CORPUS_ROOT}";
+
+/// The suite root, $XDM_CORPUS_ROOT without a trailing `/'.
+fn corpus_root() -> String {
+    std::env::var("XDM_CORPUS_ROOT").expect("the manifest's paths are relative to the suite root: set $XDM_CORPUS_ROOT").trim_end_matches('/').to_string()
+}
+
+/// A manifest path: as written when absolute, else under ROOT.
+fn under(root: impl FnOnce() -> String, path: &str) -> String {
+    if path == "-" || path.starts_with('/') {
+        path.to_string()
+    } else {
+        format!("{}/{path}", root())
+    }
+}
+
+/// The error code an oracle's error answer names: a bracketed lead
+/// `[CODE] …' (fn:error's own, any QName: its local part), else the first
+/// code-shaped word of its first line (four ASCII capitals and four digits
+/// standing alone: `CODE — …', `CODE: …', `xsl:function …: CODE: …',
+/// `… (err:CODE): …'), its prefix (`err:', a namespace's) dropped — the
+/// local name an XdmError's code is (cl plan-0637). Empty when it names
+/// none.
+fn oracle_code(answer: &str) -> String {
+    let line = answer.lines().next().unwrap_or("");
+    if let Some(rest) = line.strip_prefix('[') {
+        let w = rest.split(']').next().unwrap_or("");
+        return w.rsplit([':', '}']).next().unwrap_or("").to_string();
+    }
+    let b = line.as_bytes();
+    let alnum = |i: usize| b.get(i).is_some_and(|c| c.is_ascii_alphanumeric());
+    for i in 0..b.len().saturating_sub(7) {
+        if (i == 0 || !alnum(i - 1))
+            && b[i..i + 4].iter().all(u8::is_ascii_uppercase)
+            && b[i + 4..i + 8].iter().all(u8::is_ascii_digit)
+            && !alnum(i + 8)
+        {
+            return line[i..i + 8].to_string();
+        }
+    }
+    String::new()
+}
+
+/// An ERR-CODE row's detail: route A's code and the oracle's.
+fn code_detail(got: &str, want: &str) -> String {
+    format!("got {got}, the oracle's {}", if want.is_empty() { "(none)" } else { want })
+}
+
+/// The verdict of manifest row LINE against DIR's expected text.
+fn judge(dir: &str, line: &str, seconds: u64) -> (String, String) {
+    let f: Vec<&str> = line.split('\t').collect();
+    let (module, stylesheet, source, status, origin, template, params, mode) = match f[..] {
+        [_, _, m, s, src, st, o, t] => (m, s, src, st, o, t, "-", "-"),
+        [_, _, m, s, src, st, o, t, p, md] => (m, s, src, st, o, t, p, md),
+        _ => return ("NOTYET".into(), "a manifest row".into()),
+    };
+    let params = params_of(params);
+    let mode = (mode != "-").then(|| mode.to_string());
+    let evaluate = std::fs::read_to_string(format!("{dir}/options.tsv")).is_ok_and(|o| o.lines().any(|l| l == "evaluate\tyes"));
+    let mut expected = std::fs::read_to_string(format!("{dir}/expected/{module}.txt")).unwrap_or_default();
+    if expected.contains(CORPUS_ROOT_MARK) {
+        expected = expected.replace(CORPUS_ROOT_MARK, &corpus_root());
+    }
+    let inline = origin == "inline";
+    let (tx, rx) = mpsc::channel();
+    let ss = under(corpus_root, stylesheet);
+    let src = if inline { under(|| dir.trim_end_matches('/').to_string(), source) } else { under(corpus_root, source) };
+    let tpl = template.to_string();
+    std::thread::Builder::new()
+        .stack_size(weft_xpath_ir::parse::STACK)
+        .spawn(move || {
+            let r = std::panic::catch_unwind(|| one(&ss, &src, inline, (tpl != "-").then_some(tpl.as_str()), &params, mode.as_deref(), evaluate).map_err(|e| (e.code, e.message)));
+            let _ = tx.send(r.unwrap_or_else(|p| {
+                let m = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+                Err(("PANIC".to_string(), m))
+            }));
+        })
+        .expect("a case thread");
+    let got = rx.recv_timeout(Duration::from_secs(seconds)).unwrap_or_else(|_| Err(("TIMEOUT".to_string(), "the case did not finish".to_string()))).map_err(|(c, m)| XdmError::new(&c, m));
+    let (v, detail) = match (status, &got) {
+        (_, Err(e)) if e.code == weft_xpath_ir::plan::NOT_YET => ("NOTYET", e.message.clone()),
+        (_, Err(e)) if matches!(e.code.as_str(), "XTSE1650" | "XTSE1660") && !(status == "error" && e.code == oracle_code(&expected)) => ("REFUSED", e.code.clone()),
+        ("ok", Ok(t)) if *t == expected => ("SAME", String::new()),
+        ("ok", Ok(t)) => ("DIFF", format!("got {:?} expected {:?}", t.chars().take(400).collect::<String>(), expected.chars().take(400).collect::<String>())),
+        ("error", Err(e)) if e.code == oracle_code(&expected) => ("ERR-SAME", e.code.clone()),
+        ("error", Err(e)) => ("ERR-CODE", code_detail(&e.code, &oracle_code(&expected))),
+        (_, Err(e)) => ("ERR-DIFF", format!("{} {}", e.code, e.message.chars().take(300).collect::<String>())),
+        (_, Ok(t)) => ("ERR-DIFF", format!("the engine raised; got {:?}", t.chars().take(200).collect::<String>())),
+    };
+    (v.to_string(), detail.replace(['\t', '\n'], " "))
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    std::env::set_var("XDM_CURRENT_DATETIME", "2026-01-01T12:34:56Z");
+    let opt = |k: &str| args.iter().position(|a| a == k).map(|i| args[i + 1].clone());
+    let seconds: u64 = opt("--seconds").and_then(|s| s.parse().ok()).unwrap_or(20);
+    // a child: one row, its verdict on stdout
+    if let Some(i) = args.iter().position(|a| a == "--one") {
+        std::panic::set_hook(Box::new(|_| {}));
+        let dir = &args[i + 1];
+        let n: usize = args[i + 2].parse().expect("a row number");
+        let manifest = std::fs::read_to_string(format!("{dir}/manifest.tsv")).expect("the manifest");
+        let line = manifest.lines().nth(n).expect("the row");
+        let (v, d) = judge(dir, line, seconds);
+        println!("{v}\t{d}");
+        std::process::exit(0);
+    }
+    // the directory defaults to $XSLT_ENGINE_ANSWERS, the name its frozen
+    // row checks it under (docs/frozen-inputs.tsv, plan-0055 S3)
+    let dir = &args
+        .get(1)
+        .filter(|a| !a.starts_with("--"))
+        .cloned()
+        .or_else(|| std::env::var("XSLT_ENGINE_ANSWERS").ok())
+        .expect("usage: xslt ORACLE-DIR [--verdicts FILE] [--only S] [--set SET] [--aot TSV] [--show] [--jobs N], or $XSLT_ENGINE_ANSWERS");
+    let only = opt("--only");
+    let set_only = opt("--set");
+    let show = args.iter().any(|a| a == "--show");
+    let jobs: usize = opt("--jobs").and_then(|s| s.parse().ok()).unwrap_or(8);
+    let manifest = std::fs::read_to_string(format!("{dir}/manifest.tsv")).expect("the manifest");
+    if manifest.lines().any(|l| l.split('\t').nth(3).is_some_and(|p| !p.starts_with('/'))) && std::env::var_os("XDM_CORPUS_ROOT").is_none() {
+        eprintln!("{dir}/manifest.tsv names its stylesheets relative to the suite root: set $XDM_CORPUS_ROOT");
+        std::process::exit(2);
+    }
+    let aot: Option<std::collections::HashSet<(String, String)>> = opt("--aot").map(|p| {
+        std::fs::read_to_string(p).expect("the AOT cases").lines().filter_map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            (f.len() >= 3 && f[2] == "compiled").then(|| (f[0].to_string(), f[1].to_string()))
+        }).collect()
+    });
+    let rows: Vec<(usize, String, String)> = manifest
+        .lines()
+        .enumerate()
+        .filter_map(|(i, l)| {
+            let f: Vec<&str> = l.split('\t').collect();
+            if f.len() < 8 || only.as_ref().is_some_and(|o| !f[0].contains(o.as_str())) || set_only.as_ref().is_some_and(|s| s != f[1]) {
+                return None;
+            }
+            Some((i, f[1].to_string(), f[0].to_string()))
+        })
+        .collect();
+    let me = std::env::current_exe().expect("this program");
+    let started = std::time::Instant::now();
+    // each case in a child process of its own, with a memory limit and a
+    // time limit: a runaway case cannot take the run with it
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let results: std::sync::Mutex<Vec<(usize, String, String)>> = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|s| {
+        for _ in 0..jobs {
+            s.spawn(|| loop {
+                let k = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let Some((i, _, _)) = rows.get(k) else { break };
+                let cmd = format!("ulimit -v 4000000; exec {} --one {} {} --seconds {}", me.display(), dir, i, seconds);
+                let mut child = std::process::Command::new("sh").arg("-c").arg(cmd).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().expect("a child");
+                let deadline = std::time::Instant::now() + Duration::from_secs(seconds + 10);
+                let status = loop {
+                    if let Some(st) = child.try_wait().expect("a child's status") {
+                        break Some(st);
+                    }
+                    if std::time::Instant::now() > deadline {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        break None;
+                    }
+                    std::thread::sleep(Duration::from_millis(5));
+                };
+                let mut out = String::new();
+                if let Some(mut o) = child.stdout.take() {
+                    use std::io::Read;
+                    let _ = o.read_to_string(&mut out);
+                }
+                let (v, d) = match (status, out.trim_end_matches('\n').split_once('\t')) {
+                    (Some(_), Some((v, d))) => (v.to_string(), d.to_string()),
+                    (Some(st), None) => ("ERR-DIFF".to_string(), format!("the child died: {st}")),
+                    (None, _) => ("ERR-DIFF".to_string(), "TIMEOUT the child was killed".to_string()),
+                };
+                // a child that died where the engine raised is still both
+                // raising, at no code of its own (cl plan-0637)
+                let died_raising = v == "ERR-DIFF" && d.starts_with("the child died") && manifest.lines().nth(*i).is_some_and(|l| l.split('\t').nth(5) == Some("error"));
+                let (v, d) = if died_raising {
+                    let module = manifest.lines().nth(*i).and_then(|l| l.split('\t').nth(2)).unwrap_or("");
+                    let answer = std::fs::read_to_string(format!("{dir}/expected/{module}.txt")).unwrap_or_default();
+                    ("ERR-CODE".to_string(), code_detail("DIED", &oracle_code(&answer)))
+                } else {
+                    (v, d)
+                };
+                results.lock().expect("the results").push((*i, v, d));
+            });
+        }
+    });
+    let mut results = results.into_inner().expect("the results");
+    results.sort_by_key(|r| r.0);
+    let mut tally: BTreeMap<String, [usize; 7]> = BTreeMap::new();
+    let mut total = [0usize; 7];
+    let mut aot_total = [0usize; 7];
+    let mut verdicts = String::new();
+    let mut notyet: BTreeMap<String, usize> = BTreeMap::new();
+    for ((_, set, case), (_, v, detail)) in rows.iter().zip(&results) {
+        let k = ["SAME", "DIFF", "ERR-SAME", "ERR-DIFF", "NOTYET", "ERR-CODE", "REFUSED"].iter().position(|x| x == v).unwrap_or(3);
+        tally.entry(set.clone()).or_default()[k] += 1;
+        total[k] += 1;
+        if k == 4 {
+            *notyet.entry(detail.clone()).or_default() += 1;
+        }
+        if aot.as_ref().is_some_and(|a| a.contains(&(set.clone(), case.clone()))) {
+            aot_total[k] += 1;
+        }
+        if show && k != 0 && k != 2 && k != 5 {
+            println!("{set}/{case}: {v} {detail}");
+        }
+        verdicts.push_str(&format!("{set}\t{case}\t{v}\t{detail}\n"));
+    }
+    let n: usize = total.iter().sum();
+    println!("{n} cases in {:.1}s: SAME {} DIFF {} ERR-SAME {} ERR-CODE {} ERR-DIFF {} NOTYET {} REFUSED {}; agree {} ({:.1}%), at the oracle's code {}", started.elapsed().as_secs_f64(), total[0], total[1], total[2], total[5], total[3], total[4], total[6], total[0] + total[2] + total[5], 100.0 * (total[0] + total[2] + total[5]) as f64 / n.max(1) as f64, total[0] + total[2]);
+    if aot.is_some() {
+        let m: usize = aot_total.iter().sum();
+        println!("AOT's compiled cases ({m} in the manifest): SAME {} DIFF {} ERR-SAME {} ERR-CODE {} ERR-DIFF {} NOTYET {} REFUSED {}; agree {}", aot_total[0], aot_total[1], aot_total[2], aot_total[5], aot_total[3], aot_total[4], aot_total[6], aot_total[0] + aot_total[2] + aot_total[5]);
+    }
+    if args.iter().any(|a| a == "--sets") {
+        println!("| set | cases | SAME | DIFF | ERR-SAME | ERR-CODE | ERR-DIFF | NOTYET | REFUSED |");
+        for (s, t) in &tally {
+            println!("| {s} | {} | {} | {} | {} | {} | {} | {} | {} |", t.iter().sum::<usize>(), t[0], t[1], t[2], t[5], t[3], t[4], t[6]);
+        }
+    }
+    let mut ny: Vec<_> = notyet.into_iter().collect();
+    ny.sort_by(|a, b| b.1.cmp(&a.1));
+    for (k, c) in ny.iter().take(25) {
+        println!("  notyet {c:5} {k}");
+    }
+    if let Some(p) = opt("--verdicts") {
+        std::fs::write(p, verdicts).expect("a writable verdicts file");
+    }
+}

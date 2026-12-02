@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An address form whose flow is XForms alone (selvedge-remote/xforms):
+     a switch whose first case asks only for the country, and a case for
+     each country's address, with that country's fields in its order and
+     its names for them. The country, once recognised (a name or code, from
+     the countries instance), selects its case: Return in the country field
+     (DOMActivate, XForms 1.1 §4.4.2) or the Continue trigger runs the
+     toggle, its case named from the data (§10.6). Each address case
+     declares its way back, a trigger toggling to the country question,
+     marked appearance="sr:back" (a hint XForms 1.1 §8.1.1 lets a processor
+     ignore; selvedge-remote/spec/rendering.xml defines it): a renderer may
+     show it as its platform's back gesture, and does nothing the trigger
+     does not.
+
+     The fields are shared: one node each, its constraints taking the
+     country into account, so what was entered stays when the country
+     changes. Formats after the countries' postal conventions (as Google's
+     address metadata summarizes them), for four countries that differ:
+     Australia, the United States, the United Kingdom and Japan, whose
+     address runs from the postal code to the name. -->
+<h:html xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:xf="http://www.w3.org/2002/xforms"
+        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+        xmlns:ev="http://www.w3.org/2001/xml-events"
+        xmlns:sr="urn:selvedge:rendering">
+  <h:head>
+    <h:title>Address</h:title>
+    <xf:model>
+      <xf:instance id="address">
+        <address xmlns="">
+          <country/>
+          <code/>
+          <recognised/>
+          <next/>
+          <name/>
+          <rural>false</rural>
+          <property/>
+          <streetLabel/>
+          <street/>
+          <land/>
+          <coordinates/>
+          <parts/>
+          <latitude/>
+          <longitude/>
+          <reading/>
+          <locality/>
+          <region/>
+          <postcode/>
+          <written/>
+        </address>
+      </xf:instance>
+      <xf:instance id="countries">
+        <countries xmlns="">
+          <!-- form: the title of the country's address form, which the
+               country question's Next names -->
+          <country code="AU" name="Australia" names="australia|au|aus"
+                   regions="ACT NSW NT QLD SA TAS VIC WA"
+                   postcode="^[0-9]{4}$" form="Australian address"/>
+          <country code="US" name="United States" names="united states|united states of america|usa|us|america"
+                   regions="AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
+                   postcode="^[0-9]{5}(-[0-9]{4})?$" form="US address"/>
+          <country code="GB" name="United Kingdom" names="united kingdom|uk|gb|gbr|great britain|britain|england|scotland|wales|northern ireland"
+                   regions=""
+                   postcode="^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$" form="UK address"/>
+          <country code="JP" name="Japan" names="japan|jp|jpn|nippon|nihon|日本"
+                   regions=""
+                   postcode="^[0-9]{3}-?[0-9]{4}$" form="Japanese address"/>
+        </countries>
+      </xf:instance>
+
+      <!-- What is known: the country, once its name or code is recognised. -->
+      <xf:bind id="b-country" nodeset="country" required="true()" constraint="../code != ''"/>
+      <xf:bind nodeset="code"
+               calculate="string((instance('countries')/country[tokenize(@names, '\|') = lower-case(normalize-space(instance('address')/country))]/@code)[1])"/>
+      <xf:bind id="b-recognised" nodeset="recognised" relevant="../code != ''"
+               calculate="string(instance('countries')/country[@code = instance('address')/code]/@name)"/>
+      <!-- Next's label, naming the form it leads to (XForms 1.1 §8.2.1: a
+           label from the data). -->
+      <xf:bind id="b-next" nodeset="next"
+               calculate="concat('Next: ', instance('countries')/country[@code = instance('address')/code]/@form)"/>
+
+      <!-- The address, its rules the recognised country's. -->
+      <xf:bind id="b-name" nodeset="name" required="true()"/>
+      <xf:bind id="b-street" nodeset="street" required="true()"/>
+
+      <!-- A rural property (Australia): its road number is the distance
+           along the road (AS/NZS 4819's rural numbering), it may have a
+           name, and its land description (a location or lot, such as
+           Esperance Location 1504) and its latitude and longitude help
+           someone find it. -->
+      <xf:bind nodeset="rural" type="xsd:boolean"/>
+      <xf:bind nodeset="streetLabel"
+               calculate="if (../rural = 'true') then 'Road number and road' else 'Street address'"/>
+      <xf:bind id="b-property" nodeset="property" relevant="../rural = 'true'"/>
+      <xf:bind id="b-land" nodeset="land" relevant="../rural = 'true'"/>
+      <!-- The coordinates as they are pasted or written: Maps' form
+           (33.62503° S, 121.64822° E), or a decimal pair (-33.62503,
+           121.64822); latitude and longitude read from them, signed, and
+           checked against Australia's extent. -->
+      <xf:bind id="b-coordinates" nodeset="coordinates" relevant="../rural = 'true'"
+               constraint="normalize-space(.) = ''
+                           or (../latitude != '' and number(../latitude) &gt;= -44 and number(../latitude) &lt;= -9
+                               and number(../longitude) &gt;= 112 and number(../longitude) &lt;= 154)"/>
+      <xf:bind nodeset="parts" calculate="normalize-space(replace(upper-case(../coordinates), '[°,]', ' '))"/>
+      <xf:bind nodeset="latitude"
+               calculate="if (matches(../parts, '^-?[0-9]+(\.[0-9]+)? [NS] -?[0-9]+(\.[0-9]+)? [EW]$'))
+                          then string(number(tokenize(../parts, ' ')[1]) * (if (tokenize(../parts, ' ')[2] = 'S') then -1 else 1))
+                          else if (matches(../parts, '^-?[0-9]+(\.[0-9]+)? -?[0-9]+(\.[0-9]+)?$'))
+                          then tokenize(../parts, ' ')[1]
+                          else ''"/>
+      <xf:bind nodeset="longitude"
+               calculate="if (matches(../parts, '^-?[0-9]+(\.[0-9]+)? [NS] -?[0-9]+(\.[0-9]+)? [EW]$'))
+                          then string(number(tokenize(../parts, ' ')[3]) * (if (tokenize(../parts, ' ')[4] = 'W') then -1 else 1))
+                          else if (matches(../parts, '^-?[0-9]+(\.[0-9]+)? -?[0-9]+(\.[0-9]+)?$'))
+                          then tokenize(../parts, ' ')[2]
+                          else ''"/>
+      <xf:bind id="b-reading" nodeset="reading" relevant="../rural = 'true' and ../latitude != ''"
+               calculate="concat('Latitude ', ../latitude, ', longitude ', ../longitude)"/>
+      <xf:bind id="b-locality" nodeset="locality" required="true()"/>
+      <!-- a region every country here has but the United Kingdom; where the
+           country lists its regions, one of those -->
+      <xf:bind id="b-region" nodeset="region" required="../code != 'GB'"
+               constraint="empty(tokenize(instance('countries')/country[@code = instance('address')/code]/@regions, ' ')[. != ''])
+                           or upper-case(normalize-space(.)) = tokenize(instance('countries')/country[@code = instance('address')/code]/@regions, ' ')"/>
+      <xf:bind id="b-postcode" nodeset="postcode" required="true()"
+               constraint="matches(upper-case(normalize-space(.)), string(instance('countries')/country[@code = instance('address')/code]/@postcode))"/>
+
+      <!-- The address as the country writes it. -->
+      <xf:bind id="b-written" nodeset="written" relevant="../code != ''"
+               calculate="string-join((
+                            if (../code = 'AU') then (../name, if (../rural = 'true') then ../property else '', ../street, normalize-space(concat(upper-case(../locality), ' ', upper-case(../region), ' ', ../postcode)))
+                            else if (../code = 'US') then (../name, ../street, ../locality, normalize-space(concat(upper-case(../region), ' ', ../postcode)))
+                            else if (../code = 'GB') then (../name, ../street, upper-case(../locality), upper-case(../postcode))
+                            else if (../code = 'JP') then (if (normalize-space(../postcode) != '') then concat('〒', ../postcode) else '', ../region, ../locality, ../street, ../name)
+                            else ())[normalize-space(.) != ''], ', ')"/>
+    </xf:model>
+  </h:head>
+  <h:body>
+    <xf:switch id="steps">
+      <xf:case id="ask-country" selected="true">
+        <xf:label>Address</xf:label>
+        <xf:input id="country" bind="b-country">
+          <xf:label>Country</xf:label>
+          <xf:action ev:event="DOMActivate" if="instance('address')/code != ''">
+            <xf:toggle><xf:case value="concat('address-', instance('address')/code)"/></xf:toggle>
+          </xf:action>
+        </xf:input>
+        <xf:output id="addressingFor" bind="b-recognised"><xf:label>Addressing for</xf:label></xf:output>
+        <xf:trigger id="continue" bind="b-recognised">
+          <xf:label ref="instance('address')/next"/>
+          <xf:toggle ev:event="DOMActivate"><xf:case value="concat('address-', instance('address')/code)"/></xf:toggle>
+        </xf:trigger>
+      </xf:case>
+
+      <xf:case id="address-AU">
+        <xf:label>Australian address</xf:label>
+        <xf:trigger id="backAU" appearance="sr:back"><xf:label>Country</xf:label><xf:toggle ev:event="DOMActivate" case="ask-country"/></xf:trigger>
+        <xf:input id="nameAU" bind="b-name"><xf:label>Name</xf:label></xf:input>
+        <xf:select1 id="kindAU" ref="instance('address')/rural" appearance="full">
+          <xf:label>Kind of address</xf:label>
+          <xf:item><xf:label>Street address</xf:label><xf:value>false</xf:value></xf:item>
+          <xf:item><xf:label>Rural property</xf:label><xf:value>true</xf:value></xf:item>
+        </xf:select1>
+        <!-- A map to find the place (rendering hint sr:map): it opens on the
+             coordinates, else on what the fields marked sr:map-… name, and
+             enters what the user picks in them; to an XForms processor
+             that knows no hints, a trigger that does nothing. -->
+        <xf:trigger id="mapAU" appearance="sr:map"><xf:label>Find the place on a map</xf:label></xf:trigger>
+        <xf:input id="propertyAU" bind="b-property"><xf:label>Property name, if it has one</xf:label></xf:input>
+        <xf:input id="streetAU" bind="b-street" appearance="sr:map-street"><xf:label ref="instance('address')/streetLabel"/></xf:input>
+        <xf:input id="suburb" bind="b-locality" appearance="sr:map-locality"><xf:label>Suburb or locality</xf:label></xf:input>
+        <xf:input id="state" bind="b-region" appearance="sr:map-region"><xf:label>State</xf:label></xf:input>
+        <xf:input id="postcodeAU" bind="b-postcode" appearance="sr:map-postcode"><xf:label>Postcode</xf:label></xf:input>
+        <xf:input id="landAU" bind="b-land"><xf:label>Land title, such as Esperance Location 1514</xf:label></xf:input>
+        <xf:input id="coordinatesAU" bind="b-coordinates" appearance="sr:map-coordinates"><xf:label>Coordinates, as Maps copies them (33.62503° S, 121.64822° E)</xf:label></xf:input>
+        <xf:output id="readingAU" bind="b-reading"><xf:label>Read as</xf:label></xf:output>
+        <xf:output id="writtenAU" bind="b-written"><xf:label>As it will be written</xf:label></xf:output>
+      </xf:case>
+
+      <xf:case id="address-US">
+        <xf:label>US address</xf:label>
+        <xf:trigger id="backUS" appearance="sr:back"><xf:label>Country</xf:label><xf:toggle ev:event="DOMActivate" case="ask-country"/></xf:trigger>
+        <xf:input id="nameUS" bind="b-name"><xf:label>Name</xf:label></xf:input>
+        <xf:input id="streetUS" bind="b-street"><xf:label>Street address</xf:label></xf:input>
+        <xf:input id="city" bind="b-locality"><xf:label>City</xf:label></xf:input>
+        <xf:input id="stateUS" bind="b-region"><xf:label>State</xf:label></xf:input>
+        <xf:input id="zip" bind="b-postcode"><xf:label>ZIP code</xf:label></xf:input>
+        <xf:output id="writtenUS" bind="b-written"><xf:label>As it will be written</xf:label></xf:output>
+      </xf:case>
+
+      <xf:case id="address-GB">
+        <xf:label>UK address</xf:label>
+        <xf:trigger id="backGB" appearance="sr:back"><xf:label>Country</xf:label><xf:toggle ev:event="DOMActivate" case="ask-country"/></xf:trigger>
+        <xf:input id="nameGB" bind="b-name"><xf:label>Name</xf:label></xf:input>
+        <xf:input id="streetGB" bind="b-street"><xf:label>Street address</xf:label></xf:input>
+        <xf:input id="town" bind="b-locality"><xf:label>Post town</xf:label></xf:input>
+        <xf:input id="postcodeGB" bind="b-postcode"><xf:label>Postcode</xf:label></xf:input>
+        <xf:output id="writtenGB" bind="b-written"><xf:label>As it will be written</xf:label></xf:output>
+      </xf:case>
+
+      <xf:case id="address-JP">
+        <xf:label>Japanese address</xf:label>
+        <xf:trigger id="backJP" appearance="sr:back"><xf:label>Country</xf:label><xf:toggle ev:event="DOMActivate" case="ask-country"/></xf:trigger>
+        <xf:input id="postcodeJP" bind="b-postcode"><xf:label>Postal code 〒</xf:label></xf:input>
+        <xf:input id="prefecture" bind="b-region"><xf:label>Prefecture</xf:label></xf:input>
+        <xf:input id="cityJP" bind="b-locality"><xf:label>City, ward or town</xf:label></xf:input>
+        <xf:input id="streetJP" bind="b-street"><xf:label>Street address</xf:label></xf:input>
+        <xf:input id="nameJP" bind="b-name"><xf:label>Name</xf:label></xf:input>
+        <xf:output id="writtenJP" bind="b-written"><xf:label>As it will be written</xf:label></xf:output>
+      </xf:case>
+    </xf:switch>
+  </h:body>
+</h:html>

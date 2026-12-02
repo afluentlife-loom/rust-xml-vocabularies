@@ -1,0 +1,7 @@
+# decision 495 (cl plan-0304): an action's binding exception halts the model
+xf3 <xf:model id='m'><xf:instance><d:r><d:item v='a'/><d:item v='b'/></d:r></xf:instance><xf:bind nodeset='d:item/@v' required="../@q = '1'" readonly="../@ro = '1'" relevant="not(../@ir = '1')"/></xf:model>
+body <xf:input id='title' ref='d:item[1]/@v'><xf:label>T</xf:label></xf:input><xf:trigger id='del'><xf:label>D</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:item' at='1'/></xf:trigger><xf:trigger id='bad'><xf:label>B</xf:label><xf:insert ev:event='DOMActivate' nodeset="d:item[1 div 'a']"/></xf:trigger>
+activate bad
+activate del
+set-value title zz
+eval d:item[1]/@v

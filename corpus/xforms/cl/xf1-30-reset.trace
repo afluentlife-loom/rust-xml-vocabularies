@@ -1,0 +1,29 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+> activate-label change
+= true
+e DOMActivate trigger
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 1 rebuilt=false
+  v - instance-1/r[1]/a[1]
+> eval d:a
+= changed
+> activate-label reset
+= true
+e DOMActivate trigger-2
+e xforms-reset m
+e xforms-rebuild m
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 2 rebuilt=true
+> eval d:a
+= ready

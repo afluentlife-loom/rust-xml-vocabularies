@@ -1,0 +1,15 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate bad
+= fatal xforms-binding-exception
+e DOMActivate bad
+e xforms-binding-exception action
+> activate del
+= halted xforms-binding-exception
+> set-value title zz
+= halted xforms-binding-exception
+> eval d:item[1]/@v
+= a

@@ -1,0 +1,5357 @@
+{
+ "format": "xpath-40-grammar-pins",
+ "version": 1,
+ "subset": "cl plan-0360 pins: qt4 bodies the port's XPath mode refused under 4.0 at 6de9f13, each class's first three by refclass.py, and three named in S2, with the CL XPath 4.0 mode's IR (qt4-xpath-oracle.json, EXPORT-ALL at cl 1434a90d)",
+ "cases": [
+  {
+   "set": "fn/all-different",
+   "name": "all-different-030",
+   "class": "keyword-arg",
+   "expr": "fn:all-different(('A', 'B'), collation:=())",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "all-different",
+    "a": [
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "A"
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "B"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "keyword-argument",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "collation"
+        ]
+       },
+       {
+        "h": "sequence",
+        "a": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/all-different",
+   "name": "all-different-031",
+   "class": "keyword-arg",
+   "expr": "fn:all-different(('A', 'B'), collation:=\"xyz\"[current-date() lt xs:date('1999-01-01')])",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "all-different",
+    "a": [
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "A"
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "B"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "keyword-argument",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "collation"
+        ]
+       },
+       {
+        "h": "filter",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "xyz"
+          ]
+         },
+         {
+          "h": "lt",
+          "a": [
+           {
+            "h": "call",
+            "ns": "fn",
+            "uri": "http://www.w3.org/2005/xpath-functions",
+            "name": "current-date",
+            "a": []
+           },
+           {
+            "h": "call",
+            "ns": "xs",
+            "uri": "http://www.w3.org/2001/XMLSchema",
+            "name": "date",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "1999-01-01"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/all-equal",
+   "name": "all-equal-030",
+   "class": "keyword-arg",
+   "expr": "fn:all-equal(('A', 'B'), collation:=())",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "all-equal",
+    "a": [
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "A"
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "B"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "keyword-argument",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "collation"
+        ]
+       },
+       {
+        "h": "sequence",
+        "a": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/apply",
+   "name": "fn-apply-43",
+   "class": "keyless-map / braced {",
+   "expr": "apply({'a': 1}, ['a', 'b'])",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "apply",
+    "a": [
+     {
+      "h": "map-ctor",
+      "a": [
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "a"
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "square-array",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "a"
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "b"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/apply",
+   "name": "fn-apply-44",
+   "class": "keyless-map / braced {",
+   "expr": "apply(fn($a, $b) { $a + $b }, [1])",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "apply",
+    "a": [
+     {
+      "h": "inline-fn",
+      "a": [
+       [
+        {
+         "h": "fn-param",
+         "a": [
+          "a",
+          {
+           "h": "empty-sequence",
+           "a": []
+          }
+         ]
+        },
+        {
+         "h": "fn-param",
+         "a": [
+          "b",
+          {
+           "h": "empty-sequence",
+           "a": []
+          }
+         ]
+        }
+       ],
+       {
+        "h": "empty-sequence",
+        "a": []
+       },
+       {
+        "h": "+",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "a"
+          ]
+         },
+         {
+          "h": "variable",
+          "a": [
+           "b"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "square-array",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         1
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/atomic-equal",
+   "name": "atomic-equal-010",
+   "class": "keyless-map / braced {",
+   "expr": "for-each-pair(-100000 to 100000, -99999 to 100001,\n             fn($x, $y) { atomic-equal($x+1, xs:double($y)) }\n           ) => every()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "every",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "for-each-pair",
+      "a": [
+       {
+        "h": "to",
+        "a": [
+         {
+          "h": "neg",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             100000
+            ]
+           }
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           100000
+          ]
+         }
+        ]
+       },
+       {
+        "h": "to",
+        "a": [
+         {
+          "h": "neg",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             99999
+            ]
+           }
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           100001
+          ]
+         }
+        ]
+       },
+       {
+        "h": "inline-fn",
+        "a": [
+         [
+          {
+           "h": "fn-param",
+           "a": [
+            "x",
+            {
+             "h": "empty-sequence",
+             "a": []
+            }
+           ]
+          },
+          {
+           "h": "fn-param",
+           "a": [
+            "y",
+            {
+             "h": "empty-sequence",
+             "a": []
+            }
+           ]
+          }
+         ],
+         {
+          "h": "empty-sequence",
+          "a": []
+         },
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "atomic-equal",
+          "a": [
+           {
+            "h": "+",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "x"
+              ]
+             },
+             {
+              "h": "integer",
+              "a": [
+               1
+              ]
+             }
+            ]
+           },
+           {
+            "h": "call",
+            "ns": "xs",
+            "uri": "http://www.w3.org/2001/XMLSchema",
+            "name": "double",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "y"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/atomic-equal",
+   "name": "atomic-equal-021",
+   "class": "string-template",
+   "expr": "let $values := (\n               fn:true(),\n               fn:false(),\n               xs:duration(\"P12M\"),\n               QName((), \"abc\"),\n               QName(\"http://example.org\", \"abc\")\n            ) return\n            for $i in 1 to 5, $j in 1 to 5\n            return if (not(($i eq $j) eq atomic-equal($values[$i], $values[$j]))) {\n              `{$values[$i]}/{$values[$j]}`\n            }",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "let",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "values",
+        {
+         "h": "sequence",
+         "a": [
+          {
+           "h": "call",
+           "ns": "fn",
+           "uri": "http://www.w3.org/2005/xpath-functions",
+           "name": "true",
+           "a": []
+          },
+          {
+           "h": "call",
+           "ns": "fn",
+           "uri": "http://www.w3.org/2005/xpath-functions",
+           "name": "false",
+           "a": []
+          },
+          {
+           "h": "call",
+           "ns": "xs",
+           "uri": "http://www.w3.org/2001/XMLSchema",
+           "name": "duration",
+           "a": [
+            {
+             "h": "literal",
+             "a": [
+              "P12M"
+             ]
+            }
+           ]
+          },
+          {
+           "h": "call",
+           "ns": "fn",
+           "uri": "http://www.w3.org/2005/xpath-functions",
+           "name": "QName",
+           "a": [
+            {
+             "h": "sequence",
+             "a": []
+            },
+            {
+             "h": "literal",
+             "a": [
+              "abc"
+             ]
+            }
+           ]
+          },
+          {
+           "h": "call",
+           "ns": "fn",
+           "uri": "http://www.w3.org/2005/xpath-functions",
+           "name": "QName",
+           "a": [
+            {
+             "h": "literal",
+             "a": [
+              "http://example.org"
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              "abc"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "for",
+      "a": [
+       [
+        {
+         "h": "binding",
+         "a": [
+          "i",
+          {
+           "h": "to",
+           "a": [
+            {
+             "h": "integer",
+             "a": [
+              1
+             ]
+            },
+            {
+             "h": "integer",
+             "a": [
+              5
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "h": "binding",
+         "a": [
+          "j",
+          {
+           "h": "to",
+           "a": [
+            {
+             "h": "integer",
+             "a": [
+              1
+             ]
+            },
+            {
+             "h": "integer",
+             "a": [
+              5
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       {
+        "h": "if",
+        "a": [
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "not",
+          "a": [
+           {
+            "h": "eq",
+            "a": [
+             {
+              "h": "eq",
+              "a": [
+               {
+                "h": "variable",
+                "a": [
+                 "i"
+                ]
+               },
+               {
+                "h": "variable",
+                "a": [
+                 "j"
+                ]
+               }
+              ]
+             },
+             {
+              "h": "call",
+              "ns": "fn",
+              "uri": "http://www.w3.org/2005/xpath-functions",
+              "name": "atomic-equal",
+              "a": [
+               {
+                "h": "filter",
+                "a": [
+                 {
+                  "h": "variable",
+                  "a": [
+                   "values"
+                  ]
+                 },
+                 {
+                  "h": "variable",
+                  "a": [
+                   "i"
+                  ]
+                 }
+                ]
+               },
+               {
+                "h": "filter",
+                "a": [
+                 {
+                  "h": "variable",
+                  "a": [
+                   "values"
+                  ]
+                 },
+                 {
+                  "h": "variable",
+                  "a": [
+                   "j"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "h": "string-concat",
+          "a": [
+           {
+            "h": "string-concat",
+            "a": [
+             {
+              "h": "call",
+              "ns": "",
+              "uri": "http://www.w3.org/2005/xpath-functions",
+              "name": "string-join",
+              "a": [
+               {
+                "h": "filter",
+                "a": [
+                 {
+                  "h": "variable",
+                  "a": [
+                   "values"
+                  ]
+                 },
+                 {
+                  "h": "variable",
+                  "a": [
+                   "i"
+                  ]
+                 }
+                ]
+               },
+               {
+                "h": "literal",
+                "a": [
+                 " "
+                ]
+               }
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "/"
+              ]
+             }
+            ]
+           },
+           {
+            "h": "call",
+            "ns": "",
+            "uri": "http://www.w3.org/2005/xpath-functions",
+            "name": "string-join",
+            "a": [
+             {
+              "h": "filter",
+              "a": [
+               {
+                "h": "variable",
+                "a": [
+                 "values"
+                ]
+               },
+               {
+                "h": "variable",
+                "a": [
+                 "j"
+                ]
+               }
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               " "
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/base-uri",
+   "name": "fn-base-uri-44",
+   "class": "pipeline ->",
+   "expr": "() -> base-uri()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "pipeline",
+    "a": [
+     {
+      "h": "sequence",
+      "a": []
+     },
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "base-uri",
+      "a": []
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/build-uri",
+   "name": "fn-build-uri-009",
+   "class": "string-template",
+   "expr": "fn:build-uri(map {'scheme': 'http',\n                           \"hierarchical\": true(),\n                           'authority': 'example.com',\n                           'host': 'example.com',\n                           'path-segments': ('','path'),\n                           \"query-parameters\": map {\n                             \"a\": (\"1\", \"3\"),\n                             \"b\": `2&4`\n                           }})",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "build-uri",
+    "a": [
+     {
+      "h": "map-ctor",
+      "a": [
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "scheme"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "http"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "hierarchical"
+          ]
+         },
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "true",
+          "a": []
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "authority"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "example.com"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "host"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "example.com"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "path-segments"
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             ""
+            ]
+           },
+           {
+            "h": "literal",
+            "a": [
+             "path"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "query-parameters"
+          ]
+         },
+         {
+          "h": "map-ctor",
+          "a": [
+           {
+            "h": "map-entry",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "a"
+              ]
+             },
+             {
+              "h": "sequence",
+              "a": [
+               {
+                "h": "literal",
+                "a": [
+                 "1"
+                ]
+               },
+               {
+                "h": "literal",
+                "a": [
+                 "3"
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "h": "map-entry",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "b"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "2&4"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/build-uri",
+   "name": "fn-build-uri-010a",
+   "class": "string-template",
+   "expr": "fn:build-uri(map {'scheme': 'http',\n                           \"hierarchical\": true(),\n                           'authority': 'example.com',\n                           'host': 'example.com',\n                           'path-segments': ('',` !\"#$%&'()*+,-./0123456789:;<=>?`),\n                           \"query-parameters\": map {\n                             \"a\": (` !\"#$%&'()*+,-`),\n                             \"b\": (`./0123456789:;<=>?`)\n                           },\n                           \"fragment\": ` !\"#$%&'()*+,-./0123456789:;<=>?`\n                         })",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "build-uri",
+    "a": [
+     {
+      "h": "map-ctor",
+      "a": [
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "scheme"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "http"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "hierarchical"
+          ]
+         },
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "true",
+          "a": []
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "authority"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "example.com"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "host"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "example.com"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "path-segments"
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             ""
+            ]
+           },
+           {
+            "h": "literal",
+            "a": [
+             " !\"#$%&'()*+,-./0123456789:;<=>?"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "query-parameters"
+          ]
+         },
+         {
+          "h": "map-ctor",
+          "a": [
+           {
+            "h": "map-entry",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "a"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               " !\"#$%&'()*+,-"
+              ]
+             }
+            ]
+           },
+           {
+            "h": "map-entry",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "b"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "./0123456789:;<=>?"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "fragment"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           " !\"#$%&'()*+,-./0123456789:;<=>?"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/char",
+   "name": "char-302",
+   "class": "numeric 0x/0b/_",
+   "expr": "char(0x25EF) = char('xcirc')",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "=",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "char",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         9711
+        ]
+       }
+      ]
+     },
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "char",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "xcirc"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/char",
+   "name": "char-303",
+   "class": "numeric 0x/0b/_",
+   "expr": "char(0x000_25EF) = char('xcirc')",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "=",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "char",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         9711
+        ]
+       }
+      ]
+     },
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "char",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "xcirc"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/char",
+   "name": "char-304",
+   "class": "numeric 0x/0b/_",
+   "expr": "char(0x0_00_25_eF) = char('xcirc')",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "=",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "char",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         9711
+        ]
+       }
+      ]
+     },
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "char",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "xcirc"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/compare",
+   "name": "compare-QName-01",
+   "class": "qname-literal #",
+   "expr": "compare(#Q{}alpha, #Q{}beta)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "compare",
+    "a": [
+     {
+      "h": "qname-literal",
+      "a": [
+       {
+        "h": "empty-sequence",
+        "a": []
+       },
+       {
+        "h": "literal",
+        "a": [
+         "alpha"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "qname-literal",
+      "a": [
+       {
+        "h": "empty-sequence",
+        "a": []
+       },
+       {
+        "h": "literal",
+        "a": [
+         "beta"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/compare",
+   "name": "compare-QName-02",
+   "class": "qname-literal #",
+   "expr": "compare(#Q{}alpha, #Q{http://example.com/}alpha)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "compare",
+    "a": [
+     {
+      "h": "qname-literal",
+      "a": [
+       {
+        "h": "empty-sequence",
+        "a": []
+       },
+       {
+        "h": "literal",
+        "a": [
+         "alpha"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "qname-literal",
+      "a": [
+       {
+        "h": "uri",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "http://example.com/"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "alpha"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/compare",
+   "name": "compare-QName-03",
+   "class": "qname-literal #",
+   "expr": "compare(#Q{http://example.com/ns}alpha, #Q{http://example.com/}alpha)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "compare",
+    "a": [
+     {
+      "h": "qname-literal",
+      "a": [
+       {
+        "h": "uri",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "http://example.com/ns"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "alpha"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "qname-literal",
+      "a": [
+       {
+        "h": "uri",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "http://example.com/"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "alpha"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/data",
+   "name": "fn-data-18",
+   "class": "pipeline ->",
+   "expr": "() -> data()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "pipeline",
+    "a": [
+     {
+      "h": "sequence",
+      "a": []
+     },
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "data",
+      "a": []
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/data",
+   "name": "fn-data-19",
+   "class": "pipeline ->",
+   "expr": "(1 to 5) -> data()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "pipeline",
+    "a": [
+     {
+      "h": "to",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         1
+        ]
+       },
+       {
+        "h": "integer",
+        "a": [
+         5
+        ]
+       }
+      ]
+     },
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "data",
+      "a": []
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/deep-equal",
+   "name": "deep-equal-40-functions-019",
+   "class": "fn(",
+   "expr": "deep-equal(fn($x as xs:integer) as item() {$x+1}, \n                    fn($x as xs:decimal) as item() {$x+1})",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "deep-equal",
+    "a": [
+     {
+      "h": "inline-fn",
+      "a": [
+       [
+        {
+         "h": "fn-param",
+         "a": [
+          "x",
+          {
+           "h": "seq-type",
+           "a": [
+            {
+             "h": "atomic-type",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "xs"
+               ]
+              },
+              {
+               "h": "literal",
+               "a": [
+                "integer"
+               ]
+              }
+             ],
+             "uri": "http://www.w3.org/2001/XMLSchema"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       {
+        "h": "seq-type",
+        "a": [
+         {
+          "h": "kind-test",
+          "a": [
+           {
+            "h": "item",
+            "a": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "+",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "x"
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "inline-fn",
+      "a": [
+       [
+        {
+         "h": "fn-param",
+         "a": [
+          "x",
+          {
+           "h": "seq-type",
+           "a": [
+            {
+             "h": "atomic-type",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "xs"
+               ]
+              },
+              {
+               "h": "literal",
+               "a": [
+                "decimal"
+               ]
+              }
+             ],
+             "uri": "http://www.w3.org/2001/XMLSchema"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       {
+        "h": "seq-type",
+        "a": [
+         {
+          "h": "kind-test",
+          "a": [
+           {
+            "h": "item",
+            "a": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "+",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "x"
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/deep-equal",
+   "name": "deep-equal-jnode-06",
+   "class": "mapping-arrow =!>",
+   "expr": "deep-equal([[1,2],[2,3]]/*, [[1,2],[2,3]]/* =!> jvalue() =!> jtree())",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "deep-equal",
+    "a": [
+     {
+      "h": "path",
+      "a": [
+       {
+        "h": "square-array",
+        "a": [
+         {
+          "h": "square-array",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             2
+            ]
+           }
+          ]
+         },
+         {
+          "h": "square-array",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             2
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             3
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "child",
+        "a": [
+         {
+          "h": "wildcard",
+          "a": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "for",
+      "a": [
+       [
+        {
+         "h": "binding",
+         "a": [
+          "Q{urn:cl-xml-vocabularies:implicit}value",
+          {
+           "h": "for",
+           "a": [
+            [
+             {
+              "h": "binding",
+              "a": [
+               "Q{urn:cl-xml-vocabularies:implicit}value",
+               {
+                "h": "path",
+                "a": [
+                 {
+                  "h": "square-array",
+                  "a": [
+                   {
+                    "h": "square-array",
+                    "a": [
+                     {
+                      "h": "integer",
+                      "a": [
+                       1
+                      ]
+                     },
+                     {
+                      "h": "integer",
+                      "a": [
+                       2
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "h": "square-array",
+                    "a": [
+                     {
+                      "h": "integer",
+                      "a": [
+                       2
+                      ]
+                     },
+                     {
+                      "h": "integer",
+                      "a": [
+                       3
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "h": "child",
+                  "a": [
+                   {
+                    "h": "wildcard",
+                    "a": []
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ],
+            {
+             "h": "call",
+             "ns": "fn",
+             "uri": "http://www.w3.org/2005/xpath-functions",
+             "name": "jvalue",
+             "a": [
+              {
+               "h": "variable",
+               "a": [
+                "Q{urn:cl-xml-vocabularies:implicit}value"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       {
+        "h": "call",
+        "ns": "fn",
+        "uri": "http://www.w3.org/2005/xpath-functions",
+        "name": "jtree",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "Q{urn:cl-xml-vocabularies:implicit}value"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/do-until",
+   "name": "do-until-022",
+   "class": "fn(",
+   "expr": "head(\n  do-until(\n    (1, 2),\n    fn($s as xs:integer+) { $s[2], $s[1] },\n    fn($x, $p) { $p = 1 })\n)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "head",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "do-until",
+      "a": [
+       {
+        "h": "sequence",
+        "a": [
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           2
+          ]
+         }
+        ]
+       },
+       {
+        "h": "inline-fn",
+        "a": [
+         [
+          {
+           "h": "fn-param",
+           "a": [
+            "s",
+            {
+             "h": "seq-type",
+             "a": [
+              {
+               "h": "atomic-type",
+               "a": [
+                {
+                 "h": "literal",
+                 "a": [
+                  "xs"
+                 ]
+                },
+                {
+                 "h": "literal",
+                 "a": [
+                  "integer"
+                 ]
+                }
+               ],
+               "uri": "http://www.w3.org/2001/XMLSchema"
+              },
+              {
+               "h": "+",
+               "a": []
+              }
+             ]
+            }
+           ]
+          }
+         ],
+         {
+          "h": "empty-sequence",
+          "a": []
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "filter",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "s"
+              ]
+             },
+             {
+              "h": "integer",
+              "a": [
+               2
+              ]
+             }
+            ]
+           },
+           {
+            "h": "filter",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "s"
+              ]
+             },
+             {
+              "h": "integer",
+              "a": [
+               1
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "inline-fn",
+        "a": [
+         [
+          {
+           "h": "fn-param",
+           "a": [
+            "x",
+            {
+             "h": "empty-sequence",
+             "a": []
+            }
+           ]
+          },
+          {
+           "h": "fn-param",
+           "a": [
+            "p",
+            {
+             "h": "empty-sequence",
+             "a": []
+            }
+           ]
+          }
+         ],
+         {
+          "h": "empty-sequence",
+          "a": []
+         },
+         {
+          "h": "=",
+          "a": [
+           {
+            "h": "variable",
+            "a": [
+             "p"
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/do-until",
+   "name": "do-until-023",
+   "class": "fn(",
+   "expr": "head(do-until((1, 2), fn($s as xs:integer) { $s[2], 1 }, fn($x, $p) { $p = 1 }))",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "head",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "do-until",
+      "a": [
+       {
+        "h": "sequence",
+        "a": [
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           2
+          ]
+         }
+        ]
+       },
+       {
+        "h": "inline-fn",
+        "a": [
+         [
+          {
+           "h": "fn-param",
+           "a": [
+            "s",
+            {
+             "h": "seq-type",
+             "a": [
+              {
+               "h": "atomic-type",
+               "a": [
+                {
+                 "h": "literal",
+                 "a": [
+                  "xs"
+                 ]
+                },
+                {
+                 "h": "literal",
+                 "a": [
+                  "integer"
+                 ]
+                }
+               ],
+               "uri": "http://www.w3.org/2001/XMLSchema"
+              }
+             ]
+            }
+           ]
+          }
+         ],
+         {
+          "h": "empty-sequence",
+          "a": []
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "filter",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "s"
+              ]
+             },
+             {
+              "h": "integer",
+              "a": [
+               2
+              ]
+             }
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "inline-fn",
+        "a": [
+         [
+          {
+           "h": "fn-param",
+           "a": [
+            "x",
+            {
+             "h": "empty-sequence",
+             "a": []
+            }
+           ]
+          },
+          {
+           "h": "fn-param",
+           "a": [
+            "p",
+            {
+             "h": "empty-sequence",
+             "a": []
+            }
+           ]
+          }
+         ],
+         {
+          "h": "empty-sequence",
+          "a": []
+         },
+         {
+          "h": "=",
+          "a": [
+           {
+            "h": "variable",
+            "a": [
+             "p"
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/duplicate-values",
+   "name": "duplicate-values-406",
+   "class": "mapping-arrow =!>",
+   "expr": "duplicate-values(\n         (xs:time('12:00:00Z'), \n          xs:time('12:00:00+01:00'),\n          xs:time('13:00:00+02:00'),\n          xs:time('13:00:00+01:00'), \n          xs:time('14:00:00+02:00'), \n          xs:time('15:00:00+03:00'))) \n         =!> string()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "for",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "Q{urn:cl-xml-vocabularies:implicit}value",
+        {
+         "h": "call",
+         "ns": "fn",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "duplicate-values",
+         "a": [
+          {
+           "h": "sequence",
+           "a": [
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "time",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "12:00:00Z"
+               ]
+              }
+             ]
+            },
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "time",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "12:00:00+01:00"
+               ]
+              }
+             ]
+            },
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "time",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "13:00:00+02:00"
+               ]
+              }
+             ]
+            },
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "time",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "13:00:00+01:00"
+               ]
+              }
+             ]
+            },
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "time",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "14:00:00+02:00"
+               ]
+              }
+             ]
+            },
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "time",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "15:00:00+03:00"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "string",
+      "a": [
+       {
+        "h": "variable",
+        "a": [
+         "Q{urn:cl-xml-vocabularies:implicit}value"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/generate-id",
+   "name": "generate-id-028",
+   "class": "mapping-arrow =!>",
+   "expr": "jtree([1, 2, 3])/* =!> generate-id() => distinct-values() => count()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "count",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "distinct-values",
+      "a": [
+       {
+        "h": "for",
+        "a": [
+         [
+          {
+           "h": "binding",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value",
+            {
+             "h": "path",
+             "a": [
+              {
+               "h": "call",
+               "ns": "fn",
+               "uri": "http://www.w3.org/2005/xpath-functions",
+               "name": "jtree",
+               "a": [
+                {
+                 "h": "square-array",
+                 "a": [
+                  {
+                   "h": "integer",
+                   "a": [
+                    1
+                   ]
+                  },
+                  {
+                   "h": "integer",
+                   "a": [
+                    2
+                   ]
+                  },
+                  {
+                   "h": "integer",
+                   "a": [
+                    3
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "h": "child",
+               "a": [
+                {
+                 "h": "wildcard",
+                 "a": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ],
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "generate-id",
+          "a": [
+           {
+            "h": "variable",
+            "a": [
+             "Q{urn:cl-xml-vocabularies:implicit}value"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/jtree",
+   "name": "fn-jtree-006",
+   "class": "other",
+   "expr": "fn:jtree([1,2,3]) instance of jnode(*, array(xs:integer))",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "instance-of",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "jtree",
+      "a": [
+       {
+        "h": "square-array",
+        "a": [
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           2
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "seq-type",
+      "a": [
+       {
+        "h": "jnode-type",
+        "a": [
+         {
+          "h": "*",
+          "a": []
+         },
+         {
+          "h": "seq-type",
+          "a": [
+           {
+            "h": "array-test",
+            "a": [
+             {
+              "h": "seq-type",
+              "a": [
+               {
+                "h": "atomic-type",
+                "a": [
+                 {
+                  "h": "literal",
+                  "a": [
+                   "xs"
+                  ]
+                 },
+                 {
+                  "h": "literal",
+                  "a": [
+                   "integer"
+                  ]
+                 }
+                ],
+                "uri": "http://www.w3.org/2001/XMLSchema"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/jtree",
+   "name": "fn-jtree-008",
+   "class": "other",
+   "expr": "fn:jtree([1,2,3]) instance of jnode()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "instance-of",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "jtree",
+      "a": [
+       {
+        "h": "square-array",
+        "a": [
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           2
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "seq-type",
+      "a": [
+       {
+        "h": "jnode-type",
+        "a": [
+         {
+          "h": "*",
+          "a": []
+         },
+         {
+          "h": "empty-sequence",
+          "a": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "fn/jtree",
+   "name": "fn-jtree-030",
+   "class": "other",
+   "expr": "jtree(1) ! (jvalue(.), . instance of jnode())",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "simple-map",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "jtree",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         1
+        ]
+       }
+      ]
+     },
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "call",
+        "ns": "fn",
+        "uri": "http://www.w3.org/2005/xpath-functions",
+        "name": "jvalue",
+        "a": [
+         {
+          "h": "context-item",
+          "a": []
+         }
+        ]
+       },
+       {
+        "h": "instance-of",
+        "a": [
+         {
+          "h": "context-item",
+          "a": []
+         },
+         {
+          "h": "seq-type",
+          "a": [
+           {
+            "h": "jnode-type",
+            "a": [
+             {
+              "h": "*",
+              "a": []
+             },
+             {
+              "h": "empty-sequence",
+              "a": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "map/build",
+   "name": "map-build-224",
+   "class": "focus-fn fn {",
+   "expr": "map:build(\n                  (1 to 100_000) ! string-length(),\n                  fn { . },\n                  fn { 1 },\n                  { 'duplicates': fn { . + 1 } }\n                )",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "map",
+    "uri": "http://www.w3.org/2005/xpath-functions/map",
+    "name": "build",
+    "a": [
+     {
+      "h": "simple-map",
+      "a": [
+       {
+        "h": "to",
+        "a": [
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           100000
+          ]
+         }
+        ]
+       },
+       {
+        "h": "call",
+        "ns": "fn",
+        "uri": "http://www.w3.org/2005/xpath-functions",
+        "name": "string-length",
+        "a": []
+       }
+      ]
+     },
+     {
+      "h": "inline-fn",
+      "a": [
+       [
+        {
+         "h": "fn-param",
+         "a": [
+          "Q{urn:cl-xml-vocabularies:implicit}value",
+          {
+           "h": "empty-sequence",
+           "a": []
+          }
+         ]
+        }
+       ],
+       {
+        "h": "empty-sequence",
+        "a": []
+       },
+       {
+        "h": "pipeline",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "Q{urn:cl-xml-vocabularies:implicit}value"
+          ]
+         },
+         {
+          "h": "context-item",
+          "a": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "inline-fn",
+      "a": [
+       [
+        {
+         "h": "fn-param",
+         "a": [
+          "Q{urn:cl-xml-vocabularies:implicit}value",
+          {
+           "h": "empty-sequence",
+           "a": []
+          }
+         ]
+        }
+       ],
+       {
+        "h": "empty-sequence",
+        "a": []
+       },
+       {
+        "h": "pipeline",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "Q{urn:cl-xml-vocabularies:implicit}value"
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "map-ctor",
+      "a": [
+       {
+        "h": "map-entry",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "duplicates"
+          ]
+         },
+         {
+          "h": "inline-fn",
+          "a": [
+           [
+            {
+             "h": "fn-param",
+             "a": [
+              "Q{urn:cl-xml-vocabularies:implicit}value",
+              {
+               "h": "empty-sequence",
+               "a": []
+              }
+             ]
+            }
+           ],
+           {
+            "h": "empty-sequence",
+            "a": []
+           },
+           {
+            "h": "pipeline",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "Q{urn:cl-xml-vocabularies:implicit}value"
+              ]
+             },
+             {
+              "h": "+",
+              "a": [
+               {
+                "h": "context-item",
+                "a": []
+               },
+               {
+                "h": "integer",
+                "a": [
+                 1
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "op/divide-dayTimeDuration",
+   "name": "divide-dayTimeDuration-401",
+   "class": "x-div",
+   "expr": "round(seconds-from-duration(xs:dayTimeDuration('PT3S') ÷ 3))",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "round",
+    "a": [
+     {
+      "h": "call",
+      "ns": "fn",
+      "uri": "http://www.w3.org/2005/xpath-functions",
+      "name": "seconds-from-duration",
+      "a": [
+       {
+        "h": "div",
+        "a": [
+         {
+          "h": "call",
+          "ns": "xs",
+          "uri": "http://www.w3.org/2001/XMLSchema",
+          "name": "dayTimeDuration",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "PT3S"
+            ]
+           }
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "op/divide-dayTimeDuration",
+   "name": "divide-dayTimeDuration-402",
+   "class": "x-div",
+   "expr": "xs:dayTimeDuration('P4D') ÷ 0.5",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "div",
+    "a": [
+     {
+      "h": "call",
+      "ns": "xs",
+      "uri": "http://www.w3.org/2001/XMLSchema",
+      "name": "dayTimeDuration",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "P4D"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "decimal",
+      "a": [
+       "0.5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "op/divide-dayTimeDuration",
+   "name": "divide-duration-403",
+   "class": "x-div",
+   "expr": "xs:duration('P4D') ÷ 2",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "div",
+    "a": [
+     {
+      "h": "call",
+      "ns": "xs",
+      "uri": "http://www.w3.org/2001/XMLSchema",
+      "name": "duration",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "P4D"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "integer",
+      "a": [
+       2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "op/is-not-same-node",
+   "name": "is-not-001",
+   "class": "node-comp",
+   "expr": "count(() is-not ())",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "count",
+    "a": [
+     {
+      "h": "is-not",
+      "a": [
+       {
+        "h": "sequence",
+        "a": []
+       },
+       {
+        "h": "sequence",
+        "a": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "op/is-not-same-node",
+   "name": "is-not-003",
+   "class": "node-comp",
+   "expr": "count(() is-not /works[1]/employee[1]/empnum[1])",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "count",
+    "a": [
+     {
+      "h": "is-not",
+      "a": [
+       {
+        "h": "sequence",
+        "a": []
+       },
+       {
+        "h": "path",
+        "a": [
+         {
+          "h": "root",
+          "a": [
+           {
+            "h": "node",
+            "a": []
+           }
+          ]
+         },
+         {
+          "h": "child",
+          "a": [
+           {
+            "h": "name",
+            "a": [
+             "works"
+            ],
+            "uri": ""
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         },
+         {
+          "h": "child",
+          "a": [
+           {
+            "h": "name",
+            "a": [
+             "employee"
+            ],
+            "uri": ""
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         },
+         {
+          "h": "child",
+          "a": [
+           {
+            "h": "name",
+            "a": [
+             "empnum"
+            ],
+            "uri": ""
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "op/is-not-same-node",
+   "name": "is-not-004",
+   "class": "node-comp",
+   "expr": "count(() is-not (/staff[1]/employee[1]/empnum[1]))",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "count",
+    "a": [
+     {
+      "h": "is-not",
+      "a": [
+       {
+        "h": "sequence",
+        "a": []
+       },
+       {
+        "h": "path",
+        "a": [
+         {
+          "h": "root",
+          "a": [
+           {
+            "h": "node",
+            "a": []
+           }
+          ]
+         },
+         {
+          "h": "child",
+          "a": [
+           {
+            "h": "name",
+            "a": [
+             "staff"
+            ],
+            "uri": ""
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         },
+         {
+          "h": "child",
+          "a": [
+           {
+            "h": "name",
+            "a": [
+             "employee"
+            ],
+            "uri": ""
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         },
+         {
+          "h": "child",
+          "a": [
+           {
+            "h": "name",
+            "a": [
+             "empnum"
+            ],
+            "uri": ""
+           },
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/BracedActions",
+   "name": "braced-if-011",
+   "class": "if-braced",
+   "expr": "declare namespace math=\"http://www.w3.org/2005/xpath-functions/math\";\n      \tif (math:pi() lt 4) then if (math:e() gt 2) {23} else {}",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "in-scope-namespaces",
+    "a": [
+     [
+      {
+       "h": "pair",
+       "a": [
+        {
+         "h": "literal",
+         "a": [
+          "math"
+         ]
+        },
+        {
+         "h": "literal",
+         "a": [
+          "http://www.w3.org/2005/xpath-functions/math"
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "if",
+      "a": [
+       {
+        "h": "lt",
+        "a": [
+         {
+          "h": "call",
+          "ns": "math",
+          "uri": "http://www.w3.org/2005/xpath-functions/math",
+          "name": "pi",
+          "a": []
+         },
+         {
+          "h": "integer",
+          "a": [
+           4
+          ]
+         }
+        ]
+       },
+       {
+        "h": "if",
+        "a": [
+         {
+          "h": "gt",
+          "a": [
+           {
+            "h": "call",
+            "ns": "math",
+            "uri": "http://www.w3.org/2005/xpath-functions/math",
+            "name": "e",
+            "a": []
+           },
+           {
+            "h": "integer",
+            "a": [
+             2
+            ]
+           }
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           23
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": []
+         }
+        ]
+       },
+       {
+        "h": "map-ctor",
+        "a": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/BracedActions",
+   "name": "braced-if-012",
+   "class": "if-braced",
+   "expr": "declare namespace math=\"http://www.w3.org/2005/xpath-functions/math\";\n      \tif (math:pi() lt 4) then 22 else if (current-date() eq current-date()) {{}}",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "in-scope-namespaces",
+    "a": [
+     [
+      {
+       "h": "pair",
+       "a": [
+        {
+         "h": "literal",
+         "a": [
+          "math"
+         ]
+        },
+        {
+         "h": "literal",
+         "a": [
+          "http://www.w3.org/2005/xpath-functions/math"
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "if",
+      "a": [
+       {
+        "h": "lt",
+        "a": [
+         {
+          "h": "call",
+          "ns": "math",
+          "uri": "http://www.w3.org/2005/xpath-functions/math",
+          "name": "pi",
+          "a": []
+         },
+         {
+          "h": "integer",
+          "a": [
+           4
+          ]
+         }
+        ]
+       },
+       {
+        "h": "integer",
+        "a": [
+         22
+        ]
+       },
+       {
+        "h": "if",
+        "a": [
+         {
+          "h": "eq",
+          "a": [
+           {
+            "h": "call",
+            "ns": "fn",
+            "uri": "http://www.w3.org/2005/xpath-functions",
+            "name": "current-date",
+            "a": []
+           },
+           {
+            "h": "call",
+            "ns": "fn",
+            "uri": "http://www.w3.org/2005/xpath-functions",
+            "name": "current-date",
+            "a": []
+           }
+          ]
+         },
+         {
+          "h": "map-ctor",
+          "a": []
+         },
+         {
+          "h": "sequence",
+          "a": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ButWithExpr",
+   "name": "butWith-001",
+   "class": "but-with",
+   "expr": "(parts-of-dateTime(xs:date('2026-09-13')) but with {'year': 2027}) => build-dateTime()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "build-dateTime",
+    "a": [
+     {
+      "h": "but-with",
+      "a": [
+       {
+        "h": "call",
+        "ns": "fn",
+        "uri": "http://www.w3.org/2005/xpath-functions",
+        "name": "parts-of-dateTime",
+        "a": [
+         {
+          "h": "call",
+          "ns": "xs",
+          "uri": "http://www.w3.org/2001/XMLSchema",
+          "name": "date",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "2026-09-13"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-ctor",
+        "a": [
+         {
+          "h": "map-entry",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "year"
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             2027
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ButWithExpr",
+   "name": "butWith-002",
+   "class": "but-with",
+   "expr": "(parts-of-dateTime(xs:date('2026-09-13')) but with {'year': 2027} but with {'month': 10}) => build-dateTime()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "build-dateTime",
+    "a": [
+     {
+      "h": "but-with",
+      "a": [
+       {
+        "h": "but-with",
+        "a": [
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "parts-of-dateTime",
+          "a": [
+           {
+            "h": "call",
+            "ns": "xs",
+            "uri": "http://www.w3.org/2001/XMLSchema",
+            "name": "date",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "2026-09-13"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "h": "map-ctor",
+          "a": [
+           {
+            "h": "map-entry",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "year"
+              ]
+             },
+             {
+              "h": "integer",
+              "a": [
+               2027
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-ctor",
+        "a": [
+         {
+          "h": "map-entry",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "month"
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             10
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ButWithExpr",
+   "name": "butWith-003",
+   "class": "but-with",
+   "expr": "(parts-of-dateTime(xs:date('2026-09-13')) but with {'year': 2027, 'month': 10}) => build-dateTime()",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "call",
+    "ns": "fn",
+    "uri": "http://www.w3.org/2005/xpath-functions",
+    "name": "build-dateTime",
+    "a": [
+     {
+      "h": "but-with",
+      "a": [
+       {
+        "h": "call",
+        "ns": "fn",
+        "uri": "http://www.w3.org/2005/xpath-functions",
+        "name": "parts-of-dateTime",
+        "a": [
+         {
+          "h": "call",
+          "ns": "xs",
+          "uri": "http://www.w3.org/2001/XMLSchema",
+          "name": "date",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "2026-09-13"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "map-ctor",
+        "a": [
+         {
+          "h": "map-entry",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "year"
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             2027
+            ]
+           }
+          ]
+         },
+         {
+          "h": "map-entry",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "month"
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             10
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ButWithExpr",
+   "name": "butWith-010",
+   "class": "otherwise",
+   "expr": "42 otherwise parts-of-dateTime(xs:date('2026-09-13')) but with {'year': 2027}",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "let",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "Q{urn:cl-xml-vocabularies:implicit}value",
+        {
+         "h": "integer",
+         "a": [
+          42
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "if",
+      "a": [
+       {
+        "h": "call",
+        "ns": "",
+        "uri": "http://www.w3.org/2005/xpath-functions",
+        "name": "exists",
+        "a": [
+         {
+          "h": "variable",
+          "a": [
+           "Q{urn:cl-xml-vocabularies:implicit}value"
+          ]
+         }
+        ]
+       },
+       {
+        "h": "variable",
+        "a": [
+         "Q{urn:cl-xml-vocabularies:implicit}value"
+        ]
+       },
+       {
+        "h": "but-with",
+        "a": [
+         {
+          "h": "call",
+          "ns": "fn",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "parts-of-dateTime",
+          "a": [
+           {
+            "h": "call",
+            "ns": "xs",
+            "uri": "http://www.w3.org/2001/XMLSchema",
+            "name": "date",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "2026-09-13"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "h": "map-ctor",
+          "a": [
+           {
+            "h": "map-entry",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "year"
+              ]
+             },
+             {
+              "h": "integer",
+              "a": [
+               2027
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/CastableExpr.composite",
+   "name": "castable-array-015",
+   "class": "record/enum/choice type",
+   "expr": "['red', 'green', 'blue'] castable as array(enum('red', 'green', 'blue', 'yellow'))",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "castable",
+    "a": [
+     {
+      "h": "square-array",
+      "a": [
+       {
+        "h": "literal",
+        "a": [
+         "red"
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "green"
+        ]
+       },
+       {
+        "h": "literal",
+        "a": [
+         "blue"
+        ]
+       }
+      ]
+     },
+     {
+      "h": "single-type",
+      "a": [
+       {
+        "h": "array-test",
+        "a": [
+         {
+          "h": "seq-type",
+          "a": [
+           {
+            "h": "enum-type",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "red"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "green"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "blue"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "yellow"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/CastableExpr.composite",
+   "name": "castable-array-017",
+   "class": "record/enum/choice type",
+   "expr": "[3, 4, 5] castable as array(enum('1', '2', '3', '4', '5'))",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "castable",
+    "a": [
+     {
+      "h": "square-array",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         3
+        ]
+       },
+       {
+        "h": "integer",
+        "a": [
+         4
+        ]
+       },
+       {
+        "h": "integer",
+        "a": [
+         5
+        ]
+       }
+      ]
+     },
+     {
+      "h": "single-type",
+      "a": [
+       {
+        "h": "array-test",
+        "a": [
+         {
+          "h": "seq-type",
+          "a": [
+           {
+            "h": "enum-type",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "1"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "2"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "3"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "4"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "5"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/CastableExpr.composite",
+   "name": "castable-array-018",
+   "class": "record/enum/choice type",
+   "expr": "[(3, 4), 5] castable as array(enum('1', '2', '3', '4', '5')+)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "castable",
+    "a": [
+     {
+      "h": "square-array",
+      "a": [
+       {
+        "h": "sequence",
+        "a": [
+         {
+          "h": "integer",
+          "a": [
+           3
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           4
+          ]
+         }
+        ]
+       },
+       {
+        "h": "integer",
+        "a": [
+         5
+        ]
+       }
+      ]
+     },
+     {
+      "h": "single-type",
+      "a": [
+       {
+        "h": "array-test",
+        "a": [
+         {
+          "h": "seq-type",
+          "a": [
+           {
+            "h": "enum-type",
+            "a": [
+             {
+              "h": "literal",
+              "a": [
+               "1"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "2"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "3"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "4"
+              ]
+             },
+             {
+              "h": "literal",
+              "a": [
+               "5"
+              ]
+             }
+            ]
+           },
+           {
+            "h": "+",
+            "a": []
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/CoerceExpr",
+   "name": "coerce-001",
+   "class": "coerce",
+   "expr": "(1, 2) coerce as xs:double+",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "coerce",
+    "a": [
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "integer",
+        "a": [
+         1
+        ]
+       },
+       {
+        "h": "integer",
+        "a": [
+         2
+        ]
+       }
+      ]
+     },
+     {
+      "h": "seq-type",
+      "a": [
+       {
+        "h": "atomic-type",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "xs"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "double"
+          ]
+         }
+        ],
+        "uri": "http://www.w3.org/2001/XMLSchema"
+       },
+       {
+        "h": "+",
+        "a": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/CoerceExpr",
+   "name": "coerce-002",
+   "class": "coerce",
+   "expr": "1.5 coerce as xs:float",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "coerce",
+    "a": [
+     {
+      "h": "decimal",
+      "a": [
+       "1.5"
+      ]
+     },
+     {
+      "h": "seq-type",
+      "a": [
+       {
+        "h": "atomic-type",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "xs"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "float"
+          ]
+         }
+        ],
+        "uri": "http://www.w3.org/2001/XMLSchema"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/CoerceExpr",
+   "name": "coerce-003",
+   "class": "coerce",
+   "expr": "3 coerce as xs:positiveInteger",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "coerce",
+    "a": [
+     {
+      "h": "integer",
+      "a": [
+       3
+      ]
+     },
+     {
+      "h": "seq-type",
+      "a": [
+       {
+        "h": "atomic-type",
+        "a": [
+         {
+          "h": "literal",
+          "a": [
+           "xs"
+          ]
+         },
+         {
+          "h": "literal",
+          "a": [
+           "positiveInteger"
+          ]
+         }
+        ],
+        "uri": "http://www.w3.org/2001/XMLSchema"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ForClause.map",
+   "name": "for-map-key-001",
+   "class": "for member/key/value",
+   "expr": "for key $k in map { }\n         return $k",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "for",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "k",
+        {
+         "h": "map-ctor",
+         "a": []
+        }
+       ],
+       "over": "keys"
+      }
+     ],
+     {
+      "h": "variable",
+      "a": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ForClause.map",
+   "name": "for-map-key-002",
+   "class": "for member/key/value",
+   "expr": "for key $k in map { 1: 'a', 2: 'b', 3: 'c' }\n         return $k + $k",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "for",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "k",
+        {
+         "h": "map-ctor",
+         "a": [
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "integer",
+             "a": [
+              1
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              "a"
+             ]
+            }
+           ]
+          },
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "integer",
+             "a": [
+              2
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              "b"
+             ]
+            }
+           ]
+          },
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "integer",
+             "a": [
+              3
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              "c"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "over": "keys"
+      }
+     ],
+     {
+      "h": "+",
+      "a": [
+       {
+        "h": "variable",
+        "a": [
+         "k"
+        ]
+       },
+       {
+        "h": "variable",
+        "a": [
+         "k"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/ForClause.map",
+   "name": "for-map-key-003",
+   "class": "for member/key/value",
+   "expr": "for key $k in map { 1: '', 'a': '', xs:date('2001-01-01'): '' }\n         return $k",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "for",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "k",
+        {
+         "h": "map-ctor",
+         "a": [
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "integer",
+             "a": [
+              1
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              ""
+             ]
+            }
+           ]
+          },
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "literal",
+             "a": [
+              "a"
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              ""
+             ]
+            }
+           ]
+          },
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "call",
+             "ns": "xs",
+             "uri": "http://www.w3.org/2001/XMLSchema",
+             "name": "date",
+             "a": [
+              {
+               "h": "literal",
+               "a": [
+                "2001-01-01"
+               ]
+              }
+             ]
+            },
+            {
+             "h": "literal",
+             "a": [
+              ""
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "over": "keys"
+      }
+     ],
+     {
+      "h": "variable",
+      "a": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/LetClause",
+   "name": "let-seq-001",
+   "class": "let-destructure",
+   "expr": "let $($x, $y) := (1,2) return ($x, $y)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "let",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "Q{urn:cl-xml-vocabularies:implicit}value",
+        {
+         "h": "sequence",
+         "a": [
+          {
+           "h": "integer",
+           "a": [
+            1
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            2
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "h": "binding",
+       "a": [
+        "x",
+        {
+         "h": "call",
+         "ns": "",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "items-at",
+         "a": [
+          {
+           "h": "variable",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value"
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            1
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "h": "binding",
+       "a": [
+        "y",
+        {
+         "h": "call",
+         "ns": "",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "subsequence",
+         "a": [
+          {
+           "h": "variable",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value"
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            2
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "variable",
+        "a": [
+         "x"
+        ]
+       },
+       {
+        "h": "variable",
+        "a": [
+         "y"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/LetClause",
+   "name": "let-seq-002",
+   "class": "let-destructure",
+   "expr": "let $($x, $y) := (1,2,3) return [ $x, $y ]",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "let",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "Q{urn:cl-xml-vocabularies:implicit}value",
+        {
+         "h": "sequence",
+         "a": [
+          {
+           "h": "integer",
+           "a": [
+            1
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            2
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            3
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "h": "binding",
+       "a": [
+        "x",
+        {
+         "h": "call",
+         "ns": "",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "items-at",
+         "a": [
+          {
+           "h": "variable",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value"
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            1
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "h": "binding",
+       "a": [
+        "y",
+        {
+         "h": "call",
+         "ns": "",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "subsequence",
+         "a": [
+          {
+           "h": "variable",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value"
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            2
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "square-array",
+      "a": [
+       {
+        "h": "variable",
+        "a": [
+         "x"
+        ]
+       },
+       {
+        "h": "variable",
+        "a": [
+         "y"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/LetClause",
+   "name": "let-seq-003",
+   "class": "let-destructure",
+   "expr": "let $($x, $y) := 1 return ($x, $y)",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "let",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "Q{urn:cl-xml-vocabularies:implicit}value",
+        {
+         "h": "integer",
+         "a": [
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "h": "binding",
+       "a": [
+        "x",
+        {
+         "h": "call",
+         "ns": "",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "items-at",
+         "a": [
+          {
+           "h": "variable",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value"
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            1
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "h": "binding",
+       "a": [
+        "y",
+        {
+         "h": "call",
+         "ns": "",
+         "uri": "http://www.w3.org/2005/xpath-functions",
+         "name": "subsequence",
+         "a": [
+          {
+           "h": "variable",
+           "a": [
+            "Q{urn:cl-xml-vocabularies:implicit}value"
+           ]
+          },
+          {
+           "h": "integer",
+           "a": [
+            2
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "sequence",
+      "a": [
+       {
+        "h": "variable",
+        "a": [
+         "x"
+        ]
+       },
+       {
+        "h": "variable",
+        "a": [
+         "y"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/OtherwiseExpr",
+   "name": "otherwise-001",
+   "class": "otherwise",
+   "expr": "(//employee[empname='Freda'] otherwise //employee[empname='Carmen'])/city",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "path",
+    "a": [
+     {
+      "h": "let",
+      "a": [
+       [
+        {
+         "h": "binding",
+         "a": [
+          "Q{urn:cl-xml-vocabularies:implicit}value",
+          {
+           "h": "path",
+           "a": [
+            {
+             "h": "root",
+             "a": [
+              {
+               "h": "node",
+               "a": []
+              }
+             ]
+            },
+            {
+             "h": "descendant-or-self",
+             "a": [
+              {
+               "h": "node",
+               "a": []
+              }
+             ]
+            },
+            {
+             "h": "child",
+             "a": [
+              {
+               "h": "name",
+               "a": [
+                "employee"
+               ],
+               "uri": ""
+              },
+              {
+               "h": "=",
+               "a": [
+                {
+                 "h": "child",
+                 "a": [
+                  {
+                   "h": "name",
+                   "a": [
+                    "empname"
+                   ],
+                   "uri": ""
+                  }
+                 ]
+                },
+                {
+                 "h": "literal",
+                 "a": [
+                  "Freda"
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       {
+        "h": "if",
+        "a": [
+         {
+          "h": "call",
+          "ns": "",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "exists",
+          "a": [
+           {
+            "h": "variable",
+            "a": [
+             "Q{urn:cl-xml-vocabularies:implicit}value"
+            ]
+           }
+          ]
+         },
+         {
+          "h": "variable",
+          "a": [
+           "Q{urn:cl-xml-vocabularies:implicit}value"
+          ]
+         },
+         {
+          "h": "path",
+          "a": [
+           {
+            "h": "root",
+            "a": [
+             {
+              "h": "node",
+              "a": []
+             }
+            ]
+           },
+           {
+            "h": "descendant-or-self",
+            "a": [
+             {
+              "h": "node",
+              "a": []
+             }
+            ]
+           },
+           {
+            "h": "child",
+            "a": [
+             {
+              "h": "name",
+              "a": [
+               "employee"
+              ],
+              "uri": ""
+             },
+             {
+              "h": "=",
+              "a": [
+               {
+                "h": "child",
+                "a": [
+                 {
+                  "h": "name",
+                  "a": [
+                   "empname"
+                  ],
+                  "uri": ""
+                 }
+                ]
+               },
+               {
+                "h": "literal",
+                "a": [
+                 "Carmen"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "child",
+      "a": [
+       {
+        "h": "name",
+        "a": [
+         "city"
+        ],
+        "uri": ""
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/OtherwiseExpr",
+   "name": "otherwise-002",
+   "class": "otherwise",
+   "expr": "(//employee[empname='Freda'] otherwise //employee[empname='Gretchen'] otherwise //employee[empname='Carmen'])/city",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "path",
+    "a": [
+     {
+      "h": "let",
+      "a": [
+       [
+        {
+         "h": "binding",
+         "a": [
+          "Q{urn:cl-xml-vocabularies:implicit}value",
+          {
+           "h": "let",
+           "a": [
+            [
+             {
+              "h": "binding",
+              "a": [
+               "Q{urn:cl-xml-vocabularies:implicit}value",
+               {
+                "h": "path",
+                "a": [
+                 {
+                  "h": "root",
+                  "a": [
+                   {
+                    "h": "node",
+                    "a": []
+                   }
+                  ]
+                 },
+                 {
+                  "h": "descendant-or-self",
+                  "a": [
+                   {
+                    "h": "node",
+                    "a": []
+                   }
+                  ]
+                 },
+                 {
+                  "h": "child",
+                  "a": [
+                   {
+                    "h": "name",
+                    "a": [
+                     "employee"
+                    ],
+                    "uri": ""
+                   },
+                   {
+                    "h": "=",
+                    "a": [
+                     {
+                      "h": "child",
+                      "a": [
+                       {
+                        "h": "name",
+                        "a": [
+                         "empname"
+                        ],
+                        "uri": ""
+                       }
+                      ]
+                     },
+                     {
+                      "h": "literal",
+                      "a": [
+                       "Freda"
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ],
+            {
+             "h": "if",
+             "a": [
+              {
+               "h": "call",
+               "ns": "",
+               "uri": "http://www.w3.org/2005/xpath-functions",
+               "name": "exists",
+               "a": [
+                {
+                 "h": "variable",
+                 "a": [
+                  "Q{urn:cl-xml-vocabularies:implicit}value"
+                 ]
+                }
+               ]
+              },
+              {
+               "h": "variable",
+               "a": [
+                "Q{urn:cl-xml-vocabularies:implicit}value"
+               ]
+              },
+              {
+               "h": "path",
+               "a": [
+                {
+                 "h": "root",
+                 "a": [
+                  {
+                   "h": "node",
+                   "a": []
+                  }
+                 ]
+                },
+                {
+                 "h": "descendant-or-self",
+                 "a": [
+                  {
+                   "h": "node",
+                   "a": []
+                  }
+                 ]
+                },
+                {
+                 "h": "child",
+                 "a": [
+                  {
+                   "h": "name",
+                   "a": [
+                    "employee"
+                   ],
+                   "uri": ""
+                  },
+                  {
+                   "h": "=",
+                   "a": [
+                    {
+                     "h": "child",
+                     "a": [
+                      {
+                       "h": "name",
+                       "a": [
+                        "empname"
+                       ],
+                       "uri": ""
+                      }
+                     ]
+                    },
+                    {
+                     "h": "literal",
+                     "a": [
+                      "Gretchen"
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       {
+        "h": "if",
+        "a": [
+         {
+          "h": "call",
+          "ns": "",
+          "uri": "http://www.w3.org/2005/xpath-functions",
+          "name": "exists",
+          "a": [
+           {
+            "h": "variable",
+            "a": [
+             "Q{urn:cl-xml-vocabularies:implicit}value"
+            ]
+           }
+          ]
+         },
+         {
+          "h": "variable",
+          "a": [
+           "Q{urn:cl-xml-vocabularies:implicit}value"
+          ]
+         },
+         {
+          "h": "path",
+          "a": [
+           {
+            "h": "root",
+            "a": [
+             {
+              "h": "node",
+              "a": []
+             }
+            ]
+           },
+           {
+            "h": "descendant-or-self",
+            "a": [
+             {
+              "h": "node",
+              "a": []
+             }
+            ]
+           },
+           {
+            "h": "child",
+            "a": [
+             {
+              "h": "name",
+              "a": [
+               "employee"
+              ],
+              "uri": ""
+             },
+             {
+              "h": "=",
+              "a": [
+               {
+                "h": "child",
+                "a": [
+                 {
+                  "h": "name",
+                  "a": [
+                   "empname"
+                  ],
+                  "uri": ""
+                 }
+                ]
+               },
+               {
+                "h": "literal",
+                "a": [
+                 "Carmen"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "h": "child",
+      "a": [
+       {
+        "h": "name",
+        "a": [
+         "city"
+        ],
+        "uri": ""
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/MapConstructor",
+   "name": "MapConstructor-025a",
+   "class": "keyword-arg",
+   "expr": "let $m := map{'a':1} return map:size(map{$m?a:true()})",
+   "namespaces": [
+    [
+     "map",
+     "http://www.w3.org/2005/xpath-functions/map"
+    ]
+   ],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "let",
+    "a": [
+     [
+      {
+       "h": "binding",
+       "a": [
+        "m",
+        {
+         "h": "map-ctor",
+         "a": [
+          {
+           "h": "map-entry",
+           "a": [
+            {
+             "h": "literal",
+             "a": [
+              "a"
+             ]
+            },
+            {
+             "h": "integer",
+             "a": [
+              1
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "call",
+      "ns": "map",
+      "uri": "http://www.w3.org/2005/xpath-functions/map",
+      "name": "size",
+      "a": [
+       {
+        "h": "map-ctor",
+        "a": [
+         {
+          "h": "map-entry",
+          "a": [
+           {
+            "h": "filter",
+            "a": [
+             {
+              "h": "variable",
+              "a": [
+               "m"
+              ]
+             },
+             {
+              "h": "lookup-op",
+              "a": [
+               {
+                "h": "literal",
+                "a": [
+                 "a"
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "h": "call",
+            "ns": "fn",
+            "uri": "http://www.w3.org/2005/xpath-functions",
+            "name": "true",
+            "a": []
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "array/for-each",
+   "name": "array-for-each-404",
+   "class": "other",
+   "expr": "declare namespace math = \"http://www.w3.org/2005/xpath-functions/math\";\n            array:for-each([(1,2), (21,22), (31,32), (41,42)], math:pi#0)",
+   "namespaces": [
+    [
+     "array",
+     "http://www.w3.org/2005/xpath-functions/array"
+    ]
+   ],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "in-scope-namespaces",
+    "a": [
+     [
+      {
+       "h": "pair",
+       "a": [
+        {
+         "h": "literal",
+         "a": [
+          "math"
+         ]
+        },
+        {
+         "h": "literal",
+         "a": [
+          "http://www.w3.org/2005/xpath-functions/math"
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "call",
+      "ns": "array",
+      "uri": "http://www.w3.org/2005/xpath-functions/array",
+      "name": "for-each",
+      "a": [
+       {
+        "h": "square-array",
+        "a": [
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             1
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             2
+            ]
+           }
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             21
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             22
+            ]
+           }
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             31
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             32
+            ]
+           }
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": [
+           {
+            "h": "integer",
+            "a": [
+             41
+            ]
+           },
+           {
+            "h": "integer",
+            "a": [
+             42
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "h": "named-fn-ref",
+        "a": [
+         {
+          "h": "qfunc",
+          "a": [
+           {
+            "h": "literal",
+            "a": [
+             "math"
+            ]
+           },
+           {
+            "h": "literal",
+            "a": [
+             "pi"
+            ]
+           }
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           0
+          ]
+         }
+        ],
+        "name": "pi",
+        "uri": "http://www.w3.org/2005/xpath-functions/math"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "set": "prod/BracedActions",
+   "name": "braced-if-011",
+   "class": "if-braced",
+   "expr": "declare namespace math=\"http://www.w3.org/2005/xpath-functions/math\";\n      \tif (math:pi() lt 4) then if (math:e() gt 2) {23} else {}",
+   "namespaces": [],
+   "default-element-namespace": "",
+   "ir": {
+    "h": "in-scope-namespaces",
+    "a": [
+     [
+      {
+       "h": "pair",
+       "a": [
+        {
+         "h": "literal",
+         "a": [
+          "math"
+         ]
+        },
+        {
+         "h": "literal",
+         "a": [
+          "http://www.w3.org/2005/xpath-functions/math"
+         ]
+        }
+       ]
+      }
+     ],
+     {
+      "h": "if",
+      "a": [
+       {
+        "h": "lt",
+        "a": [
+         {
+          "h": "call",
+          "ns": "math",
+          "uri": "http://www.w3.org/2005/xpath-functions/math",
+          "name": "pi",
+          "a": []
+         },
+         {
+          "h": "integer",
+          "a": [
+           4
+          ]
+         }
+        ]
+       },
+       {
+        "h": "if",
+        "a": [
+         {
+          "h": "gt",
+          "a": [
+           {
+            "h": "call",
+            "ns": "math",
+            "uri": "http://www.w3.org/2005/xpath-functions/math",
+            "name": "e",
+            "a": []
+           },
+           {
+            "h": "integer",
+            "a": [
+             2
+            ]
+           }
+          ]
+         },
+         {
+          "h": "integer",
+          "a": [
+           23
+          ]
+         },
+         {
+          "h": "sequence",
+          "a": []
+         }
+        ]
+       },
+       {
+        "h": "map-ctor",
+        "a": []
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

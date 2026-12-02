@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:a>old</d:a></d:r></xf:instance><xf:bind nodeset='d:a' readonly='true()'/></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a'>new</xf:setvalue></xf:trigger>
+activate-label go
+eval d:a

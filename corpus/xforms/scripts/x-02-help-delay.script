@@ -1,0 +1,6 @@
+# help / hint messages, a delayed dispatch queued once, choose()
+xf1 <xf:model id='m'><xf:instance><d:r><d:a>1</d:a><d:h>helped</d:h></d:r></xf:instance><xf:message ev:event='later'>later ran</xf:message></xf:model>
+body <xf:input id='in' ref='d:a'><xf:label>A</xf:label><xf:help ref='../d:h'/><xf:hint>hinted</xf:hint></xf:input><xf:trigger><xf:label>go</xf:label><xf:action ev:event='DOMActivate'><xf:dispatch name='later' targetid='m' delay='5'/><xf:dispatch name='later' targetid='m' delay='5'/><xf:dispatch name='xforms-help' targetid='in'/><xf:dispatch name='xforms-hint' targetid='in'/></xf:action></xf:trigger>
+activate-label go
+eval choose(d:a = 1, 'yes', 'no')
+eval choose(d:a = 2, 'yes', 'no')

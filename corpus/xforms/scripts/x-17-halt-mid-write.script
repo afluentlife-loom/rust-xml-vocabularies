@@ -1,0 +1,9 @@
+# decision 527 (cl plan-0327): an action that writes and then fails fatally publishes its write, then the model halts; its feed and its next frame agree
+xf3 <xf:model id='m'><xf:instance><d:r><d:item v='a'/><d:item v='b'/></d:r></xf:instance><xf:bind nodeset='d:item/@v' required="../@q = '1'" readonly="../@ro = '1'" relevant="not(../@ir = '1')"/></xf:model>
+body <xf:input id='title' ref='d:item[1]/@v'><xf:label>T</xf:label></xf:input><xf:trigger id='bad'><xf:label>B</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:item[1]/@v' value="'w'"/><xf:insert ev:event='DOMActivate' nodeset="d:item[1 div 'a']"/></xf:trigger>
+frame
+activate bad
+frame
+set-value title zz
+frame
+eval d:item[1]/@v

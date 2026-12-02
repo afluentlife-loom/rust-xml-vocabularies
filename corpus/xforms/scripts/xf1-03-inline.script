@@ -1,0 +1,3 @@
+xf1 <xf:model><xf:instance><d:r><d:a>x</d:a></d:r></xf:instance></xf:model>
+body -
+eval /d:r/d:a

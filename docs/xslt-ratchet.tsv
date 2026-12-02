@@ -1,0 +1,149 @@
+# docs/xslt-ratchet.tsv — the floors of tools/xslt-ratchet.sh (cl plan-0601,
+# David's decision 1014): route A, the run-time XSLT compiler, over the W3C
+# XSLT 3.0 suite, per oracle (cl: the CL engine's answers, $XSLT_ENGINE_ANSWERS;
+# swift: Swift's export, $XSLT_SWIFT_EXPORT), per feature area
+# (tools/xslt-ratchet.py's AREAS) and in TOTAL, per metric (same: byte-identical
+# with CL; agree: SAME, ERR-SAME or ERR-CODE, both raised; exact: SAME or
+# ERR-SAME, both raised the same code, cl plan-0637; passes: agreement on a
+# case CL passes, decision 620). A run below a floor is RED. Floors are RAISED by
+# `tools/xslt-ratchet.sh --book', in the commit of the record that says why,
+# and NEVER LOWERED (but once, below, by a decision); an oracle that moves (its docs/frozen-inputs.tsv row) is
+# re-booked in the same commit as its row.
+#
+# Booked at cl plan-0601 S2 (rxv play/0601; CL 512ee612). The floors at the
+# port's dc4853f, before this plan's repairs, over the oracles as they were
+# then (the shape of cl plan-0592): cl SAME 6,915, CL passes agreed 7,254;
+# swift SAME 3,568 (cl plan-0592's figures at 7d5d9a1: 6,913, 7,252, 3,566).
+# Raised at cl plan-0628 S2 (rxv play/0628, the small browser gaps): cl SAME
+# 8,087 to 8,124, agree 9,482 to 9,521, CL passes agreed 9,036 to 9,047; swift
+# SAME 3,807 to 3,830 — 39 rows toward CL's oracle, none away (cl
+# plan-0628/s2-rows.txt).
+# Booked at cl plan-0637 S2 (rxv play/0637, decision 1077): the `exact' floors
+# added — cl 9,210 (of agree's 9,521, 311 rows both raising at different
+# codes), swift 4,051 (of 4,136, 85) — every other floor as it was, and those
+# 396 ERR-CODE rows booked by name in docs/xslt-err-codes.tsv.
+# Raised at cl plan-0666 S2 (rxv play/m5-rtd-0666, decisions 1133, 1135 and
+# 1152): the booked ERR-CODE rows by family (cl plan-0666/s1-codes.txt), the
+# PORT WRONG families brought to CL's codes — cl exact 9,210 to 9,389,
+# ERR-CODE 311 to 173; swift exact 4,051 to 4,109, ERR-CODE 85 to 50 — and
+# the comparisons under a declared default collation and in XPath 1.0
+# compatibility mode toward both oracles (cl SAME 8,124 to 8,153, agree 9,521
+# to 9,562, CL passes agreed 9,047 to 9,087; swift SAME 3,830 to 3,848, agree
+# 4,136 to 4,159); no row away from its oracle, no floor lowered. The 223 rows
+# still booked are the classes cl plan-0666 names: EITHER CODE ALLOWED (E1
+# streamability, E2 two errors or a general and a specific code), CL WRONG
+# (C1), and PORT WRONG left with a reason (P2 schema-aware, P9 a check of
+# its own).
+# LOWERED ONCE, at cl plan-0715 S2 (rxv play/0715, decision 1223), for a
+# reason that is not a loss: the port said it was schema-aware and is not. A
+# stylesheet that imports a schema or asks for validation is refused now
+# (XTSE1650, XTSE1660; XSLT 3.0 §27.2), so a row that had been SAME because
+# the schema did not show in the answer, or ERR-CODE because both raised for
+# different reasons, is REFUSED, which no metric counts: cl, 558 REFUSED
+# rows, 185 of them out of agreement (SAME 8,153 to 8,024, agree 9,562 to
+# 9,379, exact 9,389 to 9,260, CL passes agreed 9,087 to 8,911) and 2 rows
+# into it; swift, 262 and 72 (SAME 3,848 to 3,788, agree 4,159 to 4,087,
+# exact 4,109 to 4,047). Every moved row but four is a REFUSED: W3C's
+# error-1660b and c, now at their code, and use-when-0428 and 0429, whose
+# use-when asks is-schema-aware (cl plan-0715/s2-rows.txt).
+# docs/xslt-err-codes.tsv lost 64 rows and gained none.
+#
+# oracle	area	metric	floor
+cl	fn:transform	same	2
+cl	fn:transform	agree	3
+cl	fn:transform	exact	3
+cl	fn:transform	passes	3
+cl	packages	same	19
+cl	packages	agree	29
+cl	packages	exact	29
+cl	packages	passes	29
+cl	xsl:evaluate	same	15
+cl	xsl:evaluate	agree	29
+cl	xsl:evaluate	exact	23
+cl	xsl:evaluate	passes	28
+cl	accumulators	same	63
+cl	accumulators	agree	72
+cl	accumulators	exact	70
+cl	accumulators	passes	72
+cl	xsl:iterate	same	23
+cl	xsl:iterate	agree	34
+cl	xsl:iterate	exact	31
+cl	xsl:iterate	passes	34
+cl	streaming	same	2146
+cl	streaming	agree	2252
+cl	streaming	exact	2237
+cl	streaming	passes	2217
+cl	maps/arrays/JSON	same	169
+cl	maps/arrays/JSON	agree	301
+cl	maps/arrays/JSON	exact	300
+cl	maps/arrays/JSON	passes	283
+cl	format-number/date, xsl:number	same	370
+cl	format-number/date, xsl:number	agree	427
+cl	format-number/date, xsl:number	exact	423
+cl	format-number/date, xsl:number	passes	406
+cl	regex	same	105
+cl	regex	agree	115
+cl	regex	exact	115
+cl	regex	passes	109
+cl	serialization	same	329
+cl	serialization	agree	386
+cl	serialization	exact	379
+cl	serialization	passes	314
+cl	templates and modes	same	455
+cl	templates and modes	agree	484
+cl	templates and modes	exact	480
+cl	templates and modes	passes	445
+cl	schema-aware typing	same	14
+cl	schema-aware typing	agree	15
+cl	schema-aware typing	exact	15
+cl	schema-aware typing	passes	4
+cl	other	same	4314
+cl	other	agree	5232
+cl	other	exact	5155
+cl	other	passes	4967
+cl	TOTAL	same	8024
+cl	TOTAL	agree	9379
+cl	TOTAL	exact	9260
+cl	TOTAL	passes	8911
+swift	fn:transform	same	2
+swift	fn:transform	agree	3
+swift	fn:transform	exact	3
+swift	packages	same	19
+swift	packages	agree	29
+swift	packages	exact	29
+swift	xsl:evaluate	same	8
+swift	xsl:evaluate	agree	16
+swift	xsl:evaluate	exact	14
+swift	accumulators	same	17
+swift	accumulators	agree	21
+swift	accumulators	exact	19
+swift	xsl:iterate	same	15
+swift	xsl:iterate	agree	22
+swift	xsl:iterate	exact	20
+swift	streaming	same	1546
+swift	streaming	agree	1618
+swift	streaming	exact	1608
+swift	maps/arrays/JSON	same	77
+swift	maps/arrays/JSON	agree	95
+swift	maps/arrays/JSON	exact	95
+swift	format-number/date, xsl:number	same	132
+swift	format-number/date, xsl:number	agree	143
+swift	format-number/date, xsl:number	exact	142
+swift	regex	same	51
+swift	regex	agree	55
+swift	regex	exact	55
+swift	serialization	same	124
+swift	serialization	agree	131
+swift	serialization	exact	130
+swift	templates and modes	same	164
+swift	templates and modes	agree	178
+swift	templates and modes	exact	176
+swift	schema-aware typing	same	4
+swift	schema-aware typing	agree	5
+swift	schema-aware typing	exact	5
+swift	other	same	1629
+swift	other	agree	1771
+swift	other	exact	1751
+swift	TOTAL	same	3788
+swift	TOTAL	agree	4087
+swift	TOTAL	exact	4047

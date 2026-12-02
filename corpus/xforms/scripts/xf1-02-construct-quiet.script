@@ -1,0 +1,4 @@
+# XF1: §4.2.1 the construct's rebuild, recalculate, revalidate dispatch nothing
+xf1 <xf:model><xf:instance><d:r><d:a>2</d:a><d:b/></d:r></xf:instance><xf:bind nodeset='d:b' calculate='../d:a * 3'/><xf:message ev:event='xforms-recalculate'>recalc</xf:message></xf:model>
+body -
+eval d:b

@@ -1,0 +1,24 @@
+[package]
+name = "weft-xpath-parse"
+description = "XPath 3.1 text read by a hand-written parser into the CL engine's IR (plan-0213): src/parser's lexer and grammar ported, no generated tables, no external crates."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]
+xquery-parser = { workspace = true }
+
+[dev-dependencies]
+# the tests' evaluator; its runtime XSLT compiler (fn:transform) follows
+# this crate's `xslt' feature, so the workspace's --no-default-features run
+# builds xpath-ir without it here too
+xpath-ir = { workspace = true, default-features = false }
+
+[features]
+# UN-PARKED (ADMISSION.md; cl plan-0601, David's decision 1014): the
+# run-time XSLT compiler is the port's host-XSLT tier; in no default (the
+# device builds stay without it), and every green tier runs `--features xslt'.
+default = []
+xslt = ["xpath-ir/xslt"]

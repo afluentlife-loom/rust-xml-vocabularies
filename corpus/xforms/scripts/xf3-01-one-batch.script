@@ -1,0 +1,4 @@
+# XF3: one batch per perform
+xf3 <xf:model id='m'><xf:instance><d:r><d:a/><d:b/><d:c/><d:n>1</d:n><d:i>x</d:i><d:i>y</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/><xf:bind id='kb' nodeset='d:b'/><xf:bind id='kc' nodeset='d:c' relevant='../d:n = 1'/></xf:model>
+body -
+perform kb=1 ka=2 kb=3

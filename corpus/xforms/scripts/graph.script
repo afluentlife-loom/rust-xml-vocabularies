@@ -1,0 +1,13 @@
+# plan-0250's node-graph script (XSC1): the golden frames' first six
+form forms/graph.xhtml
+frame
+set-value px@2 99
+frame
+activate add
+frame
+set-index nodes 1
+frame
+activate del
+frame
+activate add
+frame

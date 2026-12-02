@@ -1,0 +1,36 @@
+# The Android linkers (cl plan-0221): the NDK's clang wrappers for API 24,
+# by name — crates/xpath-ffi/android/build.sh puts the NDK's
+# toolchains/llvm/prebuilt/<host>/bin first on PATH. With no linker named,
+# cargo links an Android cdylib with the host's `cc', and macOS's ld refuses
+# the GNU options (--version-script, --as-needed, -z …).
+[target.aarch64-linux-android]
+linker = "aarch64-linux-android24-clang"
+
+[target.armv7-linux-androideabi]
+linker = "armv7a-linux-androideabi24-clang"
+
+[target.i686-linux-android]
+linker = "i686-linux-android24-clang"
+
+[target.x86_64-linux-android]
+linker = "x86_64-linux-android24-clang"
+
+# wasm32-wasip1 has no threads (WASI preview 1), so where the kernel runs its
+# parser on a thread with a parser-sized stack natively
+# (xquery_parser::on_stack), there it runs on the main thread, whose stack
+# the linker sets: 64 MiB, the size xpath-parse's tests give the descent
+# (cl plan-0234, tools/green.sh's wasm tier). No other target is touched.
+[target.wasm32-wasip1]
+rustflags = ["-C", "link-arg=-zstack-size=67108864"]
+
+# wasm32-unknown-unknown (a page; cl plan-0559, decision 916) has no threads
+# either, so the parser runs on the caller's stack there too — TWO stacks: the
+# linear (shadow) stack, 1 MiB by default, which a debug build's reader
+# overflows on `(1)' and a release build's at 44 nested parentheses, and V8's
+# own native stack for wasm frames, about 1 MB on a page's main thread and not
+# the page's to raise. The linear stack is memory the module reserves, so it
+# is sized here past what V8's stack lets the descent reach (16 MiB), and
+# V8's stack is the one the descent's bound (xdm::host::PAGE_DESCENT) is
+# measured against.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=16777216"]

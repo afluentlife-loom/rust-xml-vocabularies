@@ -1,0 +1,42 @@
+> init
+= ok
+e xforms-model-construct m1
+e xforms-model-construct m2
+e xforms-model-construct-done m1
+e xforms-model-construct-done m2
+e xforms-ready m1
+e xforms-ready m2
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-delete instance-1
+e xforms-rebuild m1
+e xforms-recalculate m1
+e xforms-revalidate m1
+e xforms-refresh m1
+b 1 rebuilt=true
+  v - instance-1/r[1]/out[1]
+  v - instance-1/r[1]/loc[1]
+  d detached/i[?]
+> eval d:out
+= b
+> eval d:loc
+= 2
+> eval count(instance('other'))
+= 0
+> activate-label all
+= true
+e DOMActivate trigger-2
+e xforms-delete instance-1
+e xforms-rebuild m1
+e xforms-recalculate m1
+e xforms-revalidate m1
+e xforms-refresh m1
+b 2 rebuilt=true
+  v - instance-1/r[1]/out[1]
+  v - instance-1/r[1]/loc[1]
+  d detached/i[?]
+> eval d:out
+= a
+> eval d:loc
+= NaN

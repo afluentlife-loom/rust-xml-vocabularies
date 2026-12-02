@@ -1,0 +1,633 @@
+//! Running a compiled stylesheet (XSLT 3.0 §2.3): the dynamic context
+//! set up — the stylesheet's functions, global variables (evaluated when
+//! first read, as the plan's XQuery globals are), decimal formats, static
+//! base — the source stripped of whitespace as xsl:strip-space says, then
+//! the initial template or the initial mode applied, into a result tree.
+
+use super::exec::{self, seq_ctor, R};
+use super::ir::*;
+use crate::ctx::{coerce, Cx, Dyn, Frame};
+use crate::plan::{Compiler, Scope, StaticContext};
+use std::rc::Rc;
+use std::sync::Arc;
+use xdm::builder::Builder;
+use xdm::rt::{self, Focus, Item, Seq};
+use xdm::{Document, XdmError, XdmResult};
+
+/// How a transformation is invoked (§2.3).
+#[derive(Default)]
+pub struct Invocation<'d> {
+    /// The global context item, and the default initial match selection.
+    pub source: Option<Item<'d>>,
+    /// An initial match selection other than the source.
+    pub selection: Option<Seq<'d>>,
+    /// The initial template, by the plan's name (`local', `Q{uri}local').
+    pub template: Option<String>,
+    /// The initial mode, by name ("#unnamed" or `Q{uri}local'), None the
+    /// default mode.
+    pub mode: Option<String>,
+    /// The initial function: its name, its arguments.
+    pub function: Option<(String, Vec<Seq<'d>>)>,
+    pub params: Vec<(String, Seq<'d>)>,
+    pub template_params: Vec<(String, Seq<'d>)>,
+    pub tunnel_params: Vec<(String, Seq<'d>)>,
+    /// Deliver the raw result (a sequence) rather than build a tree.
+    pub raw: bool,
+}
+
+/// What a transformation produced: its principal result, as a tree or a
+/// raw sequence, the serialization parameters in force for it, and the
+/// secondary results (href, tree, parameters).
+pub struct Outcome<'d> {
+    pub tree: Option<Rc<Document>>,
+    pub raw: Seq<'d>,
+    pub params: crate::serfn::Params,
+    pub secondary: Vec<(String, Rc<Document>, crate::serfn::Params)>,
+    /// Did an xsl:result-document write the principal result?
+    pub principal_written: bool,
+    /// PARAMS' method is §26's default for the result tree because no
+    /// xsl:output named one (cl plan-0628): the host's answer, as the
+    /// engine's TRANSFORM-TO-STRING gives it. A caller holding the result
+    /// to the CL engine's oracle serializes by the declared method instead,
+    /// as tools/xslt-engine-answers.lisp does (examples/xslt.rs).
+    pub output_method_by_default: bool,
+}
+
+/// The stylesheet's state installed in D: its functions, globals (the
+/// invocation's parameters supplied), decimal formats, base URI.
+pub fn install<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: &Invocation<'d>) -> XdmResult<()> {
+    *d.xsl.sheet.borrow_mut() = Some(Arc::clone(sheet));
+    *d.user.borrow_mut() = Arc::clone(&sheet.functions);
+    *d.base.borrow_mut() = Some(sheet.base.clone());
+    *d.decimal_formats.borrow_mut() = sheet.decimal_formats.clone();
+    *d.namespaces.borrow_mut() = sheet.namespaces.iter().filter(|(p, _)| !p.is_empty() && p != "xml").cloned().collect();
+    *d.context_item.borrow_mut() = inv.source.clone();
+    let mut pending = d.pending.borrow_mut();
+    for g in &sheet.globals {
+        if g.param {
+            if let Some((_, v)) = inv.params.iter().find(|(n, _)| *n == g.name) {
+                let v = match &g.ty {
+                    Some(t) => super::exec::as_xslt(coerce(v.clone(), t, "a stylesheet parameter", d), "XTTE0590")?,
+                    None => v.clone(),
+                };
+                d.globals.borrow_mut().insert(g.name.clone(), v);
+                continue;
+            }
+        }
+        pending.insert(g.name.clone(), Arc::new((g.expr.clone(), None)));
+    }
+    rt::generate_id_reset();
+    rt::synthesised_ns_reset();
+    Ok(())
+}
+
+/// The source document as xsl:strip-space and xsl:preserve-space leave it.
+pub fn strip<'d>(sheet: &Stylesheet, doc: &'d Document, d: &Dyn<'d>) -> &'d Document {
+    if sheet.strip.iter().all(|r| !r.strip) {
+        return doc;
+    }
+    match d.arena {
+        Some(a) => rt::strip_space(doc, &sheet.strip, a),
+        None => doc,
+    }
+}
+
+/// §26's default output method for a result tree: html when its first
+/// element is `html' in no namespace (any case) with no text before it,
+/// xhtml for `html' in the XHTML namespace, else xml.
+pub fn default_method(doc: &Document) -> &'static str {
+    let root = doc.root_ref();
+    for c in root.children() {
+        match c.kind() {
+            xdm::NodeKind::Text if !c.string_value().trim().is_empty() => return "xml",
+            xdm::NodeKind::Element => {
+                let q = c.name().expect("named");
+                return match q.namespace.as_deref() {
+                    None if q.local.eq_ignore_ascii_case("html") => "html",
+                    Some("http://www.w3.org/1999/xhtml") if &*q.local == "html" => "xhtml",
+                    _ => "xml",
+                };
+            }
+            _ => {}
+        }
+    }
+    "xml"
+}
+
+/// SHEET run in D as INV says.
+pub fn run<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>) -> XdmResult<Outcome<'d>> {
+    install(sheet, d, &inv)?;
+    let frame = Frame::new(d);
+    let focus = match &inv.source {
+        Some(i) => Focus { item: Some(i.clone()), position: 1, size: 1 },
+        None => Focus::absent(),
+    };
+    let cx = Cx::new(focus, &frame);
+    let tunnel = Rc::new(inv.tunnel_params.clone());
+    let body = |out: &mut Builder| -> R {
+        if let Some((name, args)) = &inv.function {
+            let f = sheet.functions.iter().position(|u| crate::xslt::compile::wire(&u.uri, &u.local) == *name && u.f.params.len() == args.len()).ok_or_else(|| XdmError::new("XTDE0041", format!("no function {name}#{}", args.len())))?;
+            let uf = &sheet.functions[f];
+            let mut vals = Vec::new();
+            for (a, (_, t)) in args.iter().zip(&uf.f.params) {
+                vals.push(match t {
+                    Some(t) => coerce(a.clone(), t, "an initial function's argument", d)?,
+                    None => a.clone(),
+                });
+            }
+            let v = crate::xqeval::call_body(&uf.f, vals, &cx)?;
+            exec::push_items(out, &v);
+            return Ok(());
+        }
+        // XSLT 3.0 §2.3.4: invoked with nothing to process — no source, no
+        // selection, no mode and no template — the entry is call-template
+        // of xsl:initial-template where the stylesheet declares it, else
+        // XTDE0040 (cl plan-0601 R3; the engine's
+        // %IMPLICIT-INITIAL-TEMPLATE and CHECK-SOMETHING-TO-PROCESS)
+        let implicit = format!("Q{{{}}}initial-template", super::XSL_NS);
+        let template = match (&inv.template, &inv.source, &inv.selection, &inv.mode) {
+            (Some(t), ..) => Some(t),
+            (None, None, None, None) if sheet.named.contains_key(&implicit) => Some(&implicit),
+            (None, None, None, None) => return Err(XdmError::new("XTDE0040", "nothing to process: no source, no initial match selection or mode, and no xsl:initial-template")),
+            _ => None,
+        };
+        if let Some(t) = template {
+            let idx = *sheet.named.get(t).ok_or_else(|| XdmError::new("XTDE0040", format!("no template named {t}")))?;
+            exec::context_required(idx, &cx.focus, &cx)?;
+            return exec::invoke(idx, cx.focus.clone(), &inv.template_params, Rc::clone(&tunnel), &cx, out);
+        }
+        let mode = match &inv.mode {
+            Some(m) => sheet.mode_index(m).ok_or_else(|| XdmError::new("XTDE0045", format!("no mode {m}")))?,
+            None => sheet.default_mode,
+        };
+        let selection = match (&inv.selection, &inv.source) {
+            (Some(s), _) => s.clone(),
+            (None, Some(i)) => vec![i.clone()],
+            (None, None) => return Err(XdmError::new("XTDE0044", "no initial match selection and no initial template")),
+        };
+        exec::apply(mode, selection, &inv.template_params, Rc::clone(&tunnel), &cx, out)
+    };
+    let (tree, raw) = if inv.raw {
+        let mut b = Builder::new();
+        b.set_sequence_mode(true);
+        body(&mut b)?;
+        let arena = d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena"))?;
+        (None, b.finish_items(arena, None)?)
+    } else {
+        let mut b = Builder::new();
+        body(&mut b)?;
+        b.check()?;
+        let mut doc = b.finish();
+        if let Some(extra) = d.xsl.deferred.borrow_mut().take() {
+            if doc.root_ref().children().next().is_none() {
+                extra.check()?;
+                doc = extra.finish();
+            }
+        }
+        (Some(doc), Vec::new())
+    };
+    let principal_written = d.xsl.hrefs.borrow().iter().any(|h| h.is_empty());
+    let by_result_document = d.xsl.output.borrow().is_some();
+    let mut params = d.xsl.output.borrow_mut().take().unwrap_or_else(|| sheet.output.clone());
+    // §26's default method chooses from the result tree whenever no output
+    // definition named one: an xsl:result-document's (method_by_default),
+    // or the unnamed xsl:output's, or none at all (cl plan-0628: an html
+    // root with no xsl:output was written by the xml method)
+    let output_method_by_default = !by_result_document && !sheet.method_declared;
+    if d.xsl.method_by_default.get() || output_method_by_default {
+        if let Some(t) = &tree {
+            params.method = default_method(t).to_string();
+        }
+    }
+    let mut secondary = std::mem::take(&mut *d.xsl.secondary.borrow_mut());
+    // the browser profile's html URI attributes (cl plan-0628), in every
+    // result the transformation serializes
+    if d.xsl.browser_profile.get() {
+        params.libxslt_uri_attributes = true;
+        for (_, _, p) in &mut secondary {
+            p.libxslt_uri_attributes = true;
+        }
+    }
+    Ok(Outcome { tree, raw, params, secondary, principal_written, output_method_by_default })
+}
+
+/// xsl:evaluate (§10.4): the expression's text compiled now, in the static
+/// context of the instruction's namespaces with the with-params as its
+/// variables, and evaluated with the context item asked for.
+pub fn evaluate<'d>(e: &Evaluate, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
+    let d = cx.dynx();
+    let text = rt::simple_content(&exec::ev(&e.xpath, cx)?, " ")?;
+    let names: Vec<String> = e.with_params.iter().map(|p| p.name.clone()).collect();
+    let st = crate::parse::write::Statics { namespaces: e.namespaces.iter().filter(|(p, _)| !p.is_empty()).cloned().collect(), default_element_namespace: String::new() };
+    let ir = crate::parse::on_stack(crate::parse::STACK, || super::compile::read_xpath(&text, &st).map_err(|x| (x.code, x.message))).expect("no panic")
+        .map_err(|(code, message)| if code == "XPST0003" { XdmError::new("XTDE3160", message) } else { XdmError::new(&code, message) })?;
+    let mut sc = StaticContext { xslt: true, ..StaticContext::default() };
+    sc.namespaces.extend(e.namespaces.iter().filter(|(p, _)| !p.is_empty()).cloned());
+    sc.globals = names.clone();
+    let c = Compiler::new(&sc);
+    *c.scopes.borrow_mut() = vec![Scope::default()];
+    let plan = c.expr(&ir).map_err(|x| match x {
+        crate::plan::CompileError::Static(x) => XdmError::new("XTDE3160", format!("{} {}", x.code, x.message)),
+        crate::plan::CompileError::NotYet { bucket, key } => crate::plan::not_yet_error(bucket, key),
+    })?;
+    let mut vals = Vec::new();
+    for p in &e.with_params {
+        // a with-param's conversion failing is xsl:evaluate's XTTE0590 (the
+        // CL engine's; the W3C case evaluate-018d accepts it; cl plan-0666)
+        vals.push((p.name.clone(), exec::value_as(&p.value, &p.ty, cx, Some("XTTE0590"))?));
+    }
+    let focus = match &e.context_item {
+        Some(ci) => {
+            let v = exec::ev(ci, cx)?;
+            match v.len() {
+                0 => Focus::absent(),
+                1 => Focus { item: v.into_iter().next(), position: 1, size: 1 },
+                _ => return Err(XdmError::new("XTTE3210", "xsl:evaluate's context item is more than one item")),
+            }
+        }
+        None => Focus::absent(),
+    };
+    let saved: Vec<(String, Option<Seq<'d>>)> = vals.iter().map(|(n, _)| (n.clone(), d.globals.borrow().get(n).cloned())).collect();
+    for (n, v) in vals {
+        d.globals.borrow_mut().insert(n, v);
+    }
+    let frame = Frame::new(d);
+    let r = plan.eval(&Cx::new(focus, &frame));
+    for (n, v) in saved {
+        match v {
+            Some(v) => {
+                d.globals.borrow_mut().insert(n, v);
+            }
+            None => {
+                d.globals.borrow_mut().remove(&n);
+            }
+        }
+    }
+    // the plan compiled here is dropped: its addresses may be another's
+    // next, so no join index built over them is kept (cl plan-0645)
+    d.joins.borrow_mut().clear();
+    let v = r?;
+    let v = match &e.as_type {
+        Some(t) => coerce(v, t, "xsl:evaluate's result", d)?,
+        None => v,
+    };
+    exec::push_items(out, &v);
+    let _ = seq_ctor;
+    Ok(())
+}
+
+/// No other modules or documents: a stylesheet that asks for one does not
+/// find it.
+struct Nothing;
+
+impl super::compile::Resources for Nothing {
+    fn read(&self, _uri: &str) -> Option<Vec<u8>> {
+        None
+    }
+}
+
+static NOTHING: Nothing = Nothing;
+
+/// STYLESHEET's text run over SOURCE's (or none, with the initial
+/// TEMPLATE), its principal result serialized: the pins' entry
+/// (tests/xslt_forms.rs). An error is its code.
+pub fn transform_text(stylesheet: &str, source: Option<&str>, template: Option<&str>) -> Result<String, String> {
+    let sheet = super::compile::compile_text(stylesheet, "file:///pins/stylesheet.xsl", &NOTHING).map_err(|e| e.code)?;
+    let arena = xdm::arena::TreeArena::new();
+    let mut d = Dyn::empty();
+    d.arena = Some(&arena);
+    let source = match source {
+        Some(s) => {
+            let doc: &Document = arena.alloc(Document::parse(s).map_err(|e| e.code)?);
+            Some(Item::Node(strip(&sheet, doc, &d).root_ref()))
+        }
+        None => None,
+    };
+    let inv = Invocation { source, template: template.map(str::to_string), ..Invocation::default() };
+    let out = run(&sheet, &d, inv).map_err(|e| e.code)?;
+    let doc = out.tree.expect("a tree");
+    crate::serfn::serialize_document_checked(&doc, &out.params).map_err(|e| e.code)
+}
+
+// ---------------------------------------------------------------------
+// fn:transform (F&O 3.1 §16.4.1, plan-0039 S4)
+
+/// The runtime compiler as fn:transform's processor.
+pub struct Runtime;
+
+pub static RUNTIME: Runtime = Runtime;
+
+impl crate::ctx::Transformer for Runtime {
+    fn transform<'d>(&self, options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
+        fn_transform(options, cx)
+    }
+}
+
+/// The modules a compilation asks for, fetched by the caller's thread from
+/// its document source between attempts (the compiler runs on the parser's
+/// thread, which the caller's document source cannot cross to).
+struct Fetched {
+    have: std::sync::Mutex<std::collections::HashMap<String, Vec<u8>>>,
+    missed: std::sync::Mutex<Vec<String>>,
+}
+
+impl super::compile::Resources for Fetched {
+    fn read(&self, uri: &str) -> Option<Vec<u8>> {
+        if let Some(b) = self.have.lock().expect("the fetched modules").get(uri) {
+            return Some(b.clone());
+        }
+        self.missed.lock().expect("the missed modules").push(uri.to_string());
+        None
+    }
+}
+
+fn foxt0002(what: impl Into<String>) -> XdmError {
+    XdmError::new("FOXT0002", format!("fn:transform: {}", what.into()))
+}
+
+/// The bytes at URI through D's document source.
+fn fetch(d: &Dyn<'_>, uri: &str) -> Option<Vec<u8>> {
+    let docs = d.docs?;
+    let path = docs.path_of(uri)?;
+    docs.bytes(&path).map(<[u8]>::to_vec)
+}
+
+/// TEXT compiled at BASE, its modules fetched through D.
+fn compile_fetching(text: &str, base: &str, d: &Dyn<'_>, statics: &[(String, Vec<xdm::AtomicValue>)]) -> XdmResult<Arc<Stylesheet>> {
+    let f = Fetched { have: Default::default(), missed: Default::default() };
+    loop {
+        let r = super::compile::compile_text_with(text, base, &f, statics);
+        let missed = std::mem::take(&mut *f.missed.lock().expect("the missed modules"));
+        if r.is_ok() || missed.is_empty() {
+            return r;
+        }
+        let mut found = false;
+        for uri in missed {
+            if let Some(b) = fetch(d, &uri) {
+                f.have.lock().expect("the fetched modules").insert(uri, b);
+                found = true;
+            }
+        }
+        if !found {
+            return r;
+        }
+    }
+}
+
+fn string_option(v: &Seq<'_>) -> Option<String> {
+    match v.as_slice() {
+        [Item::Atomic(a @ (xdm::AtomicValue::String(..) | xdm::AtomicValue::UntypedAtomic(_) | xdm::AtomicValue::AnyUri(_)))] => Some(a.string_value()),
+        _ => None,
+    }
+}
+
+fn qname_wire(a: &xdm::AtomicValue) -> Option<String> {
+    match a {
+        xdm::AtomicValue::QName(q) => Some(super::compile::wire(q.namespace.as_deref().unwrap_or(""), &q.local)),
+        _ => None,
+    }
+}
+
+/// A map(xs:QName, item()*) option as (name, value) pairs; FOXT0002 for a
+/// key that is not an xs:QName (§16.4.1: `an error is detected in the
+/// supplied parameters').
+fn params_of<'d>(v: Option<Seq<'d>>) -> XdmResult<Vec<(String, Seq<'d>)>> {
+    match v.as_deref() {
+        None => Ok(Vec::new()),
+        Some([Item::Map(m)]) => m.entries.iter().map(|(k, v)| qname_wire(k).map(|n| (n, v.clone())).ok_or_else(|| foxt0002("a parameter name is not an xs:QName"))).collect(),
+        Some(_) => Err(XdmError::new("XPTY0004", "fn:transform: a parameters option is not a map")),
+    }
+}
+
+/// fn:transform($options).
+pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
+    let d = cx.dynx();
+    let m = match options {
+        [Item::Map(m)] => Rc::clone(m),
+        _ => return Err(XdmError::new("XPTY0004", "fn:transform: $options is not a map")),
+    };
+    let get = |k: &str| m.get(&xdm::AtomicValue::string(k)).cloned();
+    let has = |k: &str| get(k).is_some();
+    // the option table's types (the option parameter conventions)
+    for k in ["stylesheet-params", "static-params", "template-params", "tunnel-params", "vendor-options", "serialization-params", "requested-properties"] {
+        if let Some(v) = get(k) {
+            if !matches!(v.as_slice(), [Item::Map(_)]) {
+                return Err(XdmError::new("XPTY0004", format!("fn:transform: the option {k} is not a map")));
+            }
+        }
+    }
+    if let Some(v) = get("xslt-version") {
+        if !matches!(v.as_slice(), [Item::Atomic(xdm::AtomicValue::Integer(_) | xdm::AtomicValue::Decimal(_) | xdm::AtomicValue::DerivedInteger(..))]) {
+            return Err(XdmError::new("XPTY0004", "fn:transform: xslt-version is not an xs:decimal"));
+        }
+    }
+    for k in ["delivery-format", "base-output-uri", "stylesheet-base-uri"] {
+        if let Some(v) = get(k) {
+            if string_option(&v).is_none() {
+                return Err(XdmError::new("XPTY0004", format!("fn:transform: the option {k} is not an xs:string")));
+            }
+        }
+    }
+    // requested-properties: one processor, which has its own (FOXT0001)
+    if let Some(v) = get("requested-properties") {
+        if let [Item::Map(rp)] = v.as_slice() {
+            for (k, v) in rp.entries.iter() {
+                let Some(name) = qname_wire(k) else { continue };
+                let want = match v.as_slice() {
+                    [Item::Atomic(xdm::AtomicValue::Boolean(b))] => if *b { "yes".to_string() } else { "no".to_string() },
+                    [Item::Atomic(a)] => a.string_value(),
+                    _ => String::new(),
+                };
+                let local = name.strip_prefix(&format!("Q{{{}}}", super::XSL_NS)).unwrap_or("");
+                if local == "version" {
+                    continue;
+                }
+                let have = super::functions::SYSTEM_PROPERTIES.iter().find(|(n, _)| *n == local).map(|(_, v)| *v).unwrap_or("");
+                if want != have {
+                    return Err(XdmError::new("FOXT0001", format!("fn:transform: the requested property {name} = {want:?}; this processor's is {have:?}")));
+                }
+            }
+        }
+    }
+    let stylesheet_options = ["stylesheet-location", "stylesheet-node", "stylesheet-text", "package-name", "package-location", "package-node", "package-text"];
+    let given: Vec<&str> = stylesheet_options.iter().copied().filter(|k| has(k)).collect();
+    if given.len() != 1 {
+        return Err(foxt0002(format!("exactly one stylesheet option must be supplied, got {given:?}")));
+    }
+    if given[0].starts_with("package") {
+        return Err(crate::plan::not_yet_error("xslt", "fn:transform's packages"));
+    }
+    let format = get("delivery-format").and_then(|v| string_option(&v)).unwrap_or_else(|| "document".into());
+    if !matches!(format.as_str(), "document" | "serialized" | "raw") {
+        return Err(foxt0002(format!("delivery-format {format:?}")));
+    }
+    let base_output = get("base-output-uri").and_then(|v| string_option(&v));
+    let static_base = d.base.borrow().clone().unwrap_or_default();
+    let resolve = |h: &str| if crate::docs::has_scheme(h) || static_base.is_empty() { h.to_string() } else { rt::resolve_reference(h, &static_base) };
+    let given_base = get("stylesheet-base-uri").and_then(|v| string_option(&v)).map(|b| resolve(&b));
+    // static parameters, compiled in
+    let static_params = params_of(get("static-params"))?;
+    let mut statics = Vec::new();
+    for (n, v) in &static_params {
+        let atoms: Vec<xdm::AtomicValue> = crate::funcs::atomize(v.clone())?.into_iter().filter_map(|i| match i {
+            Item::Atomic(a) => Some(a),
+            _ => None,
+        }).collect();
+        statics.push((n.clone(), atoms));
+    }
+    // the stylesheet, its text and its base
+    let sheet = match given[0] {
+        "stylesheet-location" => {
+            let loc = get("stylesheet-location").and_then(|v| string_option(&v)).ok_or_else(|| foxt0002("stylesheet-location is not a string"))?;
+            let uri = resolve(&loc);
+            let bytes = fetch(d, &uri).ok_or_else(|| foxt0002(format!("no stylesheet at {uri}")))?;
+            let text = super::compile::decode(&bytes).ok_or_else(|| foxt0002(format!("{uri} is not text")))?;
+            compile_fetching(&text, given_base.as_deref().unwrap_or(&uri), d, &statics)?
+        }
+        "stylesheet-node" => {
+            let v = get("stylesheet-node").unwrap_or_default();
+            let [Item::Node(n)] = v.as_slice() else { return Err(XdmError::new("XPTY0004", "fn:transform: stylesheet-node is not one node")) };
+            let base = given_base.clone().or_else(|| rt::fn_base_uri_body(&[Item::Node(*n)]).ok().and_then(|v| v.first().map(|i| i.string_value().unwrap_or_default()))).filter(|b| !b.is_empty()).unwrap_or_else(|| static_base.clone());
+            let mut b = Builder::new();
+            rt::copy_of(&mut b, &[Item::Node(*n)]);
+            let doc = b.finish();
+            let p = xdm::serialize::SerializationParams { omit_xml_declaration: true, ..xdm::serialize::SerializationParams::default() };
+            let text = xdm::serialize::serialize_xml(&doc.root(), &p);
+            compile_fetching(&text, &base, d, &statics)?
+        }
+        _ => {
+            let text = get("stylesheet-text").and_then(|v| string_option(&v)).ok_or_else(|| XdmError::new("XPTY0004", "fn:transform: stylesheet-text is not a string"))?;
+            compile_fetching(&text, given_base.as_deref().unwrap_or(""), d, &statics)?
+        }
+    };
+    // the invocation (§16.4.1's combinations)
+    if has("initial-function") && !has("function-params") {
+        return Err(foxt0002("initial-function needs function-params"));
+    }
+    if !has("initial-function") && has("initial-template") && has("initial-mode") {
+        return Err(foxt0002("initial-template and initial-mode are mutually exclusive"));
+    }
+    if !has("initial-function") && !has("initial-template") && has("source-node") && has("initial-match-selection") {
+        return Err(foxt0002("source-node and initial-match-selection are mutually exclusive"));
+    }
+    let qname_option = |k: &str| -> XdmResult<Option<String>> {
+        match get(k).as_deref() {
+            None => Ok(None),
+            Some([Item::Atomic(a)]) => qname_wire(a).map(Some).ok_or_else(|| XdmError::new("XPTY0004", format!("fn:transform: {k} is not an xs:QName"))),
+            Some(_) => Err(XdmError::new("XPTY0004", format!("fn:transform: {k} is not one xs:QName"))),
+        }
+    };
+    let source = match get("source-node").as_deref() {
+        None => None,
+        Some([Item::Node(n)]) => Some(*n),
+        Some(_) => return Err(XdmError::new("XPTY0004", "fn:transform: source-node is not one node")),
+    };
+    let inner = {
+        let mut x = Dyn::empty();
+        x.arena = d.arena;
+        x.docs = d.docs;
+        *x.declared.borrow_mut() = d.declared.borrow().clone();
+        *x.reads.borrow_mut() = d.reads.borrow().clone();
+        *x.loaded.borrow_mut() = d.loaded.borrow().clone();
+        x.xml11.set(d.xml11.get());
+        x
+    };
+    // the source: its tree stripped as the stylesheet says; the global
+    // context item the root of the tree containing it (§16.4.1)
+    let (global, selection) = match source {
+        Some(n) => {
+            let mut root = n;
+            while let Some(p) = root.parent() {
+                root = p;
+            }
+            let stripped = if root.kind() == xdm::NodeKind::Document { strip(&sheet, root.document(), &inner).root_ref() } else { root };
+            let sel = if n.is_same(&root) && !has("global-context-item") { None } else if n.is_same(&root) { Some(vec![Item::Node(stripped)]) } else { Some(vec![Item::Node(n)]) };
+            (Some(Item::Node(stripped)), sel)
+        }
+        None => (None, None),
+    };
+    let global = match get("global-context-item") {
+        Some(v) => v.into_iter().next(),
+        None => global,
+    };
+    let mut params = params_of(get("stylesheet-params"))?;
+    params.extend(static_params);
+    let mut inv = Invocation { source: global, selection, params, template_params: params_of(get("template-params"))?, tunnel_params: params_of(get("tunnel-params"))?, raw: format == "raw", ..Invocation::default() };
+    inv.mode = qname_option("initial-mode")?;
+    if let Some(f) = qname_option("initial-function")? {
+        let args: Vec<Seq<'d>> = match get("function-params").as_deref() {
+            Some([Item::Array(a)]) => a.iter().cloned().collect(),
+            _ => return Err(XdmError::new("XPTY0004", "fn:transform: function-params is not an array")),
+        };
+        inv.function = Some((f, args));
+    } else if let Some(t) = qname_option("initial-template")? {
+        inv.template = Some(t);
+    } else if let Some(s) = get("initial-match-selection") {
+        inv.selection = Some(s);
+    } else if source.is_none() {
+        inv.template = Some(format!("Q{{{}}}initial-template", super::XSL_NS));
+    }
+    if inv.selection.is_none() && inv.template.is_none() && inv.function.is_none() && inv.source.is_none() {
+        return Err(XdmError::new("XTDE0044", "fn:transform: no initial match selection"));
+    }
+    let out = run(&sheet, &inner, inv)?;
+    // the result map: the principal result under the base output URI or
+    // "output", each secondary result under its absolute URI
+    let arena = d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena"))?;
+    // serialization-params `override or augment' the unnamed output
+    // definition, as a lower-precedence xsl:output is overridden: the
+    // QName lists and character maps augmented, the rest replaced
+    let principal_params = match get("serialization-params").as_deref() {
+        Some([Item::Map(sp)]) => {
+            let mut base = out.params.clone();
+            let mut rest = Vec::new();
+            for (k, v) in crate::serfn::map_params(sp)? {
+                match (k.as_str(), v) {
+                    ("cdata-section-elements", crate::serfn::Val::QNames(q)) => base.cdata.extend(q),
+                    ("suppress-indentation", crate::serfn::Val::QNames(q)) => base.suppress.extend(q),
+                    ("use-character-maps", crate::serfn::Val::CharMap(m)) => {
+                        for (c, s) in m {
+                            base.character_map.retain(|(x, _)| *x != c);
+                            base.character_map.push((c, s));
+                        }
+                    }
+                    (_, v) => rest.push((k, v)),
+                }
+            }
+            base.with(rest)?
+        }
+        _ => out.params.clone(),
+    };
+    let deliver = |tree: &Rc<Document>, params: &crate::serfn::Params| -> XdmResult<Seq<'d>> {
+        match format.as_str() {
+            "serialized" => Ok(rt::string(&crate::serfn::serialize_document_checked(tree, params)?)),
+            _ => Ok(vec![Item::Node(arena.alloc(Rc::clone(tree)).root_ref())]),
+        }
+    };
+    let post = get("post-process").and_then(|v| v.into_iter().next());
+    let mut entries: Vec<(String, Seq<'d>)> = Vec::new();
+    let principal_empty = out.tree.as_ref().is_some_and(|t| t.root_ref().children().next().is_none()) || (out.tree.is_none() && out.raw.is_empty());
+    if !(principal_empty && !out.secondary.is_empty() && !out.principal_written) {
+        let v = match &out.tree {
+            Some(t) => deliver(t, &principal_params)?,
+            None => out.raw.clone(),
+        };
+        entries.push((base_output.clone().unwrap_or_else(|| "output".into()), v));
+    }
+    for (href, tree, params) in &out.secondary {
+        let key = match &base_output {
+            Some(b) => rt::resolve_reference(href, b),
+            None => href.clone(),
+        };
+        entries.push((key, deliver(tree, params)?));
+    }
+    let mut map = rt::XMap::default();
+    for (k, v) in entries {
+        let v = match &post {
+            Some(f) => crate::ctx::call_item(f, vec![rt::string(&k), v], cx)?,
+            None => v,
+        };
+        map.entries.push((xdm::AtomicValue::string(&k), v));
+    }
+    Ok(vec![rt::map_item(map)])
+}

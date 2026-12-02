@@ -1,0 +1,171 @@
+//! cl plan-0353 G2: EXPath Binary 4.0 (the module the CL engine loads beside
+//! the qt4 corpus), each cell the engine's answer with the module loaded
+//! (cl plan-0353/s2-cells-g2.txt: engine-qb.lisp at cl 79219858 —
+//! cl-xml-vocabularies/expath-binary loaded, as CALL-WITH-QT4-CORPUS loads
+//! it), read as XQuery 4.0 with the module in the static context; and the
+//! module absent from a static context that does not ask for it.
+
+use weft_xpath_ir::xquery::{evaluate_text_message, evaluate_text_message_with_binary};
+
+fn render(text: &str, binary: bool) -> String {
+    let w = format!("string-join(({text}) ! (if (. instance of map(*)) then '<map>' else if (. instance of array(*)) then '<array>' else if (. instance of function(*)) then '<function>' else string(.)), ' ; ')");
+    let r = if binary { evaluate_text_message_with_binary(&w, true) } else { evaluate_text_message(&w, true) };
+    match r {
+        Ok(v) => format!("= {v}"),
+        Err(e) => {
+            let code = e.split(' ').next().unwrap_or("").to_string();
+            if e.contains(" bin:") { format!("! bin:{code}") } else { format!("! {code}") }
+        }
+    }
+}
+
+#[test]
+fn every_cell_is_the_engines() {
+    let cells: &[(&str, &str)] = &[
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}hex('11223F')))", "= 11223F"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}hex('1')))", "= 01"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}hex('')))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}hex('1 1_2')))", "= 0112"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}hex(())))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}hex('xyz')))", "! bin:non-numeric-character"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}bin('1101000111010')))", "= 1A3A"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}bin('1')))", "= 01"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}bin('')))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}bin('10_01')))", "= 09"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}bin('102')))", "! bin:non-numeric-character"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}octal('11223047')))", "= 252627"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}octal('0')))", "= 00"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}octal('377')))", "= FF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}octal('0377')))", "= 00FF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}octal('000')))", "= 00"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}octal('8')))", "! bin:non-numeric-character"),
+        ("string-join(Q{http://expath.org/ns/binary}to-octets(xs:hexBinary('0102FF')) ! string(.), ',')", "= 1,2,255"),
+        ("Q{http://expath.org/ns/binary}to-octets(xs:hexBinary('FF')) instance of xs:unsignedByte", "= true"),
+        ("count(Q{http://expath.org/ns/binary}to-octets(xs:hexBinary('')))", "= 0"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}from-octets((1, 2, 255))))", "= 0102FF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}from-octets(())))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}from-octets(256)))", "! XPTY0004"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}from-octets(-1)))", "! XPTY0004"),
+        ("Q{http://expath.org/ns/binary}to-base64url(xs:hexBinary('FBFF'))", "= -_8"),
+        ("Q{http://expath.org/ns/binary}to-base64url(())", "= "),
+        ("Q{http://expath.org/ns/binary}to-base64url(xs:base64Binary('AAEC'))", "= AAEC"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}from-base64url('-_8')))", "= FBFF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}from-base64url('+/8=')))", "! bin:conversion-error"),
+        ("Q{http://expath.org/ns/binary}from-base64url(())", "= "),
+        ("Q{http://expath.org/ns/binary}length(xs:hexBinary('010203'))", "= 3"),
+        ("Q{http://expath.org/ns/binary}length(xs:hexBinary(''))", "= 0"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}part(xs:hexBinary('0102030405'), 1, 2)))", "= 0203"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}part(xs:hexBinary('0102030405'), 2)))", "= 030405"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}part(xs:hexBinary('0102030405'), 2, ())))", "= 030405"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}part(xs:hexBinary('0102'), 3)))", "! bin:index-out-of-range"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}part(xs:hexBinary('0102'), -1)))", "! bin:index-out-of-range"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}part(xs:hexBinary('0102'), 0, -1)))", "! bin:negative-size"),
+        ("Q{http://expath.org/ns/binary}part((), 0)", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}join((xs:hexBinary('01'), xs:base64Binary('Ag=='), xs:hexBinary('03')))))", "= 010203"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}join(())))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}insert-before(xs:hexBinary('0103'), 1, xs:hexBinary('02'))))", "= 010203"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}insert-before(xs:hexBinary('0103'), 1, ())))", "= 0103"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}insert-before(xs:hexBinary('0103'), 3, xs:hexBinary('02'))))", "! bin:index-out-of-range"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pad-left(xs:hexBinary('01'), 2)))", "= 000001"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pad-left(xs:hexBinary('01'), 2, 255)))", "= FFFF01"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pad-right(xs:hexBinary('01'), 2, ())))", "= 010000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pad-right(xs:hexBinary('01'), -1)))", "! bin:negative-size"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pad-left(xs:hexBinary('01'), 1, 256)))", "! XPTY0004"),
+        ("Q{http://expath.org/ns/binary}find(xs:hexBinary('0102030203'), 0, xs:hexBinary('0203'))", "= 1"),
+        ("Q{http://expath.org/ns/binary}find(xs:hexBinary('0102030203'), 2, xs:hexBinary('0203'))", "= 3"),
+        ("Q{http://expath.org/ns/binary}find(xs:hexBinary('0102'), 1, xs:hexBinary(''))", "= 1"),
+        ("count(Q{http://expath.org/ns/binary}find(xs:hexBinary('0102'), 0, xs:hexBinary('09')))", "= 0"),
+        ("Q{http://expath.org/ns/binary}find(xs:hexBinary('0102'), 3, xs:hexBinary('01'))", "! bin:index-out-of-range"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('414243'))", "= ABC"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('414243'), 'utf-8', 1)", "= BC"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('414243'), (), 1, 1)", "= B"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('EFBBBF4142'))", "= AB"),
+        ("string-to-codepoints(Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('40EFBBBF4142')))", "= 64 ; 65279 ; 65 ; 66"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('40EFBBBF4142'), (), 1)", "= AB"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('00410042'), 'utf-16')", "= AB"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('FEFF00410042'))", "= AB"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('FFFE41004200'))", "= AB"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('41'), 'nosuch')", "! bin:unknown-encoding"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('C3'))", "! bin:conversion-error"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('414243'), 'us-ascii')", "= ABC"),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('E9'), 'iso-8859-1')", "= é"),
+        ("Q{http://expath.org/ns/binary}decode-string(())", "= "),
+        ("Q{http://expath.org/ns/binary}decode-string(xs:hexBinary('41'), (), 2)", "! bin:index-out-of-range"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('EFBBBF41'))?encoding", "= UTF-8"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('EFBBBF41'))?offset", "= 3"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('41'))?encoding", "= UTF-8"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('FEFF0041'))?encoding", "= UTF-16BE"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('FFFE4100'))?encoding", "= UTF-16LE"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('41'), 'utf-16')?encoding", "= UTF-16BE"),
+        ("Q{http://expath.org/ns/binary}infer-encoding(xs:hexBinary('EFBBBF41'), 'utf-16')?offset", "= 0"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}encode-string('AB')))", "= 4142"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}encode-string('AB', 'utf-16')))", "= 00410042"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}encode-string('é', 'iso-8859-1')))", "= E9"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}encode-string('é', 'us-ascii')))", "! bin:conversion-error"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}encode-string('A', ())))", "= 41"),
+        ("Q{http://expath.org/ns/binary}encode-string(())", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-double(1.5)))", "= 3FF8000000000000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-double(1.5, 'LE')))", "= 000000000000F83F"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-double(xs:double('NaN'))))", "= 7FF8000000000000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-double(xs:double('-INF'))))", "= FFF0000000000000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-double(-0.0e0)))", "= 8000000000000000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-float(1.5)))", "= 3FC00000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-float(xs:float('INF'), 'little-endian')))", "= 0000807F"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-double(1, 'sideways')))", "! XPTY0004"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-integer(258, 2)))", "= 0102"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-integer(258, 2, 'LE')))", "= 0201"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-integer(-1, 3)))", "= FFFFFF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-integer(65536, 2)))", "= 0000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-integer(1, 0)))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}pack-integer(1, -1)))", "! bin:negative-size"),
+        ("string(Q{http://expath.org/ns/binary}unpack-double(xs:hexBinary('3FF8000000000000'), 0))", "= 1.5"),
+        ("string(Q{http://expath.org/ns/binary}unpack-double(xs:hexBinary('000000000000F83F'), 0, 'LE'))", "= 1.5"),
+        ("string(Q{http://expath.org/ns/binary}unpack-double(xs:hexBinary('7FF8000000000001'), 0))", "= NaN"),
+        ("string(Q{http://expath.org/ns/binary}unpack-double(xs:hexBinary('FFF0000000000000'), 0))", "= -INF"),
+        ("string(Q{http://expath.org/ns/binary}unpack-float(xs:hexBinary('3FC00000'), 0))", "= 1.5"),
+        ("string(Q{http://expath.org/ns/binary}unpack-float(xs:hexBinary('7F800000'), 0))", "= INF"),
+        ("Q{http://expath.org/ns/binary}unpack-float(xs:hexBinary('3FC00000'), 0) instance of xs:float", "= true"),
+        ("string(Q{http://expath.org/ns/binary}unpack-double(xs:hexBinary('3FF8'), 0))", "! bin:index-out-of-range"),
+        ("Q{http://expath.org/ns/binary}unpack-integer(xs:hexBinary('FFFF'), 0, 2)", "= -1"),
+        ("Q{http://expath.org/ns/binary}unpack-integer(xs:hexBinary('0102'), 0, 2, 'LE')", "= 513"),
+        ("Q{http://expath.org/ns/binary}unpack-integer(xs:hexBinary('0102'), 0, 0)", "= 0"),
+        ("Q{http://expath.org/ns/binary}unpack-unsigned-integer(xs:hexBinary('FFFF'), 0, 2)", "= 65535"),
+        ("Q{http://expath.org/ns/binary}unpack-unsigned-integer(xs:hexBinary('FFFF'), 1, 2)", "! bin:index-out-of-range"),
+        ("Q{http://expath.org/ns/binary}unpack-integer(xs:hexBinary('FF'), 0, -1)", "! bin:negative-size"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}or(xs:hexBinary('0F'), xs:hexBinary('F1'))))", "= FF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}xor(xs:hexBinary('0F'), xs:hexBinary('F1'))))", "= FE"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}and(xs:hexBinary('0F'), xs:hexBinary('F1'))))", "= 01"),
+        ("Q{http://expath.org/ns/binary}and((), xs:hexBinary('F1'))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}or(xs:hexBinary('0F'), xs:hexBinary('F1F1'))))", "! bin:differing-length-arguments"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}not(xs:hexBinary('0F'))))", "= F0"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}shift(xs:hexBinary('0180'), 1)))", "= 0300"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}shift(xs:hexBinary('0180'), -1)))", "= 00C0"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}shift(xs:hexBinary('0180'), 20)))", "= 0000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}shift(xs:hexBinary(''), 3)))", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}rotate(xs:hexBinary('8001'), 1)))", "= 0003"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}rotate(xs:hexBinary('8001'), -1)))", "= C000"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}rotate(xs:hexBinary('8001'), 17)))", "= 0003"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}rotate(xs:hexBinary(''), 1)))", "= "),
+        ("Q{http://expath.org/ns/binary}is-bit-set(xs:hexBinary('80'), 0)", "= true"),
+        ("Q{http://expath.org/ns/binary}is-bit-set(xs:hexBinary('80'), 7)", "= false"),
+        ("Q{http://expath.org/ns/binary}is-bit-set(xs:hexBinary('80'), 8)", "! bin:index-out-of-range"),
+        ("Q{http://expath.org/ns/binary}is-bit-set((), 8)", "= "),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}set-bits(xs:hexBinary('00'), (0, 7), true())))", "= 81"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}set-bits(xs:hexBinary('FF'), 1, false())))", "= BF"),
+        ("string(xs:hexBinary(Q{http://expath.org/ns/binary}set-bits(xs:hexBinary('FF'), -1, false())))", "! bin:index-out-of-range"),
+        ("Q{http://expath.org/ns/binary}count-bits-set(xs:hexBinary('0F01'))", "= 5"),
+        ("Q{http://expath.org/ns/binary}count-bits-set(())", "= "),
+        ("Q{http://expath.org/ns/binary}hex('1') instance of xs:base64Binary", "= true"),
+        ("Q{http://expath.org/ns/binary}hex#1('01') instance of xs:base64Binary", "= true"),
+        ("Q{http://expath.org/ns/binary}length(xs:base64Binary('AQID'))", "= 3"),
+        ("Q{http://expath.org/ns/binary}length('AQID')", "! XPTY0004"),
+    ];
+    let bad: Vec<String> = cells.iter().filter_map(|(t, want)| { let got = render(t, true); (got != *want).then(|| format!("{t}: {got}, the engine {want}")) }).collect();
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+#[test]
+fn a_static_context_without_the_module_has_none_of_it() {
+    assert_eq!(render("Q{http://expath.org/ns/binary}length(xs:hexBinary('0102'))", false), "! XPST0017");
+    assert_eq!(render("Q{http://expath.org/ns/binary}length(xs:hexBinary('0102'))", true), "= 2");
+}

@@ -1,0 +1,3 @@
+xf1 <xf:model><xf:instance><d:r><d:a/></d:r></xf:instance><xf:bind nodeset='d:a' calculate="property('reserved')"/></xf:model>
+body -
+eval /d:r/d:a

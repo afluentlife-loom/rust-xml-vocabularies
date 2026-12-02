@@ -1,0 +1,7 @@
+# tools/fresh-snapshot.exclude — paths tools/fresh-snapshot.sh leaves out of
+# a snapshot (cl plan-0662, decision 1126): PATH<TAB>WHY, a tracked file or
+# directory that does not ship; !FILE<TAB>WHY keeps one file under an
+# excluded directory that a shipped build or test reads. A row that names
+# nothing tracked, or has no reason, refuses the snapshot.
+docs/investigations/	the port's development records (plans' records, their instruments, cells and measurement logs): how the port was made, not what it is; they name the hosts and home directories they were run on
+docs/door-census.tsv	a measurement log: the per-stylesheet rows of one CL census run (the parent's tools/rust-stylesheet-census.lisp at engine 55dec5aa), its messages carrying the measuring host's paths; docs/door-census.md, which ships, is its summary and names no row of it

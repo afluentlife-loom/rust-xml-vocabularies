@@ -1,0 +1,3 @@
+xf1 <xf:model><xf:instance><d:r><d:a/></d:r></xf:instance><xf:message ev:event='xforms-rebuild'>rebuild</xf:message><xf:message ev:event='xforms-recalculate'>recalculate</xf:message><xf:message ev:event='xforms-revalidate'>revalidate</xf:message><xf:message ev:event='xforms-refresh'>refresh</xf:message></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:insert ev:event='DOMActivate' nodeset='d:a'/></xf:trigger>
+activate-label go

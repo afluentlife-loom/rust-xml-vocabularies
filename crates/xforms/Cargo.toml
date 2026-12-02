@@ -1,0 +1,57 @@
+[package]
+name = "weft-xforms"
+description = "The XForms processing model over the compiled-form IR: the CL oracle's FormModel in Rust (cl plan-0240, decision 402 stage 1), and the scene frames (decision 405)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]
+xdm = { workspace = true }
+xpath-ir = { workspace = true, default-features = false }
+xpath-parse = { workspace = true, default-features = false }
+
+[features]
+# fn:transform through the runtime XSLT compiler; off for the device builds
+# UN-PARKED (ADMISSION.md; cl plan-0601, David's decision 1014): the
+# run-time XSLT compiler is the port's host-XSLT tier; in no default (the
+# device builds stay without it), and every green tier runs `--features xslt'.
+default = []
+xslt = ["xpath-ir/xslt", "xpath-parse/xslt"]
+# The pending update list's receiver (xpath-ir's pul) is in every tier
+# since cl plan-0457 (decision 731), held by its own cells (tests/pul_0433.rs,
+# tests/pul_receiver_0444.rs, tests/quota_0445.rs, tests/pul_modes_0500.rs,
+# tests/pul_owed_0522.rs, tests/pul_unreceived_0529.rs). `xquf' builds only the
+# update export's RATCHET RUN (cl plan-0443: tests/pul_export_0443.rs reads
+# the 15 MB export from $QT4_XQUF_CASES, kept out of the tree, and skips
+# without it) — ADMISSION.md's xquf-eval row, in no default.
+xquf = []
+
+# cl plan-0443: the update export judged by the receiver, a ratchet run
+[[test]]
+name = "pul_export_0443"
+required-features = ["xquf"]
+
+# cl plan-0517: the replace-value rows of the update export held to CL —
+# verdict, list byte for byte, after-document, XQueryX — a ratchet run
+[[test]]
+name = "xquf_replace_value_0517"
+required-features = ["xquf"]
+
+# cl plan-0534: the copy-modify rows of the update export held to CL —
+# verdict, list byte for byte, after-document, XQueryX — a ratchet run
+[[test]]
+name = "xquf_copy_modify_0534"
+required-features = ["xquf"]
+
+# cl plan-0573: every updating row of the update export held to CL —
+# verdict, list byte for byte, after-document, XQueryX — a ratchet run
+[[test]]
+name = "xquf_remaining_0573"
+required-features = ["xquf"]
+
+# cl plan-0536: an AFTER's scraped error read as a message (decision 946)
+[[test]]
+name = "scraped_0536"
+required-features = ["xquf"]

@@ -1,0 +1,51 @@
+weft — XPath, XQuery and XSLT over the XDM in Rust (rust-xml-vocabularies)
+Copyright (c) 2026 David Hart. Licensed under the MIT License (LICENSE).
+
+These crates also carry third-party material. Each item below keeps its own
+licence; the MIT License does not apply to it. Where a licence requires its
+notice to travel with every copy, the notice is in licenses/ and in the
+published crate that carries the material.
+
+Unicode data — Unicode License V3, licenses/Unicode-3.0.txt (shipped in
+weft-xdm and weft-xdm-generated as LICENSE-UNICODE):
+  crates/xdm/src/rbnf_data.rs       CLDR 48 rule-based number formats, plural
+                                    rules and number symbols (CLDR's rbnf,
+                                    supplemental and number data)
+  crates/xdm/src/ucatable.rs        the CLDR root collation's elements (UCA
+                                    16.0.0, allkeys_CLDR.txt)
+  crates/xdm/src/ucd_norm.rs,       the Unicode Character Database 15.1.0:
+  crates/xdm/src/blocks.rs,         decompositions and composition
+  crates/xdm/src/grapheme_data.rs   exclusions, Blocks.txt, the UAX #29
+                                    grapheme cluster properties
+  crates/xdm-generated/src/         normalization and case mapping tables
+    normalization.rs,               derived from the Unicode Character
+    case_mapping.rs                 Database (as the host Lisp carries it)
+
+WHATWG — the HTML Standard's named character references,
+  crates/xdm/src/html5_references.rs: (c) WHATWG, BSD 3-Clause License,
+  its notice in the file.
+
+W3C — error-code descriptions in crates/xdm-generated/src/spec_codes.rs,
+  the grammars in crates/xquery-parser/grammar/ and the SVG path grammar of
+  crates/svg-syntax are derived from W3C Recommendations (XPath, XQuery,
+  XSLT, F&O, Serialization, SVG 1.1), and quotations in comments are from
+  them: W3C Document License,
+  https://www.w3.org/copyright/document-license/.
+
+W3C test suites — test data exported from the QT3 test suite (w3c/qt3tests)
+  and the QT4 Community Group's qt4tests, under crates/xpath-ir/tests/data/
+  and crates/xpath-ir/benches/data/: under the licence each suite is
+  published with by the W3C (see each upstream repository). These are test
+  inputs only and are in no published crate (crates/xpath-ir's `exclude').
+
+EXPath — crates/xpath-ir/src/expath_binary_40.rs: the signatures and error
+  codes of the EXPath Binary 4.0 module specification (the QT4 Community
+  Group's draft): W3C Community Group copyright and patent conditions.
+
+crates.io dependencies, each under its own licence, not bundled here (cargo
+fetches them): quick-xml, fancy-regex and their dependencies (MIT, Apache-2.0
+or Unlicense); uniffi and its crates (MPL-2.0, file-level copyleft: their
+source is not modified or copied here), which only weft-xpath-ffi uses;
+unicode-ident (MIT OR Apache-2.0, AND Unicode-3.0) and r-efi (MIT OR
+Apache-2.0 OR LGPL-2.1-or-later), build-time and target-specific
+dependencies of those. `cargo metadata' lists each crate's declared licence.

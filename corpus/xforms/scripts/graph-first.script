@@ -1,0 +1,15 @@
+# plan-0254's ORDER set (cl docs/investigations/plan-0254/s1-golden-folds.lisp):
+# XSC1's graph with its trigger inserting at position 1, so inserts carry
+# `before'; its six frames are golden-order-frames.txt's first six
+form forms/graph-first.xhtml
+frame
+activate add
+frame
+set-value nm@1 z
+frame
+set-index nodes 3
+frame
+activate add
+frame
+activate del
+frame

@@ -1,0 +1,4 @@
+> init
+= fatal xforms-binding-exception
+e xforms-model-construct model-1
+e xforms-binding-exception a-2

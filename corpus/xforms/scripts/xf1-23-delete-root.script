@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:i/></d:r></xf:instance></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:delete ev:event='DOMActivate' nodeset='/d:r'/></xf:trigger>
+activate-label go
+eval count(/d:r)

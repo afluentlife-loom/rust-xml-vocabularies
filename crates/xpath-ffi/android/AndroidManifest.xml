@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cl plan-0221: the AAR's manifest; the library declares no component
+     and no permission. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="uniffi.xpath_ffi">
+    <uses-sdk android:minSdkVersion="24"/>
+</manifest>

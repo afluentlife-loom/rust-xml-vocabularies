@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog owner="Afluent Life">
+  <book id="b1" year="2019" price="29.50">
+    <title>Requisite Variety</title>
+    <author>W. R. Ashby</author>
+    <author>S. Beer</author>
+  </book>
+  <book id="b2" year="2023" price="12.00" format="paperback">
+    <title>Attention &amp; Control</title>
+    <author>D. Hart</author>
+  </book>
+  <magazine id="m1" year="2024">
+    <title>Loom Quarterly</title>
+    <issue>7</issue>
+  </magazine>
+  <book id="b3" year="1948" price="0">
+    <title>Cybernetics</title>
+    <author>N. Wiener</author>
+  </book>
+</catalog>

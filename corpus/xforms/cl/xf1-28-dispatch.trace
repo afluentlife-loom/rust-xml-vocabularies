@@ -1,0 +1,10 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate-label go
+= true
+e DOMActivate trigger
+e my-event m
+m modal got it

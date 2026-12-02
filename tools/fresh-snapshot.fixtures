@@ -1,0 +1,10 @@
+# tools/fresh-snapshot.fixtures — test inputs that must hold an address or a
+# host-like name (cl plan-0662, decision 1126): FILE<TAB>ROW<TAB>PERL-REGEX<TAB>WHY.
+# A ROW hit in that one FILE that the REGEX matches whole is allowed; a row
+# that allows nothing refuses the snapshot. Only third-party test data and
+# reserved or example domains: an address or host of ours is rewritten, never
+# allowed here, and author-email is never a fixture.
+crates/xpath-ir/tests/data/qt3-universe.json	other-email	[A-Za-z0-9._%+-]+@(?:bar\.foo\.com|seznam\.cz|someverylongemailaddress\.com)	a frozen CL export of the W3C QT3 suite (docs/frozen-inputs.tsv, through docs/export-manifest.json): the suite's own regex cases (fn:matches over addresses), byte for byte
+crates/xpath-ir/tests/data/qt3-xpath-oracle.json	other-email	[A-Za-z0-9._%+-]+@(?:bar\.foo\.com|seznam\.cz|someverylongemailaddress\.com)	a frozen CL export (the QT3 XPath oracle, docs/frozen-inputs.tsv): the same QT3 regex cases' inputs, byte for byte
+crates/stylesheets/xslt30-49/src/lib.rs	other-email	[A-Za-z0-9._%+-]+@def\.ghi	a frozen generated module (docs/frozen-inputs.tsv): a string literal of a W3C XSLT 3.0 suite stylesheet, compiled
+crates/xpath-ir/tests/generation_0368.rs	host-by-name	m[4]	not a host: the cells' names are cl plan-0368's, an m before the main module's XQuery version (4.0 beside 3.1), kept so a cell reads as its CL record names it

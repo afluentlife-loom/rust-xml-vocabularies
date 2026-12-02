@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:n>0</d:n></d:r></xf:instance></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:n' value='. + 1' while='d:n &lt; 4'/></xf:trigger>
+activate-label go
+eval d:n

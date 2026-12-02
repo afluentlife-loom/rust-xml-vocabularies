@@ -1,0 +1,9 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate-label quiet
+= true
+e DOMActivate trigger
+m modal hi

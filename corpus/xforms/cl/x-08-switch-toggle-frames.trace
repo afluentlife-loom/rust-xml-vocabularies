@@ -1,0 +1,41 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g s:id="sw" s:key="sw"/></insert><insert parent="sw"><svg:g s:id="one" s:key="one" visibility="visible"/></insert><insert parent="one"><svg:g class="valid" s:id="a" s:key="a" s:label="A" visibility="visible"/></insert><insert parent="a"><svg:text s:id="a~t">1</svg:text></insert><insert parent="sw"><svg:g s:id="two" s:key="two" visibility="hidden"/></insert><insert parent="two"><svg:g class="valid readonly" s:id="b" s:key="b" visibility="visible"/></insert><insert parent="b"><svg:text s:id="b~t">1!</svg:text></insert><insert parent="scene"><svg:g s:id="t" s:key="t" s:label="go"/></insert></frame>
+> activate t
+= true
+e DOMActivate t
+e xforms-deselect one
+e xforms-select two
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><set id="one" name="visibility" value="hidden"/><set id="two" name="visibility" value="visible"/></frame>
+> set-value a 0
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed a
+e xforms-valid a
+e xforms-enabled a
+e xforms-optional a
+e xforms-readwrite a
+e xforms-value-changed b
+e xforms-valid b
+e xforms-disabled b
+e xforms-optional b
+e xforms-readonly b
+b 1 rebuilt=false
+  v - instance-1/r[1]/a[1]
+  v b instance-1/r[1]/b[1]
+  s b instance-1/r[1]/b[1] relevant false
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"><set id="b" name="visibility" value="hidden"/><content id="a~t">0</content><content id="b~t">0!</content></frame>
+> set-value b nope
+= true
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="3"/>
+> eval d:b
+= 0!

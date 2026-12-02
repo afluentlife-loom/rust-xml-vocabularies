@@ -1,0 +1,21 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> eval days-from-date('2002-01-01')
+= 11688
+> eval days-from-date('1969-12-31')
+= -1
+> eval days-to-date(11688)
+= 2002-01-01
+> eval seconds('P3DT10H30M1.5S')
+= 297001.5
+> eval months('-P19M')
+= -19
+> eval seconds-from-dateTime('1970-01-01T00:00:00-08:00')
+= 28800
+> eval boolean-from-string('TRUE')
+= true
+> eval avg(/d:r/d:none)
+= NaN

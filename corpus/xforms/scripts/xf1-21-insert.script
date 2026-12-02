@@ -1,0 +1,6 @@
+xf1 <xf:model><xf:instance><d:r><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance></xf:model>
+body <xf:repeat id='rep' nodeset='d:i'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>go</xf:label><xf:insert ev:event='DOMActivate' nodeset='d:i' at='1' position='after'/></xf:trigger>
+activate-label go
+eval count(d:i)
+eval d:i[2]
+eval index('rep')

@@ -1,0 +1,10 @@
+xf1 <xf:model><xf:instance><d:r/></xf:instance></xf:model>
+body -
+eval days-from-date('2002-01-01')
+eval days-from-date('1969-12-31')
+eval days-to-date(11688)
+eval seconds('P3DT10H30M1.5S')
+eval months('-P19M')
+eval seconds-from-dateTime('1970-01-01T00:00:00-08:00')
+eval boolean-from-string('TRUE')
+eval avg(/d:r/d:none)

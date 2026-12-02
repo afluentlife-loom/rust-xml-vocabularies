@@ -1,0 +1,26 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> write ka 1
+= 1
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 1 rebuilt=false
+  v ka instance-1/r[1]/a[1]
+> write kb 2
+= 2
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 2 rebuilt=false
+  v kb instance-1/r[1]/b[1]
+> write ka 3
+= 3
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 3 rebuilt=false
+  v ka instance-1/r[1]/a[1]

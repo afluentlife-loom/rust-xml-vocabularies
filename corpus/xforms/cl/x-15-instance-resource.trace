@@ -1,0 +1,4 @@
+> init
+= fatal xforms-link-exception
+e xforms-model-construct m
+e xforms-link-exception m

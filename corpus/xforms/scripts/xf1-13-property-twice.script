@@ -1,0 +1,2 @@
+xf1 <xf:model><xf:instance><d:r><d:a/></d:r></xf:instance><xf:bind nodeset='d:a' required='true()'/><xf:bind nodeset='/d:r/d:a' required='false()'/></xf:model>
+body -

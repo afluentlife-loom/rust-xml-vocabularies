@@ -1,0 +1,13 @@
+<h:html xmlns:h='http://www.w3.org/1999/xhtml' xmlns:xf='http://www.w3.org/2002/xforms' xmlns:ev='http://www.w3.org/2001/xml-events'><h:head><xf:model>
+  <xf:instance><graph xmlns=''><node name='a' x='10'/><node name='b' x='20'/></graph></xf:instance>
+  <xf:instance id='proto'><p xmlns=''><node name='new' x='0'/></p></xf:instance>
+  <xf:bind nodeset='node/@name' required='true()'/>
+</xf:model></h:head><h:body>
+  <xf:input id='title' ref='node[1]/@name'><xf:label>First</xf:label></xf:input>
+  <xf:repeat id='nodes' nodeset='node'>
+    <xf:input id='nm' ref='@name'><xf:label>Name</xf:label></xf:input>
+    <xf:input id='px' ref='@x'><xf:label>X</xf:label></xf:input>
+  </xf:repeat>
+  <xf:trigger id='add'><xf:label>Add</xf:label><xf:insert ev:event='DOMActivate' nodeset='node' at='1' position='before' origin="instance('proto')/node"/></xf:trigger>
+  <xf:trigger id='del'><xf:label>Delete</xf:label><xf:delete ev:event='DOMActivate' nodeset='node' at="index('nodes')"/></xf:trigger>
+</h:body></h:html>

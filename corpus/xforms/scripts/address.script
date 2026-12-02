@@ -1,0 +1,33 @@
+# xforms/data/address-trace.json's steps (XSC1's address run): the golden frames' last sixteen
+form forms/address.xhtml
+frame
+set-value country australia
+frame
+activate country
+frame
+set-value nameAU David Hart
+frame
+set-value streetAU 1 Example St
+frame
+set-value suburb Newtown
+frame
+set-value state nsw
+frame
+set-value postcodeAU 2042
+frame
+activate backAU
+frame
+set-value country narnia
+frame
+activate country
+frame
+set-value country uk
+frame
+activate continue
+frame
+activate backGB
+frame
+set-value country Japan
+frame
+activate country
+frame

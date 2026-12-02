@@ -1,0 +1,5 @@
+# XF3: inserted, deleted, rebuilt
+xf3 <xf:model id='m'><xf:instance><d:r><d:a/><d:b/><d:c/><d:n>1</d:n><d:i>x</d:i><d:i>y</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/><xf:bind id='kb' nodeset='d:b'/><xf:bind id='kc' nodeset='d:c' relevant='../d:n = 1'/></xf:model>
+body <xf:repeat id='rep' nodeset='d:i'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>add</xf:label><xf:insert ev:event='DOMActivate' nodeset='d:i' at='1' position='after'/></xf:trigger><xf:trigger><xf:label>drop</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:i' at='1'/></xf:trigger>
+activate-label add
+activate-label drop

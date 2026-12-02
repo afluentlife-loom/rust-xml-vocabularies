@@ -1,0 +1,12 @@
+# insert with context into an empty collection, origin from another instance, position before; delete with context
+xf1 <xf:model><xf:instance><d:r><d:list/></d:r></xf:instance><xf:instance id='t'><d:t><d:item>new</d:item></d:t></xf:instance></xf:model>
+body <xf:repeat id='rep' nodeset='d:list/d:item'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>first</xf:label><xf:insert ev:event='DOMActivate' context='d:list' origin="instance('t')/d:item"/></xf:trigger><xf:trigger><xf:label>before</xf:label><xf:insert ev:event='DOMActivate' nodeset='d:list/d:item' at='1' position='before' origin="instance('t')/d:item"/></xf:trigger><xf:trigger><xf:label>drop</xf:label><xf:delete ev:event='DOMActivate' context='d:list' nodeset='d:item' at='index("rep")'/></xf:trigger>
+frame
+activate-label first
+activate-label before
+frame
+eval count(d:list/d:item)
+eval index('rep')
+activate-label drop
+frame
+eval index('rep')

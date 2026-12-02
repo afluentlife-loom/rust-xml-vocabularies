@@ -1,0 +1,25 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> activate-label add
+= true
+e DOMActivate trigger
+e xforms-insert instance-1
+e xforms-rebuild m
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 1 rebuilt=true
+  i rep instance-1/r[1]/i[2] instance-1/r[1]/i[1]
+> activate-label drop
+= true
+e DOMActivate trigger-2
+e xforms-delete instance-1
+e xforms-rebuild m
+e xforms-recalculate m
+e xforms-revalidate m
+e xforms-refresh m
+b 2 rebuilt=true
+  d detached/i[?]

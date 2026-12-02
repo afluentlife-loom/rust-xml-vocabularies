@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:a/><d:b/></d:r></xf:instance><xf:bind nodeset='d:b' calculate='../d:a'/><xf:message ev:event='xforms-recalculate'>recalc</xf:message></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:action ev:event='DOMActivate'><xf:setvalue ref='d:a'>1</xf:setvalue><xf:setvalue ref='d:a'>2</xf:setvalue><xf:setvalue ref='d:a'>3</xf:setvalue></xf:action></xf:trigger>
+activate-label go
+eval d:b

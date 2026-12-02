@@ -1,0 +1,10 @@
+# event('deleted-nodes') and event('delete-location'), instance() of another model is empty
+xf1 <xf:model id='m1'><xf:instance><d:r><d:i>a</d:i><d:i>b</d:i><d:out/><d:loc/></d:r></xf:instance><xf:action ev:event='xforms-delete'><xf:setvalue ref='/d:r/d:out' value='string-join(event("deleted-nodes"), "+")'/><xf:setvalue ref='/d:r/d:loc' value='event("delete-location")'/></xf:action></xf:model><xf:model id='m2'><xf:instance id='other'><d:o>x</d:o></xf:instance></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:i' at='2'/></xf:trigger><xf:trigger><xf:label>all</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:i'/></xf:trigger>
+activate-label go
+eval d:out
+eval d:loc
+eval count(instance('other'))
+activate-label all
+eval d:out
+eval d:loc

@@ -1,0 +1,64 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g s:id="outer" s:key="outer"/></insert><insert parent="outer"><svg:g class="current" s:id="outer~i1" s:key="outer@1"/></insert><insert parent="outer"><svg:g s:id="outer~i2" s:key="outer@2"/></insert><insert parent="outer~i1"><svg:g class="valid" s:id="gn~i1" s:key="gn@1" visibility="visible"/></insert><insert parent="gn~i1"><svg:text s:id="gn~i1~t">1</svg:text></insert><insert parent="outer~i1"><svg:g s:id="inner~i1" s:key="inner@1"/></insert><insert parent="inner~i1"><svg:g class="current" s:id="inner~i1~i3" s:key="inner@1.1"/></insert><insert parent="inner~i1"><svg:g s:id="inner~i1~i4" s:key="inner@1.2"/></insert><insert parent="inner~i1~i3"><svg:g class="valid" s:id="iv~i1~i3" s:key="iv@1.1" s:label="I" visibility="visible"/></insert><insert parent="iv~i1~i3"><svg:text s:id="iv~i1~i3~t">a</svg:text></insert><insert parent="inner~i1~i4"><svg:g class="valid" s:id="iv~i1~i4" s:key="iv@1.2" s:label="I" visibility="visible"/></insert><insert parent="iv~i1~i4"><svg:text s:id="iv~i1~i4~t">b</svg:text></insert><insert parent="outer~i2"><svg:g class="valid" s:id="gn~i2" s:key="gn@2" visibility="visible"/></insert><insert parent="gn~i2"><svg:text s:id="gn~i2~t">2</svg:text></insert><insert parent="outer~i2"><svg:g s:id="inner~i2" s:key="inner@2"/></insert><insert parent="inner~i2"><svg:g class="current" s:id="inner~i2~i5" s:key="inner@2.1"/></insert><insert parent="inner~i2~i5"><svg:g class="valid" s:id="iv~i2~i5" s:key="iv@2.1" s:label="I" visibility="visible"/></insert><insert parent="iv~i2~i5"><svg:text s:id="iv~i2~i5~t">c</svg:text></insert><insert parent="scene"><svg:g s:id="trigger" s:key="trigger" s:label="go"/></insert><insert parent="scene"><svg:g s:id="trigger-2" s:key="trigger-2" s:label="add"/></insert></frame>
+> eval index('outer')
+= 1
+> eval index('inner')
+= 1
+> set-value iv@2.1 C
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed iv
+e xforms-valid iv
+e xforms-enabled iv
+e xforms-optional iv
+e xforms-readwrite iv
+b 1 rebuilt=false
+  v - instance-1/r[1]/g[2]/i[1]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><content id="iv~i2~i5~t">C</content></frame>
+> set-index outer 2
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"><set id="outer~i1" name="class"/><set id="outer~i2" name="class" value="current"/></frame>
+> activate-label go
+= true
+e DOMActivate trigger
+e xforms-focus iv
+e DOMFocusIn iv
+m modal focus
+> activate-label add
+= true
+e DOMActivate trigger-2
+e xforms-insert instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 2 rebuilt=true
+  i inner instance-1/r[1]/g[1]/i[1] -
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="3"><insert before="inner~i1~i3" parent="inner~i1"><svg:g class="current" s:id="inner~i1~i6" s:key="inner@1.1"/></insert><insert parent="inner~i1~i6"><svg:g class="valid" s:id="iv~i1~i6" s:key="iv@1.1" s:label="I" visibility="visible"/></insert><insert parent="iv~i1~i6"><svg:text s:id="iv~i1~i6~t">b</svg:text></insert><set id="inner~i1~i3" name="class"/><set id="inner~i1~i3" name="s:key" value="inner@1.2"/><set id="inner~i1~i4" name="s:key" value="inner@1.3"/><set id="iv~i1~i3" name="s:key" value="iv@1.2"/><set id="iv~i1~i4" name="s:key" value="iv@1.3"/></frame>
+> set-value iv@1.1 x&lt;y
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed iv
+e xforms-valid iv
+e xforms-enabled iv
+e xforms-optional iv
+e xforms-readwrite iv
+b 3 rebuilt=false
+  v - instance-1/r[1]/g[1]/i[1]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="4"><content id="iv~i1~i6~t">x&amp;lt;y</content></frame>

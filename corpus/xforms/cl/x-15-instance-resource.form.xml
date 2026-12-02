@@ -1,0 +1,1 @@
+<h:html xmlns:h='http://www.w3.org/1999/xhtml' xmlns:xf='http://www.w3.org/2002/xforms' xmlns:ev='http://www.w3.org/2001/xml-events' xmlns:d='urn:intel-xf2-feed'><h:head><xf:model id='m'><xf:instance resource='intel-xf2-no-such-file.xml'/></xf:model></h:head><h:body></h:body></h:html>

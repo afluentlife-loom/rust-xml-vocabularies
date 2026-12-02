@@ -1,0 +1,2 @@
+xf1 <xf:model><xf:instance><d:r><d:a>1</d:a><d:b>1</d:b></d:r></xf:instance><xf:bind nodeset='d:a|d:b' calculate='../d:a + ../d:b'/></xf:model>
+body -

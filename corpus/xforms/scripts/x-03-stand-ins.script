@@ -1,0 +1,12 @@
+# XForms 2.0's stand-ins under XPath 3.1: failing calculate, relevant, required, constraint
+xf1 <xf:model><xf:instance><d:r><d:a/><d:b/><d:c/><d:e/><d:f/></d:r></xf:instance><xf:bind nodeset='d:b' calculate='../d:a + 1'/><xf:bind nodeset='d:c' relevant='../d:a + 1 &gt; 0'/><xf:bind nodeset='d:e' required='xs:integer(../d:a) &gt; 0'/><xf:bind nodeset='d:f' constraint='../d:a * 2 &gt; 0'/></xf:model>
+body -
+eval /d:r/d:b
+state d:c
+state d:e
+state d:f
+perform-at d:a 3
+eval /d:r/d:b
+state d:c
+state d:e
+state d:f

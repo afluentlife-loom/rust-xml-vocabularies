@@ -1,0 +1,5 @@
+xf1 <xf:model><xf:instance><d:r><d:i>1</d:i><d:i>2</d:i><d:i>3</d:i></d:r></xf:instance></xf:model>
+body <xf:repeat id='rep' nodeset='d:i' startindex='3'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>go</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:i' at='1'/></xf:trigger>
+activate-label go
+eval string-join(d:i, ',')
+eval index('rep')

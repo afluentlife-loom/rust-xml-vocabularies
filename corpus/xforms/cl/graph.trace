@@ -1,0 +1,78 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g class="valid required" s:id="title" s:key="title" s:label="First" visibility="visible"/></insert><insert parent="title"><svg:text s:id="title~t">a</svg:text></insert><insert parent="scene"><svg:g s:id="nodes" s:key="nodes"/></insert><insert parent="nodes"><svg:g class="current" s:id="nodes~i1" s:key="nodes@1"/></insert><insert parent="nodes"><svg:g s:id="nodes~i2" s:key="nodes@2"/></insert><insert parent="nodes~i1"><svg:g class="valid required" s:id="nm~i1" s:key="nm@1" s:label="Name" visibility="visible"/></insert><insert parent="nm~i1"><svg:text s:id="nm~i1~t">a</svg:text></insert><insert parent="nodes~i1"><svg:g class="valid" s:id="px~i1" s:key="px@1" s:label="X" visibility="visible"/></insert><insert parent="px~i1"><svg:text s:id="px~i1~t">10</svg:text></insert><insert parent="nodes~i2"><svg:g class="valid required" s:id="nm~i2" s:key="nm@2" s:label="Name" visibility="visible"/></insert><insert parent="nm~i2"><svg:text s:id="nm~i2~t">b</svg:text></insert><insert parent="nodes~i2"><svg:g class="valid" s:id="px~i2" s:key="px@2" s:label="X" visibility="visible"/></insert><insert parent="px~i2"><svg:text s:id="px~i2~t">20</svg:text></insert><insert parent="scene"><svg:g s:id="add" s:key="add" s:label="Add"/></insert><insert parent="scene"><svg:g s:id="del" s:key="del" s:label="Delete"/></insert></frame>
+> set-value px@2 99
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed px
+e xforms-valid px
+e xforms-enabled px
+e xforms-optional px
+e xforms-readwrite px
+b 1 rebuilt=false
+  v - instance-1/graph[1]/node[2]/@x
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><content id="px~i2~t">99</content></frame>
+> activate add
+= true
+e DOMActivate add
+e xforms-insert instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 2 rebuilt=true
+  s name instance-1/graph[1]/node[3]/@name relevant true
+  s name instance-1/graph[1]/node[3]/@name readonly false
+  s name instance-1/graph[1]/node[3]/@name required true
+  s name instance-1/graph[1]/node[3]/@name valid true
+  i nodes instance-1/graph[1]/node[3] instance-1/graph[1]/node[2]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"><insert parent="nodes"><svg:g class="current" s:id="nodes~i3" s:key="nodes@3"/></insert><insert parent="nodes~i3"><svg:g class="valid required" s:id="nm~i3" s:key="nm@3" s:label="Name" visibility="visible"/></insert><insert parent="nm~i3"><svg:text s:id="nm~i3~t">new</svg:text></insert><insert parent="nodes~i3"><svg:g class="valid" s:id="px~i3" s:key="px@3" s:label="X" visibility="visible"/></insert><insert parent="px~i3"><svg:text s:id="px~i3~t">0</svg:text></insert><set id="nodes~i1" name="class"/></frame>
+> set-index nodes 1
+= true
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="3"><set id="nodes~i1" name="class" value="current"/><set id="nodes~i3" name="class"/></frame>
+> activate del
+= true
+e DOMActivate del
+e xforms-delete instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+e xforms-value-changed title
+e xforms-valid title
+e xforms-enabled title
+e xforms-required title
+e xforms-readwrite title
+b 3 rebuilt=true
+  v name instance-1/graph[1]/node[1]/@name
+  d detached/node[?]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="4"><remove id="nodes~i1"/><set id="nodes~i2" name="class" value="current"/><set id="nodes~i2" name="s:key" value="nodes@1"/><set id="nodes~i3" name="s:key" value="nodes@2"/><set id="nm~i2" name="s:key" value="nm@1"/><set id="px~i2" name="s:key" value="px@1"/><set id="nm~i3" name="s:key" value="nm@2"/><set id="px~i3" name="s:key" value="px@2"/><content id="title~t">b</content></frame>
+> activate add
+= true
+e DOMActivate add
+e xforms-insert instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 4 rebuilt=true
+  s name instance-1/graph[1]/node[3]/@name relevant true
+  s name instance-1/graph[1]/node[3]/@name readonly false
+  s name instance-1/graph[1]/node[3]/@name required true
+  s name instance-1/graph[1]/node[3]/@name valid true
+  i nodes instance-1/graph[1]/node[3] instance-1/graph[1]/node[2]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="5"><insert parent="nodes"><svg:g class="current" s:id="nodes~i4" s:key="nodes@3"/></insert><insert parent="nodes~i4"><svg:g class="valid required" s:id="nm~i4" s:key="nm@3" s:label="Name" visibility="visible"/></insert><insert parent="nm~i4"><svg:text s:id="nm~i4~t">new</svg:text></insert><insert parent="nodes~i4"><svg:g class="valid" s:id="px~i4" s:key="px@3" s:label="X" visibility="visible"/></insert><insert parent="px~i4"><svg:text s:id="px~i4~t">0</svg:text></insert><set id="nodes~i2" name="class"/></frame>

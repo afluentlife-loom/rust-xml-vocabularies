@@ -1,0 +1,6 @@
+xf1 <xf:model id='m'><xf:instance><d:r><d:a>start</d:a></d:r></xf:instance><xf:setvalue ev:event='xforms-ready' ref='d:a'>ready</xf:setvalue></xf:model>
+body <xf:trigger><xf:label>change</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a'>changed</xf:setvalue></xf:trigger><xf:trigger><xf:label>reset</xf:label><xf:reset ev:event='DOMActivate' model='m'/></xf:trigger>
+activate-label change
+eval d:a
+activate-label reset
+eval d:a

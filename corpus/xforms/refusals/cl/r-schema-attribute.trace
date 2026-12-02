@@ -1,0 +1,7 @@
+> init
+= ok
+e xforms-model-construct m
+e xforms-model-construct-done m
+e xforms-ready m
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g class="valid" s:id="title" s:key="title" s:label="T" visibility="visible"/></insert><insert parent="title"><svg:text s:id="title~t">a</svg:text></insert></frame>

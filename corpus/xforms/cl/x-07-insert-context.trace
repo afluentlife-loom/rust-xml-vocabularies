@@ -1,0 +1,47 @@
+> init
+= ok
+e xforms-model-construct model-1
+e xforms-model-construct-done model-1
+e xforms-ready model-1
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" full="true" revision="0"><insert><svg:svg s:id="scene"/></insert><insert parent="scene"><svg:g s:id="rep" s:key="rep"/></insert><insert parent="scene"><svg:g s:id="trigger" s:key="trigger" s:label="first"/></insert><insert parent="scene"><svg:g s:id="trigger-2" s:key="trigger-2" s:label="before"/></insert><insert parent="scene"><svg:g s:id="trigger-3" s:key="trigger-3" s:label="drop"/></insert></frame>
+> activate-label first
+= true
+e DOMActivate trigger
+e xforms-insert instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 1 rebuilt=true
+  i rep instance-1/r[1]/list[1]/item[1] -
+> activate-label before
+= true
+e DOMActivate trigger-2
+e xforms-insert instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 2 rebuilt=true
+  i rep instance-1/r[1]/list[1]/item[1] -
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="1"><insert parent="rep"><svg:g class="current" s:id="rep~i1" s:key="rep@1"/></insert><insert parent="rep"><svg:g s:id="rep~i2" s:key="rep@2"/></insert><insert parent="rep~i1"><svg:g class="valid" s:id="output~i1" s:key="output@1" visibility="visible"/></insert><insert parent="output~i1"><svg:text s:id="output~i1~t">new</svg:text></insert><insert parent="rep~i2"><svg:g class="valid" s:id="output~i2" s:key="output@2" visibility="visible"/></insert><insert parent="output~i2"><svg:text s:id="output~i2~t">new</svg:text></insert></frame>
+> eval count(d:list/d:item)
+= 2
+> eval index('rep')
+= 1
+> activate-label drop
+= true
+e DOMActivate trigger-3
+e xforms-delete instance-1
+e xforms-rebuild model-1
+e xforms-recalculate model-1
+e xforms-revalidate model-1
+e xforms-refresh model-1
+b 3 rebuilt=true
+  d detached/item[?]
+> frame
+f <frame xmlns="http://afluentlife.com/ns/ui-scene" xmlns:s="http://afluentlife.com/ns/ui-scene" xmlns:svg="http://www.w3.org/2000/svg" revision="2"><remove id="rep~i1"/><set id="rep~i2" name="class" value="current"/><set id="rep~i2" name="s:key" value="rep@1"/><set id="output~i2" name="s:key" value="output@1"/></frame>
+> eval index('rep')
+= 1

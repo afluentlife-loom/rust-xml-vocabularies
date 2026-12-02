@@ -1,0 +1,55 @@
+[package]
+name = "weft-xpath-ffi"
+description = "The host's XPath (plan-0213): compile an XPath 3.1 expression once, evaluate it from any thread over parsed documents to typed results, W3C error codes, host functions — xpath-parse's front end over xpath-ir's evaluator."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[lib]
+# The library keeps the name its hosts link whatever the package is called
+# (cl plan-0655: the crate-name prefix, tools/crate-names.py): libxpath_ffi
+# (.dylib, .so, .a), uniffi's namespace uniffi.xpath_ffi and the Swift
+# module xpath_ffiFFI, which apple/, android/, swift/ and kotlin/ name.
+name = "xpath_ffi"
+# lib for Rust callers and the tests; cdylib and staticlib for the native
+# hosts uniffi binds (a dylib on macOS, an .so on Android, a static library
+# in an iOS xcframework)
+crate-type = ["lib", "cdylib", "staticlib"]
+#
+# A SHIPPED library — the iOS xcframework (apple/build.sh), the Android .so
+# (android/build.sh), the dylib the Swift and Kotlin harnesses load
+# (swift/run.sh, kotlin/run.sh) — is built with `cargo build -p weft-xpath-ffi',
+# never by a whole-workspace build (cl plan-0241, David's decision 406). The
+# workspace holds crates/uniffi-bindgen, whose uniffi has the `cli' feature,
+# and resolver 2 unifies features across the packages a build selects: built
+# with the workspace, this library's uniffi carries `cli' too — none of it
+# reaching the runtime, but the staticlib carrying its objects and the dylib
+# one more load command (cl plan-0234 S2, 387). With -p, uniffi here has its
+# default features alone (`cargo tree -p weft-xpath-ffi -e features -i uniffi').
+
+[dependencies]
+# David approved uniffi for plan-0213 (2026-11-12): the latest stable,
+# pinned exactly and by Cargo.lock
+uniffi = { version = "=0.32.2" }
+xdm = { workspace = true }
+xpath-ir = { workspace = true, default-features = false }
+xpath-parse = { workspace = true, default-features = false }
+
+[features]
+# fn:transform through the runtime XSLT compiler (xpath-ir's `xslt'); off,
+# the library runs XPath alone, for the smaller device builds
+# UN-PARKED (ADMISSION.md; cl plan-0601, David's decision 1014): the
+# run-time XSLT compiler is the port's host-XSLT tier; in no default (the
+# device builds stay without it), and every green tier runs `--features xslt'.
+default = []
+xslt = ["xpath-ir/xslt"]
+# PARKED (ADMISSION.md; cl plan-0433, decision 703(b)): the XQuery Update
+# Facility's design spike and its security cells, in no default and out of
+# the green tiers; `--features xquf' builds them.
+xquf = []
+
+[[test]]
+name = "remote_xpath_0433"
+required-features = ["xquf"]

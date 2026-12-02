@@ -1,0 +1,4 @@
+xf1 <xf:model><xf:instance><d:r><d:i>a</d:i><d:out/></d:r></xf:instance><xf:setvalue ev:event='xforms-insert' ref='/d:r/d:out' value='count(event("inserted-nodes"))'/></xf:model>
+body <xf:trigger><xf:label>go</xf:label><xf:insert ev:event='DOMActivate' nodeset='d:i'/></xf:trigger>
+activate-label go
+eval d:out
