@@ -47,6 +47,12 @@
 # error-1660b and c, now at their code, and use-when-0428 and 0429, whose
 # use-when asks is-schema-aware (cl plan-0715/s2-rows.txt).
 # docs/xslt-err-codes.tsv lost 64 rows and gained none.
+# Unchanged at cl plan-0688 (decision 1176): cl plan-0666's 54 P2 rows that
+# import a schema, REFUSED at XTSE1650 (XSLT 3.0 §27.2's code for a basic
+# processor) where both oracles raise a schema-aware processor's own, are
+# booked by name with that reason in docs/xslt-refusals.tsv. A REFUSED row
+# counts in no metric, so the booked reason moves no floor; every row's
+# verdict is the base's (cl plan-0688/s2-rows.txt).
 #
 # oracle	area	metric	floor
 cl	fn:transform	same	2
@@ -62,17 +68,17 @@ cl	xsl:evaluate	agree	29
 cl	xsl:evaluate	exact	23
 cl	xsl:evaluate	passes	28
 cl	accumulators	same	63
-cl	accumulators	agree	72
-cl	accumulators	exact	70
-cl	accumulators	passes	72
+cl	accumulators	agree	79
+cl	accumulators	exact	78
+cl	accumulators	passes	79
 cl	xsl:iterate	same	23
 cl	xsl:iterate	agree	34
 cl	xsl:iterate	exact	31
 cl	xsl:iterate	passes	34
 cl	streaming	same	2146
-cl	streaming	agree	2252
-cl	streaming	exact	2237
-cl	streaming	passes	2217
+cl	streaming	agree	2367
+cl	streaming	exact	2365
+cl	streaming	passes	2325
 cl	maps/arrays/JSON	same	169
 cl	maps/arrays/JSON	agree	301
 cl	maps/arrays/JSON	exact	300
@@ -90,21 +96,21 @@ cl	serialization	agree	386
 cl	serialization	exact	379
 cl	serialization	passes	314
 cl	templates and modes	same	455
-cl	templates and modes	agree	484
-cl	templates and modes	exact	480
-cl	templates and modes	passes	445
+cl	templates and modes	agree	489
+cl	templates and modes	exact	485
+cl	templates and modes	passes	450
 cl	schema-aware typing	same	14
 cl	schema-aware typing	agree	15
 cl	schema-aware typing	exact	15
 cl	schema-aware typing	passes	4
 cl	other	same	4314
-cl	other	agree	5232
-cl	other	exact	5155
-cl	other	passes	4967
+cl	other	agree	5239
+cl	other	exact	5163
+cl	other	passes	4974
 cl	TOTAL	same	8024
-cl	TOTAL	agree	9379
-cl	TOTAL	exact	9260
-cl	TOTAL	passes	8911
+cl	TOTAL	agree	9513
+cl	TOTAL	exact	9409
+cl	TOTAL	passes	9038
 swift	fn:transform	same	2
 swift	fn:transform	agree	3
 swift	fn:transform	exact	3
@@ -115,14 +121,14 @@ swift	xsl:evaluate	same	8
 swift	xsl:evaluate	agree	16
 swift	xsl:evaluate	exact	14
 swift	accumulators	same	17
-swift	accumulators	agree	21
-swift	accumulators	exact	19
+swift	accumulators	agree	24
+swift	accumulators	exact	23
 swift	xsl:iterate	same	15
 swift	xsl:iterate	agree	22
 swift	xsl:iterate	exact	20
-swift	streaming	same	1546
-swift	streaming	agree	1618
-swift	streaming	exact	1608
+swift	streaming	same	1547
+swift	streaming	agree	1668
+swift	streaming	exact	1667
 swift	maps/arrays/JSON	same	77
 swift	maps/arrays/JSON	agree	95
 swift	maps/arrays/JSON	exact	95
@@ -136,14 +142,14 @@ swift	serialization	same	124
 swift	serialization	agree	131
 swift	serialization	exact	130
 swift	templates and modes	same	164
-swift	templates and modes	agree	178
-swift	templates and modes	exact	176
+swift	templates and modes	agree	179
+swift	templates and modes	exact	177
 swift	schema-aware typing	same	4
 swift	schema-aware typing	agree	5
 swift	schema-aware typing	exact	5
 swift	other	same	1629
 swift	other	agree	1771
 swift	other	exact	1751
-swift	TOTAL	same	3788
-swift	TOTAL	agree	4087
-swift	TOTAL	exact	4047
+swift	TOTAL	same	3789
+swift	TOTAL	agree	4141
+swift	TOTAL	exact	4111

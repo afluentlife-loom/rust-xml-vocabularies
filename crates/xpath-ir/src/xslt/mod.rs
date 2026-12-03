@@ -29,14 +29,18 @@ pub mod exec;
 pub mod functions;
 pub mod ir;
 pub mod pattern;
+pub mod stream_usages;
+pub mod streamability;
+pub mod streamed;
 pub mod transform;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use xdm::rt::{Item, Seq};
+use xdm::XdmResult;
 
-pub use compile::{compile_document, compile_text, Resources};
+pub use compile::{compile_document, compile_text, streamability_report, Resources, Verdicts};
 pub use ir::Stylesheet;
 
 pub const XSL_NS: &str = "http://www.w3.org/1999/XSL/Transform";
@@ -98,7 +102,25 @@ pub struct State<'d> {
     /// the parent's order key) → the document order of each child the
     /// step's test and earlier predicates keep, counted once a parent.
     pub positions: RefCell<std::collections::HashMap<(u64, (u64, u64)), Rc<Vec<usize>>>>,
+    /// Where the principal result is written as it is made: its builder's
+    /// address, and what takes a finished part of it (cl plan-0699).
+    pub parts: RefCell<Option<(usize, TakesPart)>>,
+    /// The parameters, and the tunnel parameters, of the xsl:apply-templates
+    /// being streamed, the innermost last: a scope sees them as its own.
+    #[allow(clippy::type_complexity)]
+    pub(crate) carried: RefCell<Vec<(Vec<(String, Seq<'d>)>, Rc<Vec<(String, Seq<'d>)>>)>>,
+    /// What was read as a stream, and what of it was held; and how streamed
+    /// evaluation goes about each expression and constructor it has met
+    /// (super::xslt::streamed).
+    pub streamed: Rc<RefCell<streamed::Streamed>>,
+    /// How much a streamed evaluation makes before it lets its trees go.
+    pub scope_bytes: streamed::ScopeBytes,
+    pub(crate) shapes: streamed::Shapes,
+    pub(crate) moving: streamed::Moving,
 }
+
+/// What takes the finished part of the principal result's builder.
+pub type TakesPart = Rc<dyn Fn(&crate::ctx::Dyn<'_>, &mut xdm::builder::Builder) -> XdmResult<()>>;
 
 /// The template rule in force: its mode, its position in the mode's rule
 /// list, its import precedence, and the item it matched.

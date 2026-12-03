@@ -37,7 +37,9 @@
 //! never referenced is harmless) — as the CL engine's DOM:PARSE-XML refuses
 //! an external identifier its caller did not grant (DOM:*TRUST-EXTERNAL*).
 //! A non-local identifier is never fetched, so it is no question of trust:
-//! it keeps the fallback above. A RELATIVE one with no base to resolve it
+//! it keeps the fallback above — unless the host gave its LOADER ([`with_loader`];
+//! cl plan-0699), which is asked for every identifier by its absolute URI and
+//! answers or does not. A RELATIVE one with no base to resolve it
 //! against is no question of trust either: it is refused by name, FODC0002,
 //! where the unsupplied one would be, whatever the host supplied or opened
 //! (cl plan-0460, decision 737). Expansion is capped as the CL scanner caps
@@ -136,6 +138,16 @@ fn is_space(c: char) -> bool {
 /// name, FODC0002 ([`unbased`]) — before the host's door is asked, so its
 /// supply or opt-in changes nothing (cl plan-0460, decision 737).
 fn resolve_system(system: &str, base: Option<&Path>) -> R<PathBuf> {
+    // with a loader every identifier that resolves is a URI to ask it for
+    if LOADER.with(|l| l.get()).is_some() && !system.is_empty() {
+        let base = base.and_then(|b| b.to_str()).filter(|b| b.contains(':'));
+        let absolute = system.split_once(':').is_some_and(|(s, _)| s.len() > 1 && s.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c)));
+        match base {
+            _ if absolute => return Ok(PathBuf::from(system)),
+            Some(b) => return Ok(PathBuf::from(crate::rt::resolve_reference(system, b))),
+            None => {}
+        }
+    }
     if let Some(rest) = system.strip_prefix("file://") {
         return Ok(PathBuf::from(rest));
     }
@@ -275,6 +287,60 @@ pub fn with_supplied_files<T>(files: HashMap<PathBuf, String>, body: impl FnOnce
     out
 }
 
+/// A host's loader: the bytes at an absolute URI, or none.
+pub type Loader<'l> = &'l dyn Fn(&str) -> Option<Vec<u8>>;
+
+thread_local! {
+    /// The loader in force, its lifetime erased: [`with_loader`]'s extent is
+    /// inside its borrow.
+    static LOADER: std::cell::Cell<Option<Loader<'static>>> = const { std::cell::Cell::new(None) };
+}
+
+/// BODY with LOADER asked for the external entities and subsets the documents
+/// it parses name, each by its SYSTEM identifier resolved against the URI of
+/// the document or entity that names it (cl plan-0699): the host's grant of
+/// what it would load as a module or a document, where it has no file system —
+/// a page. What it gives none of keeps the rules above. The previous loader is
+/// in force again after, a panic included.
+pub fn with_loader<T>(loader: Loader<'_>, body: impl FnOnce() -> T) -> T {
+    struct Restore(Option<Loader<'static>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            LOADER.with(|l| l.set(self.0));
+        }
+    }
+    // SAFETY: the reference is read only through LOADER, which holds it from
+    // here until `_restore' is dropped, on this thread, inside LOADER's borrow
+    let erased = unsafe { std::mem::transmute::<Loader<'_>, Loader<'static>>(loader) };
+    let _restore = Restore(LOADER.with(|l| l.replace(Some(erased))));
+    body()
+}
+
+/// The text the loader in force has at the URI PATH is, if any.
+fn loaded(path: &Path) -> Option<String> {
+    let bytes = LOADER.with(|l| l.get())?(path.to_str()?)?;
+    crate::reader::decode(&bytes).ok()
+}
+
+/// What a document's URI is to its DTD's reader: a file's path, or with a
+/// loader in force the URI itself.
+fn location(base: &str) -> PathBuf {
+    if LOADER.with(|l| l.get()).is_some() && base.contains(':') {
+        return PathBuf::from(base);
+    }
+    PathBuf::from(base.strip_prefix("file://").unwrap_or(base))
+}
+
+/// PATH as a file's, where it is a `file:' URI a loader did not answer for.
+fn as_file(path: &Path) -> R<PathBuf> {
+    match path.to_str() {
+        Some(p) if p.starts_with("file://") => Ok(PathBuf::from(&p[7..])),
+        // nothing but a loader reads what is not local
+        Some(p) if p.split_once(':').is_some_and(|(s, _)| s.len() > 1 && s.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))) => Err(Fallback),
+        _ => Ok(path.to_path_buf()),
+    }
+}
+
 thread_local! {
     /// Whether the host opened the file system to external identifiers for
     /// the extent of [`with_file_system`]. Closed by default (cl plan-0442).
@@ -319,9 +385,20 @@ fn unsupplied(path: &Path) -> Refused {
 /// supplied, or what the host's resolver reads (natively the file system;
 /// cl plan-0559) under [`with_file_system`]; otherwise the
 /// named refusal [`unsupplied`].
-fn read_external(path: &Path) -> R<String> {
+/// The text of the external entity or subset at PATH, and where it was: the
+/// loader's URI, or the file's path.
+fn read_external(path: &Path) -> R<(String, PathBuf)> {
+    let given = loaded(path);
+    let file;
+    let path = match &given {
+        Some(_) => path,
+        None => {
+            file = as_file(path)?;
+            &file
+        }
+    };
     let supplied = SUPPLIED.with(|s| s.borrow().get(path).cloned());
-    let text = match supplied {
+    let text = match given.or(supplied) {
         Some(t) => t,
         None if FILE_SYSTEM.with(|f| f.get()) => crate::host::read_text(path).map_err(|_| Fallback)?,
         None => return Err(unsupplied(path)),
@@ -330,10 +407,10 @@ fn read_external(path: &Path) -> R<String> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text).to_string();
     if text.starts_with("<?xml") {
         if let Some(end) = text.find("?>") {
-            return Ok(text[end + 2..].to_string());
+            return Ok((text[end + 2..].to_string(), path.to_path_buf()));
         }
     }
-    Ok(text)
+    Ok((text, path.to_path_buf()))
 }
 
 impl Flattener {
@@ -450,7 +527,7 @@ impl Flattener {
         if let Some(t) = self.externals.get(path) {
             return Ok(t.clone());
         }
-        let text = read_external(path)?;
+        let (text, _) = read_external(path)?;
         self.externals.insert(path.to_path_buf(), text.clone());
         Ok(text)
     }
@@ -622,8 +699,8 @@ impl Flattener {
                 // REFERENCED (expand): declared alone it is harmless.
                 (None, false) => match resolve_system(&system.expect("a system id"), base.as_deref())
                     .and_then(|p| {
-                        read_external(&p).map(|t| {
-                            format!("<?{ENTITY_START} {}?>{t}<?{ENTITY_END}?>", p.to_string_lossy())
+                        read_external(&p).map(|(t, at)| {
+                            format!("<?{ENTITY_START} {}?>{t}<?{ENTITY_END}?>", at.to_string_lossy())
                         })
                     }) {
                     Ok(t) => Some(t),
@@ -849,11 +926,17 @@ fn grow(out: &mut String, more: &str) -> R<()> {
 
 /// TEXT with the declared general-entity references expanded, recursively,
 /// outside comments, PIs and CDATA sections. Character references, the five
-/// predefined entities and undeclared names are left for the parser.
-fn expand(text: &str, df: &Flattener, out: &mut String, active: &mut Vec<String>, spent: &mut usize) -> R<()> {
+/// predefined entities and undeclared names are left for the parser. LITERAL:
+/// TEXT is a replacement in an attribute's value, where a quotation mark is
+/// data (XML 1.0 §4.4.5, `Included in Literal') and is written as a reference,
+/// or it would end the value (cl plan-0699: DocBook's entities.ent).
+fn expand(text: &str, df: &Flattener, out: &mut String, active: &mut Vec<String>, spent: &mut usize, literal: bool) -> R<()> {
     let mut i = 0;
     let mut copied = 0;
     let b = text.as_bytes();
+    let put = |out: &mut String, s: &str| if literal && s.contains(['"', '\'']) { grow(out, &s.replace('"', "&#34;").replace('\'', "&#39;")) } else { grow(out, s) };
+    // in a tag, and in a value of it quoted so
+    let (mut tag, mut quote) = (false, 0);
     while i < b.len() {
         let skip = |open: &str, close: &str| -> Option<usize> {
             if text[i..].starts_with(open) {
@@ -862,11 +945,21 @@ fn expand(text: &str, df: &Flattener, out: &mut String, active: &mut Vec<String>
                 None
             }
         };
-        if b[i] == b'<' {
+        if literal || quote != 0 {
+            if !literal && b[i] == quote {
+                quote = 0;
+            }
+        } else if tag && matches!(b[i], b'"' | b'\'') {
+            quote = b[i];
+        } else if b[i] == b'>' {
+            tag = false;
+        }
+        if b[i] == b'<' && !literal && quote == 0 {
             if let Some(end) = skip("<!--", "-->").or_else(|| skip("<![CDATA[", "]]>")).or_else(|| skip("<?", "?>")) {
                 i = end;
                 continue;
             }
+            tag = true;
             i += 1;
         } else if b[i] == b'&' {
             let semi = text[i..].find(';').map(|p| i + p);
@@ -896,9 +989,9 @@ fn expand(text: &str, df: &Flattener, out: &mut String, active: &mut Vec<String>
                             if *spent > df.budget {
                                 return Err(over_budget());
                             }
-                            grow(out, &text[copied..i])?;
+                            put(out, &text[copied..i])?;
                             active.push(name.to_string());
-                            expand(&replacement, df, out, active, spent)?;
+                            expand(&replacement, df, out, active, spent, literal || quote != 0)?;
                             active.pop();
                             i = s + 1;
                             copied = i;
@@ -912,7 +1005,7 @@ fn expand(text: &str, df: &Flattener, out: &mut String, active: &mut Vec<String>
             i += 1;
         }
     }
-    grow(out, &text[copied..])
+    put(out, &text[copied..])
 }
 
 /// XML (line ends already normalised) prepared for the tree builder — see
@@ -925,7 +1018,7 @@ pub fn prepare(xml: &str, base: Option<&str>) -> XdmResult<Option<Prepared>> {
     let Some((start, end)) = doctype_span(xml) else { return Ok(None) };
     // a `file:` URI names the file at its path; read as a path it was not
     // absolute, and every relative system identifier was refused
-    let base = base.map(|b| PathBuf::from(b.strip_prefix("file://").unwrap_or(b)));
+    let base = base.map(location);
     match prepare_1(xml, start, end, base) {
         Ok(p) => Ok(Some(p)),
         Err(Fallback) => Ok(None),
@@ -934,6 +1027,55 @@ pub fn prepare(xml: &str, base: Option<&str>) -> XdmResult<Option<Prepared>> {
 }
 
 fn prepare_1(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R<Prepared> {
+    let mut e = declarations(xml, start, end, base)?;
+    let mut body = String::with_capacity(xml.len());
+    body.push_str(&xml[..start]);
+    for _ in 0..xml[start..end].matches('\n').count() {
+        body.push('\n');
+    }
+    expand(&xml[end..], &e.df, &mut body, &mut Vec::new(), &mut e.spent, false)?;
+    Ok(Prepared { body, defaults: e.defaults, element_only: e.element_only, attr_types: e.attr_types })
+}
+
+/// A DTD read before its document's content is (cl plan-0699): what
+/// [`Prepared`] declares, and the general entities, to expand in the content
+/// as it comes.
+pub(crate) struct Entities {
+    df: Flattener,
+    spent: usize,
+    pub defaults: Vec<(String, String, String)>,
+    pub element_only: HashSet<String>,
+    pub attr_types: Vec<(String, String, crate::tree::AttrType)>,
+}
+
+impl Entities {
+    /// The entity references of TEXT — whole markup, and the text before it —
+    /// expanded, held to the budget of READ characters of input.
+    pub fn expand(&mut self, text: &str, read: usize) -> XdmResult<String> {
+        self.df.budget = expansion_budget(read);
+        let mut out = String::with_capacity(text.len());
+        match expand(text, &self.df, &mut out, &mut Vec::new(), &mut self.spent, false) {
+            Ok(()) => Ok(out),
+            // a whole document is read again with no entity declared, and
+            // then refused for the reference
+            Err(Fallback) => Err(XdmError::new("FODC0002", "XML parse error: an entity refers to itself")),
+            Err(Refused::Named(e)) => Err(e),
+        }
+    }
+}
+
+/// The DTD of the DOCTYPE at START to END of XML, the document's text as far
+/// as that; None where it cannot be read whole, as [`prepare`].
+pub(crate) fn read(xml: &str, start: usize, end: usize, base: Option<&str>) -> XdmResult<Option<Entities>> {
+    let base = base.map(location);
+    match declarations(xml, start, end, base) {
+        Ok(e) => Ok(Some(e)),
+        Err(Fallback) => Ok(None),
+        Err(Refused::Named(e)) => Err(e),
+    }
+}
+
+fn declarations(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R<Entities> {
     let doctype = &xml[start..end];
     let head_end = doctype.find(['[', '>']).unwrap_or(doctype.len());
     let subset = if doctype.as_bytes().get(head_end) == Some(&b'[') {
@@ -951,7 +1093,10 @@ fn prepare_1(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R<Pr
     let (system, public) = if df.at("SYSTEM") || df.at("PUBLIC") { df.external_id()? } else { (None, None) };
     df.run(subset, base.clone())?;
     if let Some(system) = system {
-        match resolve_system(&system, base.as_deref()) {
+        // a loader that has not HTML's DTD leaves it to the table below
+        let html = public.as_deref().is_some_and(html_entity_public_id);
+        let resolved = resolve_system(&system, base.as_deref()).and_then(|p| if html && LOADER.with(|l| l.get()).is_some() && df.external_text(&p).is_err() { Err(Fallback) } else { Ok(p) });
+        match resolved {
             Ok(path) => {
                 let text = df.external_text(&path)?;
                 df.run(&text, Some(path))?;
@@ -977,16 +1122,9 @@ fn prepare_1(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R<Pr
     if df.include_depth != 0 {
         return Err(Fallback);
     }
-    let mut body = String::with_capacity(xml.len());
-    body.push_str(&xml[..start]);
-    for _ in 0..doctype.matches('\n').count() {
-        body.push('\n');
-    }
-    let mut spent = 0;
-    expand(&xml[end..], &df, &mut body, &mut Vec::new(), &mut spent)?;
     let mut defaults = Vec::new();
     crate::tree::attlist_defaults(&df.out, &mut defaults);
-    Ok(Prepared { body, defaults, element_only: element_only(&df.out), attr_types: crate::tree::attlist_types(&df.out) })
+    Ok(Entities { defaults, element_only: element_only(&df.out), attr_types: crate::tree::attlist_types(&df.out), df, spent: 0 })
 }
 
 #[cfg(test)]

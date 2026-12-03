@@ -26,7 +26,12 @@
 //! non-schema-aware processor must (XTSE1650, XTSE1660), where the oracle, a
 //! schema-aware engine, answered otherwise — with a result, or with an error
 //! of its own validation's, which is not the same refusal and so is not
-//! agreement either.
+//! agreement either. Its detail names both codes, as an ERR-CODE's does
+//! (the oracle's `(none)' where it answered), so the ratchet can hold a
+//! refusal by name (cl plan-0688: docs/xslt-refusals.tsv).
+//! With $XSLT_IN_PARTS a file's path, each result is serialized in parts too
+//! (cl plan-0699, serfn::InParts), compared with the whole tree's text and
+//! judged in its place, a line a result appended to the file.
 //! With --aot, the totals are given again over the AOT crate's compiled
 //! cases (H1).
 //!
@@ -43,7 +48,7 @@ use xdm::arena::TreeArena;
 use xdm::rt::Item;
 use xdm::{Document, XdmError};
 use weft_xpath_ir::ctx::{DocSource, Dyn};
-use weft_xpath_ir::xslt::transform::{run, Invocation};
+use weft_xpath_ir::xslt::transform::{run, run_in_parts, streams_source, Invocation, Stream};
 use weft_xpath_ir::xslt::{compile_text, Resources};
 
 struct Fs;
@@ -153,7 +158,14 @@ fn one(stylesheet: &str, source: &str, inline: bool, template: Option<&str>, par
     d.docs = Some(&FS);
     // xsl:evaluate as the oracle ran it (cl plan-0592 P4, plan-0601 R2)
     d.xsl.evaluate_enabled.set(evaluate);
-    let source_item = if source == "-" {
+    // cl plan-0699: with $XSLT_STREAM_SCOPE=1 a streamed evaluation lets its
+    // trees go after every node
+    if let Some(n) = std::env::var("XSLT_STREAM_SCOPE").ok().and_then(|n| n.parse().ok()) {
+        d.xsl.scope_bytes.0.set(n);
+    }
+    // a source the initial mode streams is read as a stream (cl plan-0699)
+    let streamed = source != "-" && !inline && template.is_none() && streams_source(&sheet, &d, mode).is_ok();
+    let source_item = if source == "-" || streamed {
         None
     } else {
         let sb = std::fs::read(source).map_err(|e| XdmError::new("FODC0002", e.to_string()))?;
@@ -193,8 +205,66 @@ fn one(stylesheet: &str, source: &str, inline: bool, template: Option<&str>, par
             _ => inv.params.push((p.name.clone(), v)),
         }
     }
+    let open = || std::fs::File::open(source).map(|f| Stream { input: Box::new(f), uri: format!("file://{source}") }).map_err(|e| XdmError::new("FODC0002", e.to_string()));
+    if streamed {
+        inv.stream = Some(open()?);
+    }
+    // cl plan-0699: with $XSLT_STREAM_PARTS, a stylesheet that streams is run
+    // once more, its principal result written as it is made, and the two held
+    // to one another
+    if sheet.streams && std::env::var_os("XSLT_STREAM_PARTS").is_some() {
+        let mut again = Dyn::empty();
+        again.arena = Some(&arena);
+        again.docs = Some(&FS);
+        again.xsl.evaluate_enabled.set(evaluate);
+        *again.collections.borrow_mut() = d.collections.borrow().clone();
+        let inv2 = Invocation { source: inv.source.clone(), template: inv.template.clone(), mode: inv.mode.clone(), params: inv.params.clone(), template_params: inv.template_params.clone(), tunnel_params: inv.tunnel_params.clone(), stream: if streamed { Some(open()?) } else { None }, ..Invocation::default() };
+        let text = std::rc::Rc::new(std::cell::RefCell::new((String::new(), 0)));
+        let to = std::rc::Rc::clone(&text);
+        xdm::rt::current_datetime_reset();
+        let r = run_in_parts(&sheet, &again, inv2, true, move |t| {
+            let mut to = to.borrow_mut();
+            to.0.push_str(t);
+            to.1 += 1;
+            Ok(())
+        });
+        xdm::rt::current_datetime_reset();
+        let whole = run(&sheet, &d, inv).and_then(|o| {
+            let doc = o.tree.expect("a tree");
+            if !o.secondary.is_empty() && !o.principal_written && doc.root_ref().children().next().is_none() {
+                return Ok(String::new());
+            }
+            weft_xpath_ir::serfn::serialize_document_checked(&doc, &o.params)
+        });
+        let (text, parts) = text.borrow().clone();
+        let same = match (&whole, &r) {
+            (Ok(w), Ok(_)) => *w == text,
+            (Err(a), Err(b)) => a.code == b.code,
+            _ => false,
+        };
+        let row = format!("{}\t{parts}\t{}\t{}\n", if same { "SAME" } else { "DIFFERS" }, sheet.base.rsplit('/').next().unwrap_or(""), if same { String::new() } else { {
+            let w = whole.as_ref().map_or_else(|e| e.code.clone(), Clone::clone);
+            let at = w.chars().zip(text.chars()).take_while(|(a, b)| a == b).count();
+            let near = |t: &str| t.chars().skip(at.saturating_sub(60)).take(160).collect::<String>();
+            format!("from {at}: whole {:?} parts {:?} {:?}", near(&w), near(&text), r.as_ref().err().map(|e| &e.code))
+        } });
+        let _ = std::fs::OpenOptions::new().create(true).append(true).open(std::env::var("XSLT_STREAM_PARTS").unwrap_or_default()).and_then(|mut f| std::io::Write::write_all(&mut f, row.as_bytes()));
+        return Err(XdmError::new("PARTS", "compared, not judged"));
+    }
     xdm::rt::current_datetime_reset();
-    let mut out = run(&sheet, &d, inv)?;
+    let ran = run(&sheet, &d, inv);
+    // cl plan-0699: what was read as a stream, a line a case that read one
+    // to the file $XSLT_STREAMED names: the stylesheet, the documents, and
+    // what was held and how deep
+    if let Ok(log) = std::env::var("XSLT_STREAMED") {
+        let st = d.xsl.streamed.borrow();
+        if st.documents > 0 {
+            let held: Vec<String> = st.held.iter().map(|(w, l)| format!("{w}@{l}")).collect();
+            let row = format!("{}\t{}\t{}\t{}\n", std::env::args().skip_while(|a| a != "--one").skip(1).take(2).collect::<Vec<_>>().join("\t").rsplit('/').next().unwrap_or(""), sheet.base.rsplit('/').next().unwrap_or(""), st.documents, held.join(","));
+            let _ = std::fs::OpenOptions::new().create(true).append(true).open(log).and_then(|mut f| std::io::Write::write_all(&mut f, row.as_bytes()));
+        }
+    }
+    let mut out = ran?;
     // the oracle's answers are serialized by the declared method (the
     // unnamed xsl:output's, else xml): tools/xslt-engine-answers.lisp sets
     // the output definition's method declared, so §26's default for an
@@ -203,6 +273,29 @@ fn one(stylesheet: &str, source: &str, inline: bool, template: Option<&str>, par
         out.params.method = sheet.output.method.clone();
     }
     let doc = out.tree.expect("a tree");
+    // cl plan-0699: the same result serialized in parts as it would be while
+    // it is made, held to the whole tree's text and used in its place; one
+    // line a result to the file $XSLT_IN_PARTS names
+    if let Ok(log) = std::env::var("XSLT_IN_PARTS") {
+        use weft_xpath_ir::serfn::{serialize_document_checked, serialize_rebuilt, InParts};
+        let whole = serialize_document_checked(&doc, &out.params);
+        let (mut text, mut parts) = (String::new(), 0);
+        let r = serialize_rebuilt(&doc, &out.params, &mut |t| {
+            text.push_str(t);
+            parts += 1;
+            Ok(())
+        });
+        let streams = InParts::new(out.params.clone(), false, |_: &str| Ok(())).streams();
+        let same = match (&whole, &r) {
+            (Ok(w), Ok(())) => *w == text,
+            (Err(a), Err(b)) => a.code == b.code,
+            _ => false,
+        };
+        let row = format!("{}\t{}\t{parts}\t{}\n", if same { "SAME" } else { "DIFFERS" }, if streams { "in-parts" } else { "held" }, out.params.method);
+        let _ = std::fs::OpenOptions::new().create(true).append(true).open(log).and_then(|mut f| std::io::Write::write_all(&mut f, row.as_bytes()));
+        r?;
+        return Ok(format!("{text}\n"));
+    }
     let text = weft_xpath_ir::serfn::serialize_document_checked(&doc, &out.params)?;
     Ok(format!("{text}\n"))
 }
@@ -290,7 +383,7 @@ fn judge(dir: &str, line: &str, seconds: u64) -> (String, String) {
     let got = rx.recv_timeout(Duration::from_secs(seconds)).unwrap_or_else(|_| Err(("TIMEOUT".to_string(), "the case did not finish".to_string()))).map_err(|(c, m)| XdmError::new(&c, m));
     let (v, detail) = match (status, &got) {
         (_, Err(e)) if e.code == weft_xpath_ir::plan::NOT_YET => ("NOTYET", e.message.clone()),
-        (_, Err(e)) if matches!(e.code.as_str(), "XTSE1650" | "XTSE1660") && !(status == "error" && e.code == oracle_code(&expected)) => ("REFUSED", e.code.clone()),
+        (_, Err(e)) if matches!(e.code.as_str(), "XTSE1650" | "XTSE1660") && !(status == "error" && e.code == oracle_code(&expected)) => ("REFUSED", code_detail(&e.code, &if status == "error" { oracle_code(&expected) } else { String::new() })),
         ("ok", Ok(t)) if *t == expected => ("SAME", String::new()),
         ("ok", Ok(t)) => ("DIFF", format!("got {:?} expected {:?}", t.chars().take(400).collect::<String>(), expected.chars().take(400).collect::<String>())),
         ("error", Err(e)) if e.code == oracle_code(&expected) => ("ERR-SAME", e.code.clone()),

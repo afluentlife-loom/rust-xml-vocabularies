@@ -1,0 +1,67 @@
+# docs/xslt-refusals.tsv — the XSLT ratchet's book of refusals (cl plan-0688,
+# decision 1176): every REFUSED case whose code was moved away from the
+# oracle's on purpose, by name — oracle, set, case, route A's code, the
+# oracle's code, the reason. Route A is a basic XSLT processor (XSLT 3.0
+# §27.1); a package with an xsl:import-schema is a static error in one, `[ERR
+# XTSE1650] A non-schema-aware processor must signal a static error if a
+# package includes an xsl:import-schema declaration' (XSLT 3.0 §27.2), where
+# both oracles, being schema-aware, run it and raise their own validation's
+# or type's code. These are the 54 rows cl plan-0666 booked as P2 (its
+# fifty-fifth, type-0164, holds no schema and stays in xslt-err-codes.tsv).
+# tools/xslt-ratchet.py holds each row here to a REFUSED row of the run at
+# these codes, and each needs its reason: written by hand, never by --book.
+# A REFUSED row counts in no metric, so a row here moves no floor.
+cl	copy-of	copy-of-009	XTSE1650	XTTE0950	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-135	XTSE1650	XTTE0505	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-136	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-137	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-138	XTSE1650	XTTE0505	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-140	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-141	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-142	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-143	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-144	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-145	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-151	XTSE1650	XPTY0004	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-152	XTSE1650	XPTY0004	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-185a	XTSE1650	XTSE0220	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-185b	XTSE1650	XTSE0220	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	import-schema	import-schema-185c	XTSE1650	XTSE0220	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	merge	merge-050	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	merge	merge-052	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	merge	merge-053	XTSE1650	XTSE1505	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	merge	merge-054	XTSE1650	XTSE0020	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-LRE	si-lre-106	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-LRE	si-lre-108	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-LRE	si-lre-117	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-LRE	si-lre-119	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-LRE	si-lre-121	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy	si-copy-106	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy	si-copy-108	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy	si-copy-117	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy	si-copy-126	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy	si-copy-128	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy	si-copy-130	XTSE1650	XTTE0570	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy-of	si-copy-of-106	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy-of	si-copy-of-108	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy-of	si-copy-of-117	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy-of	si-copy-of-126	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-copy-of	si-copy-of-128	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-document	si-document-106	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-document	si-document-108	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-document	si-document-117	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-document	si-document-126	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-document	si-document-128	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-element	si-element-106	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-element	si-element-108	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-element	si-element-117	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-element	si-element-119	XTSE1650	XTTE1510	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	si-element	si-element-121	XTSE1650	XTTE1540	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+cl	treat-as	treat-as-0302	XTSE1650	XPDY0050	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	copy-of	copy-of-009	XTSE1650	XTTE0950	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	si-copy-of	si-copy-of-106	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	si-copy-of	si-copy-of-108	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	si-document	si-document-106	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	si-document	si-document-108	XTSE1650	XTTE1512	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	treat-as	treat-as-0302	XTSE1650	XPDY0050	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware
+swift	validation	validation-0210	XTSE1650	XTSE0265	a basic processor's required code: XSLT 3.0 §27.2 XTSE1650 for its xsl:import-schema; the oracle is schema-aware

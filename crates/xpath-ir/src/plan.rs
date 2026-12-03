@@ -433,11 +433,30 @@ pub trait Ext: Send + Sync + std::fmt::Debug {
     fn uses_focus(&self) -> bool {
         true
     }
+    /// What the form is made of, for an analysis that looks inside it (cl
+    /// plan-0699); None where it does not say.
+    fn part(&self) -> Option<Part<'_>> {
+        None
+    }
+    /// The form's call with its one argument the context item.
+    fn on_context(&self) -> Option<Expr> {
+        None
+    }
     /// Whether the form reads the context position or size (cl plan-0645):
     /// assumed so, unless the front end knows otherwise.
     fn uses_position(&self) -> bool {
         true
     }
+}
+
+/// What an [`Expr::Ext`] form is made of ([`Ext::part`]).
+pub enum Part<'e> {
+    /// An expression evaluated with that static base URI.
+    Base(&'e str, &'e Expr),
+    /// An expression evaluated with that default collation.
+    Collation(&'e str, &'e Expr),
+    /// A call of one of the front end's functions, by its local name.
+    Call(&'static str, &'e [Expr]),
 }
 
 /// An inline function, compiled: its parameters (names kept for messages)

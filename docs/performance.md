@@ -48,7 +48,7 @@ harness, and cl plan-0686).
   four engines failed them. This port fails 25 and gets 3 wrong.
 - The set is mostly small sources and short runs. The largest source is a few
   megabytes; nothing here measures a document larger than memory, which the
-  port cannot stream.
+  port can read only where the stylesheet streams it.
 - It is one machine and one operating system. No such comparison has been
   made on x86-64 or on Linux.
 - A geometric mean of ratios treats a case of half a millisecond and one of

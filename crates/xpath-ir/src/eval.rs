@@ -128,6 +128,11 @@ impl NameT {
             return matches!(self, NameT::Any) || matches!(self, NameT::Ns(u) if u.is_empty());
         }
         let Some(q) = n.name() else { return false };
+        self.admits(q)
+    }
+
+    /// Does the test select a node of that name?
+    pub(crate) fn admits(&self, q: &xdm::tree::QName) -> bool {
         match self {
             NameT::Any => true,
             NameT::Local(l) => q.local.as_ref() == l && q.namespace.is_none(),
@@ -1526,6 +1531,15 @@ impl Expr {
             Expr::CastItem { .. } => true,
             other => other.children().iter().any(|c| c.uses_dynamic()),
         }
+    }
+
+    /// Its operands (cl plan-0699: super::xslt::streamed reads them).
+    pub(crate) fn parts(&self) -> Vec<&Expr> {
+        self.children()
+    }
+
+    pub(crate) fn parts_mut(&mut self) -> Vec<&mut Expr> {
+        self.children_mut()
     }
 
     fn children(&self) -> Vec<&Expr> {

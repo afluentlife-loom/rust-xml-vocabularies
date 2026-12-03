@@ -42,6 +42,9 @@ use xdm::{Document, NodeKind, NodeRef};
 /// What the page's loader is asked for (its first argument).
 const LOAD_MODULE: u32 = 1;
 const LOAD_DOCUMENT: u32 = 2;
+/// An external entity or DTD subset a module or a document names (cl
+/// plan-0699).
+const LOAD_ENTITY: u32 = 3;
 
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 mod page {
@@ -120,6 +123,9 @@ impl Resources for Modules {
     fn read(&self, uri: &str) -> Option<Vec<u8>> {
         page::fetch(LOAD_MODULE, uri).ok()
     }
+    fn entity(&self, uri: &str) -> Option<Vec<u8>> {
+        page::fetch(LOAD_ENTITY, uri).ok()
+    }
 }
 
 /// The documents one transform reads: the stylesheet's own text at its URL
@@ -149,6 +155,9 @@ impl DocSource for Documents {
         // box's contents never move), until the Documents is dropped:
         // nothing removes from `fetched'; the borrow is tied to &self
         Some(unsafe { &*at })
+    }
+    fn entity(&self, uri: &str) -> Option<Vec<u8>> {
+        self.loads.then(|| page::fetch(LOAD_ENTITY, uri).ok()).flatten()
     }
     fn uri_of(&self, path: &str) -> String {
         path.to_string()

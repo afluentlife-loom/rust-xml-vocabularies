@@ -187,7 +187,7 @@ fn group_class(a: &AtomicValue) -> GroupClass {
     }
 }
 
-fn grouping_seq_eq(a: &[AtomicValue], b: &[AtomicValue]) -> bool {
+pub fn same_grouping_key(a: &[AtomicValue], b: &[AtomicValue]) -> bool {
     crate::metered::compared();
     a.len() == b.len() && a.iter().zip(b).all(|(x, y)| grouping_eq(x, y))
 }
@@ -231,7 +231,7 @@ where
         let mut joined: Vec<usize> = Vec::new();
         for k in ks {
             let class = classes.entry(k.iter().map(group_class).collect()).or_default();
-            match class.iter().copied().find(|&g| grouping_seq_eq(&groups[g].0, &k)) {
+            match class.iter().copied().find(|&g| same_grouping_key(&groups[g].0, &k)) {
                 Some(g) if joined.contains(&g) => {}
                 Some(g) => {
                     groups[g].1.push(item.clone());
@@ -264,7 +264,7 @@ where
             ));
         }
         match groups.last_mut() {
-            Some((gk, g)) if grouping_seq_eq(gk, &k) => g.push(item),
+            Some((gk, g)) if same_grouping_key(gk, &k) => g.push(item),
             _ => groups.push((k, vec![item])),
         }
     }
@@ -3162,7 +3162,7 @@ pub fn copy_of(out: &mut Builder, items: &[Item<'_>]) {
 /// by its children, an element with EVERY namespace in scope on it (§11.9.1,
 /// copy-namespaces="yes" — not only the declarations written on it), and
 /// the rest as `copy_node` copies them.
-fn copy_content_node(out: &mut Builder, node: NodeRef<'_>) {
+pub fn copy_content_node(out: &mut Builder, node: NodeRef<'_>) {
     match node.kind() {
         // In content a document node's copy is its children; as an item of
         // a sequence it is a new document node (copy-4303).
@@ -3477,8 +3477,21 @@ fn resolve_against(base: &str, uri: &str) -> String {
     format!("{dir}/{uri}")
 }
 
+/// Does the best-matching rule for an element NAME strip its whitespace-only
+/// text? Ties go to the later declaration.
+pub fn strips(rules: &[StripRule], name: Option<&QName>) -> bool {
+    let mut best: Option<&StripRule> = None;
+    for r in rules {
+        if r.test.matches(name) && best.map(|b| r.priority >= b.priority).unwrap_or(true) {
+            best = Some(r);
+        }
+    }
+    best.map(|r| r.strip).unwrap_or(false)
+}
+
 /// One `xsl:strip-space` / `xsl:preserve-space` rule: whether to strip,
 /// the element name test it applies to, and its priority.
+#[derive(Clone)]
 pub struct StripRule {
     pub strip: bool,
     pub test: NameTest,
@@ -3491,15 +3504,6 @@ pub struct StripRule {
 /// strip, and no ancestor carries `xml:space="preserve"`. Ties go to the
 /// later declaration, as the engine's list order has it.
 pub fn strip_space<'d>(source: &Document, rules: &[StripRule], arena: &'d crate::arena::TreeArena) -> &'d Document {
-    fn rule_strips(rules: &[StripRule], name: Option<&QName>) -> bool {
-        let mut best: Option<&StripRule> = None;
-        for r in rules {
-            if r.test.matches(name) && best.map(|b| r.priority >= b.priority).unwrap_or(true) {
-                best = Some(r);
-            }
-        }
-        best.map(|r| r.strip).unwrap_or(false)
-    }
     // each open element's (preserving, strips): whether an ancestor-or-self
     // carries xml:space="preserve", and whether its whitespace-only text
     // children go — kept beside the walk's worklist (cl plan-0637: the
@@ -3538,7 +3542,7 @@ pub fn strip_space<'d>(source: &Document, rules: &[StripRule], arena: &'d crate:
                             }
                             out.attribute(an.clone(), a.value().unwrap_or(""));
                         }
-                        scope.push((preserving, !preserving && rule_strips(rules, Some(name))));
+                        scope.push((preserving, !preserving && self::strips(rules, Some(name))));
                         true
                     }
                     NodeKind::Text => {

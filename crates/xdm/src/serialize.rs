@@ -12,7 +12,7 @@
 use std::fmt::Write as _;
 
 use crate::pending::Pending;
-use crate::tree::{Node, NodeKind};
+use crate::tree::{Node, NodeKind, NodeRef};
 
 /// The output method (Serialization 3.1 §5–§9). Four of the six so far:
 /// the XML method; the XHTML method, which serializes as XML with the
@@ -407,31 +407,35 @@ fn serialize_xml_in(node: &Node, params: &SerializationParams, late: &mut Late) 
         return node.string_value();
     }
     let mut out = String::new();
-    // Serialization 3.1 §7.4.2: the HTML output method writes no XML
-    // declaration, whatever omit-xml-declaration says.
-    if !params.omit_xml_declaration && params.method != Method::Html {
-        let _ = write!(out, "<?xml version=\"{}\" encoding=\"UTF-8\"", params.version.unwrap_or("1.0"));
-        // §5.1.1: standalone, when the parameter names one.
-        match params.standalone {
-            Some(true) => out.push_str(" standalone=\"yes\""),
-            Some(false) => out.push_str(" standalone=\"no\""),
-            None => {}
-        }
-        out.push_str("?>");
-        // Indented output puts the document element on its own line; the
-        // unindented form runs the declaration straight into it (measured
-        // against the engine, 2026-09-20).
-        if params.indent {
-            out.push('\n');
-        }
-    }
-    // (the document type declaration is the caller's: xpath-ir's serfn
-    // writes it, with doctype-system and doctype-public, before the first
-    // element — plan-0034 S2)
-    let mut scope = Scope { frames: vec![vec![("xml".into(), "http://www.w3.org/XML/1998/namespace".into())]], bound: Pending::new() };
-    scope.bound.push(0);
-    write_node(node, &mut out, &mut scope, params.indent, 0, params, late);
+    declaration(params, &mut out);
+    let mut scope = Scope::new();
+    write_node(node.doc.node_ref(node.index), &mut out, &mut scope, params.indent, 0, params, late);
     out
+}
+
+/// The XML declaration. Serialization 3.1 §7.4.2: the HTML output method
+/// writes none, whatever omit-xml-declaration says. (The document type
+/// declaration is the caller's: xpath-ir's serfn writes it, with
+/// doctype-system and doctype-public, before the first element — plan-0034
+/// S2.)
+fn declaration(params: &SerializationParams, out: &mut String) {
+    if params.omit_xml_declaration || matches!(params.method, Method::Html | Method::Text) {
+        return;
+    }
+    let _ = write!(out, "<?xml version=\"{}\" encoding=\"UTF-8\"", params.version.unwrap_or("1.0"));
+    // §5.1.1: standalone, when the parameter names one.
+    match params.standalone {
+        Some(true) => out.push_str(" standalone=\"yes\""),
+        Some(false) => out.push_str(" standalone=\"no\""),
+        None => {}
+    }
+    out.push_str("?>");
+    // Indented output puts the document element on its own line; the
+    // unindented form runs the declaration straight into it (measured
+    // against the engine, 2026-09-20).
+    if params.indent {
+        out.push('\n');
+    }
 }
 
 /// The declarations of each open element with content, innermost last,
@@ -444,6 +448,12 @@ struct Scope {
 }
 
 impl Scope {
+    fn new() -> Scope {
+        let mut s = Scope { frames: vec![vec![("xml".into(), "http://www.w3.org/XML/1998/namespace".into())]], bound: Pending::new() };
+        s.bound.push(0);
+        s
+    }
+
     fn push(&mut self, frame: Vec<(String, String)>) {
         if !frame.is_empty() {
             self.bound.push(self.frames.len());
@@ -488,18 +498,15 @@ fn need_declaration(
 /// Indent only ELEMENT-ONLY content: adding whitespace around a text node
 /// would change the data. The one rule that makes `indent` safe, and the
 /// reason it is a property of the CHILDREN (the engine's %INDENTABLE-P).
-fn indentable(children: &[Node]) -> bool {
+fn indentable(children: &[NodeRef<'_>]) -> bool {
     !children.is_empty() && !children.iter().any(|c| c.kind() == NodeKind::Text)
 }
 
-/// An element whose content is being written, or the document node whose
-/// children are: what its children's loop and its end tag need, kept on
-/// [`write_node`]'s worklist (cl plan-0637).
-struct Open {
-    node: Node,
-    children: Vec<Node>,
-    next: usize,
-    document: bool,
+/// An element whose start tag is written and whose end tag is not: what its
+/// children's writing and its end tag need.
+struct Element {
+    /// Its name as written.
+    name: String,
     /// The children's `indent` (the element's, unless formatted).
     indent: bool,
     depth: usize,
@@ -511,6 +518,17 @@ struct Open {
     cdata: bool,
 }
 
+/// An element whose content is being written, or the document node whose
+/// children are: kept on [`write_node`]'s worklist (cl plan-0637).
+struct Open<'d> {
+    children: Vec<NodeRef<'d>>,
+    next: usize,
+    /// None the document node's.
+    element: Option<Element>,
+    indent: bool,
+    depth: usize,
+}
+
 /// NODE written, depth first: each open element's remaining children wait
 /// on a worklist, not the stack (cl plan-0637: the recursion died at
 /// 12,419 nested elements natively), each child visited as the recursion
@@ -518,7 +536,7 @@ struct Open {
 /// parent's indentation and its raw-text and CDATA rules, then the end tag.
 #[inline(never)]
 fn write_node(
-    node: &Node,
+    node: NodeRef<'_>,
     out: &mut String,
     scope: &mut Scope,
     indent: bool,
@@ -526,21 +544,14 @@ fn write_node(
     params: &SerializationParams,
     late: &mut Late,
 ) {
-    let mut open: Pending<Open> = Pending::new();
-    if let Some(o) = write_start(node, out, scope, indent, depth, params, late) {
+    let mut open: Pending<Open<'_>> = Pending::new();
+    if let Some(o) = write_start(node, out, scope, indent, depth, params, late, Children::All) {
         open.push(o);
     }
     while let Some(top) = open.top() {
-        let Some(child) = top.children.get(top.next).cloned() else {
-            let o = open.pop().expect("the top");
-            if !o.document {
-                if o.inside && !o.previous_inline {
-                    let _ = write!(out, "\n{}", "  ".repeat(o.depth));
-                }
-                scope.pop();
-                out.push_str("</");
-                out.push_str(&o.node.name().expect("an element has a name").lexical());
-                out.push('>');
+        let Some(child) = top.children.get(top.next).copied() else {
+            if let Some(e) = open.pop().expect("the top").element {
+                write_end(&e, out, scope);
             }
             continue;
         };
@@ -548,76 +559,93 @@ fn write_node(
         // A document node is not indented itself; its children are
         // visited at the same depth, so the document element starts
         // in column 0.
-        if top.document {
-            let (indent, depth) = (top.indent, top.depth);
-            if let Some(o) = write_start(&child, out, scope, indent, depth, params, late) {
-                open.push(o);
+        let (indent, depth) = match &mut top.element {
+            None => (top.indent, top.depth),
+            Some(e) => {
+                if !write_before(e, child, out) {
+                    continue;
+                }
+                (e.indent, e.depth + 1)
             }
-            continue;
-        }
-        if top.inject_meta && is_content_type_meta(&child) {
-            continue;
-        }
-        let child_inline = top.htmlish
-            && child.kind() == NodeKind::Element
-            && child
-                .name()
-                .map(|n| in_table(INLINE, n.local.as_ref()))
-                .unwrap_or(false);
-        if top.inside && !child_inline && !top.previous_inline {
-            let _ = write!(out, "\n{}", "  ".repeat(top.depth + 1));
-        }
-        top.previous_inline = child_inline;
-        // §7.3: whether a text node is escaped is its
-        // PARENT's business, so the parent answers it and the
-        // Text arm below stays ignorant.
-        if top.raw_text && child.kind() == NodeKind::Text {
-            out.push_str(child.value().unwrap_or(""));
-            continue;
-        }
-        if top.cdata && child.kind() == NodeKind::Text {
-            let _ = write!(out, "<![CDATA[{}]]>", child.value().unwrap_or("").replace("]]>", "]]]]><![CDATA[>"));
-            continue;
-        }
-        let (indent, depth) = (top.indent, top.depth + 1);
-        if let Some(o) = write_start(&child, out, scope, indent, depth, params, late) {
+        };
+        if let Some(o) = write_start(child, out, scope, indent, depth, params, late, Children::All) {
             open.push(o);
         }
     }
+}
+
+/// What PARENT's content says of its next child: the whitespace before it,
+/// and a child it answers for itself — false, nothing more to write: a
+/// Content-Type meta it replaced, the text of a raw-text or a CDATA element.
+fn write_before(parent: &mut Element, child: NodeRef<'_>, out: &mut String) -> bool {
+    if parent.inject_meta && is_content_type_meta(child) {
+        return false;
+    }
+    let child_inline = parent.htmlish
+        && child.kind() == NodeKind::Element
+        && child
+            .name()
+            .map(|n| in_table(INLINE, n.local.as_ref()))
+            .unwrap_or(false);
+    if parent.inside && !child_inline && !parent.previous_inline {
+        let _ = write!(out, "\n{}", "  ".repeat(parent.depth + 1));
+    }
+    parent.previous_inline = child_inline;
+    // §7.3: whether a text node is escaped is its
+    // PARENT's business, so the parent answers it and the
+    // Text arm below stays ignorant.
+    if parent.raw_text && child.kind() == NodeKind::Text {
+        out.push_str(child.value().unwrap_or(""));
+        return false;
+    }
+    if parent.cdata && child.kind() == NodeKind::Text {
+        let _ = write!(out, "<![CDATA[{}]]>", child.value().unwrap_or("").replace("]]>", "]]]]><![CDATA[>"));
+        return false;
+    }
+    true
+}
+
+fn write_end(e: &Element, out: &mut String, scope: &mut Scope) {
+    if e.inside && !e.previous_inline {
+        let _ = write!(out, "\n{}", "  ".repeat(e.depth));
+    }
+    scope.pop();
+    out.push_str("</");
+    out.push_str(&e.name);
+    out.push('>');
+}
+
+/// What is known of the content of an element whose start is written.
+#[derive(Clone, Copy, PartialEq)]
+enum Children {
+    /// The node has them all.
+    All,
+    /// There are some, and they are not all there yet (a result being made:
+    /// [`Writer`], which never indents).
+    Coming,
 }
 
 /// NODE's own part, before its children: a leaf whole; an element's start
 /// tag, its namespace declarations and attributes (and the whole of an
 /// empty one), its content then [`Open`] for [`write_node`] to finish; a
 /// document node's children likewise.
-fn write_start(
-    node: &Node,
+#[allow(clippy::too_many_arguments)]
+fn write_start<'d>(
+    node: NodeRef<'d>,
     out: &mut String,
     scope: &mut Scope,
     indent: bool,
     depth: usize,
     params: &SerializationParams,
     late: &mut Late,
-) -> Option<Open> {
+    content: Children,
+) -> Option<Open<'d>> {
     if !late.go_on() {
         return None;
     }
     match node.kind() {
         NodeKind::Document => {
-            return Some(Open {
-                node: node.clone(),
-                children: node.children(),
-                next: 0,
-                document: true,
-                indent,
-                depth,
-                inside: false,
-                previous_inline: false,
-                inject_meta: false,
-                htmlish: false,
-                raw_text: false,
-                cdata: false,
-            });
+            return Some(Open { children: node.children().collect(), next: 0, element: None, indent, depth });
         }
         NodeKind::Element => {
             let name = node.name().expect("an element has a name");
@@ -723,7 +751,7 @@ fn write_start(
                 let escaper: fn(&str) -> String = if html { escape_html_attribute } else { escape_attribute };
                 let _ = write!(out, " {}=\"{}\"", an.lexical(), mapped(&value, params, escaper));
             }
-            let children = node.children();
+            let children: Vec<NodeRef<'d>> = if content == Children::All { node.children().collect() } else { Vec::new() };
             // …and the rest of them: expected to be empty (§6 reads the
             // EMPTY-content-model table below html-version 5.0, §7.1 the
             // void list — this engine's requested HTML version is 5.0),
@@ -750,7 +778,7 @@ fn write_start(
             // is what switches it off.
             let inject_meta =
                 recognized && params.include_content_type && ascii_ci_eq(local, "head");
-            if children.is_empty() && !inject_meta {
+            if content == Children::All && children.is_empty() && !inject_meta {
                 if htmlish {
                     if expected_empty {
                         // html: `<br>', no slash at all (§7.1). xhtml:
@@ -788,20 +816,8 @@ fn write_start(
                 // an inline element — the per-position rule the engine's
                 // %EMIT-ELEMENT-CHILDREN applies, at each child in
                 // write_node's loop.
-                return Some(Open {
-                    node: node.clone(),
-                    children,
-                    next: 0,
-                    document: false,
-                    indent: indent && !formatted,
-                    depth,
-                    inside,
-                    previous_inline: false,
-                    inject_meta,
-                    htmlish,
-                    raw_text,
-                    cdata,
-                });
+                let element = Element { name: name.lexical(), indent: indent && !formatted, depth, inside, previous_inline: false, inject_meta, htmlish, raw_text, cdata };
+                return Some(Open { children, next: 0, element: Some(element), indent, depth });
             }
         }
         NodeKind::Text => {
@@ -810,7 +826,7 @@ fn write_start(
             // and no character map (Serialization 3.1 §11)
             let text = node.value().unwrap_or("");
             let mut at = 0;
-            for &(_, start, end) in node.doc.escaping_disabled.iter().filter(|(n, ..)| *n == node.index) {
+            for (start, end) in node.escaping_disabled() {
                 out.push_str(&mapped(&text[at..start], params, escape_text));
                 out.push_str(&text[start..end]);
                 at = end;
@@ -845,19 +861,107 @@ fn write_start(
     None
 }
 
+/// A result tree serialized while it is being made (cl plan-0699): what a
+/// [`crate::builder::Builder`] has finished of it is written here and let go
+/// ([`crate::builder::Builder::drain`]), in the bytes [`serialize_xml`] writes
+/// of the whole tree — its own writing, given an element's children as they
+/// come. Not for `indent', where an element's first child is written by
+/// whether a text node is among the ones after it ([`Writer::can`]).
+pub struct Writer {
+    params: SerializationParams,
+    scope: Scope,
+    /// The elements whose start tags are written, outermost first.
+    open: Vec<Element>,
+    out: String,
+    /// Written before the first element, given its name: the document type
+    /// declaration.
+    doctype: Option<Box<dyn FnOnce(&crate::tree::QName) -> Option<String>>>,
+}
+
+impl Writer {
+    /// Are PARAMS' bytes the same whatever comes after?
+    pub fn can(params: &SerializationParams) -> bool {
+        !params.indent || params.method == Method::Text
+    }
+
+    pub fn new(params: SerializationParams, doctype: Option<Box<dyn FnOnce(&crate::tree::QName) -> Option<String>>>) -> Writer {
+        let mut out = String::new();
+        declaration(&params, &mut out);
+        Writer { params, scope: Scope::new(), open: Vec::new(), out, doctype }
+    }
+
+    /// What has been written since the last take.
+    pub fn take(&mut self) -> String {
+        std::mem::take(&mut self.out)
+    }
+
+    /// The elements open: their start tags written.
+    pub(crate) fn depth(&self) -> usize {
+        self.open.len()
+    }
+
+    fn child<'d>(&mut self, node: NodeRef<'d>, content: Children) -> Option<Open<'d>> {
+        if self.open.is_empty() && node.kind() == NodeKind::Element {
+            if let Some(d) = self.doctype.take().and_then(|f| f(node.name()?)) {
+                self.out.push_str(&d);
+            }
+        }
+        let mut late = Late { metered: false, refused: None };
+        let depth = self.open.len();
+        if let Some(e) = self.open.last_mut() {
+            if !write_before(e, node, &mut self.out) {
+                return None;
+            }
+        }
+        if content == Children::All {
+            write_node(node, &mut self.out, &mut self.scope, false, depth, &self.params, &mut late);
+            return None;
+        }
+        write_start(node, &mut self.out, &mut self.scope, false, depth, &self.params, &mut late, content)
+    }
+
+    /// NODE, a finished child of the innermost open element, written whole.
+    pub(crate) fn whole(&mut self, node: NodeRef<'_>) {
+        if self.params.method == Method::Text {
+            if matches!(node.kind(), NodeKind::Element | NodeKind::Text) {
+                self.out.push_str(&node.string_value());
+            }
+            return;
+        }
+        self.child(node, Children::All);
+    }
+
+    /// NODE's start: an element that has content and is still being made.
+    pub(crate) fn start(&mut self, node: NodeRef<'_>) {
+        let coming = if self.params.method == Method::Text { None } else { self.child(node, Children::Coming).and_then(|o| o.element) };
+        // what is not written as an element (the text method's, a meta the
+        // method replaced) is open all the same: its place is counted
+        self.open.push(coming.unwrap_or_else(|| Element { name: String::new(), indent: false, depth: 0, inside: false, previous_inline: false, inject_meta: false, htmlish: false, raw_text: false, cdata: false }));
+    }
+
+    /// The innermost open element's end.
+    pub(crate) fn end(&mut self) {
+        if let Some(e) = self.open.pop() {
+            if !e.name.is_empty() {
+                write_end(&e, &mut self.out, &mut self.scope);
+            }
+        }
+    }
+}
+
 /// Serialization 3.1 §6.1.14: "any existing meta element child of the
 /// head element having an http-equiv attribute with the value
 /// Content-Type, making the comparison without regard to case after
 /// first stripping leading and trailing spaces from the value of the
 /// attribute solely for the purposes of comparison, MUST be discarded".
-fn is_content_type_meta(node: &Node) -> bool {
+fn is_content_type_meta(node: NodeRef<'_>) -> bool {
     if node.kind() != NodeKind::Element {
         return false;
     }
     if !node.name().map(|n| ascii_ci_eq(n.local.as_ref(), "meta")).unwrap_or(false) {
         return false;
     }
-    node.attributes().iter().any(|a| {
+    node.attributes().any(|a| {
         a.name()
             .map(|n| ascii_ci_eq(n.local.as_ref(), "http-equiv"))
             .unwrap_or(false)

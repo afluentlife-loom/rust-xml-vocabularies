@@ -84,6 +84,12 @@ impl TreeArena {
         Some(unsafe { &*ptr })
     }
 
+    /// The document at PTR, kept alive for another holder: how a tree outlives
+    /// the arena it was made in (cl plan-0699), allocated in another.
+    pub fn rc(&self, ptr: *const Document) -> Option<Rc<Document>> {
+        self.docs.borrow().iter().rev().find(|d| std::ptr::eq(Rc::as_ptr(d), ptr)).cloned()
+    }
+
     /// How many trees the arena holds.
     pub fn len(&self) -> usize {
         self.docs.borrow().len()

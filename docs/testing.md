@@ -53,29 +53,37 @@ and the W3C test suites; nobody outside the project has done so yet.
 
 The engine passes 11,271 cases of the W3C XSLT 3.0 suite. The check can ask
 the port 11,078 of the suite's cases, a set that also holds cases the engine
-does not pass. Of those 11,078, since cl plan-0715:
+does not pass. Of those 11,078, since cl plan-0699:
 
 | | cases |
 |---|---:|
 | the same result, byte for byte | 8,024 |
-| both raise an error, with the same code | 1,236 |
-| both raise an error, with different codes ([by name](xslt-err-codes.tsv)) | 119 |
+| both raise an error, with the same code | 1,385 |
+| both raise an error, with different codes ([by name](xslt-err-codes.tsv)) | 104 |
 | both give a result, and they differ | 478 |
-| one gives a result and the other an error, or the port fails otherwise | 633 |
-| the port refuses the stylesheet because it needs a schema (`XTSE1650`, `XTSE1660`); the engine, which has schemas, does not | 558 |
+| one gives a result and the other an error, or the port fails otherwise | 499 |
+| the port refuses the stylesheet because it needs a schema (`XTSE1650`, `XTSE1660`); the engine, which has schemas, does not (54 where the engine raises a code of its own, [by name](xslt-refusals.tsv)) | 558 |
 | the port refuses the case by name as not implemented | 30 |
 
-The first three rows are *agreement*: 9,379 cases. On 8,911 of them the engine
+The first three rows are *agreement*: 9,513 cases. On 9,038 of them the engine
 also passes the W3C's own expectation, which is the number the README gives.
-The 2,360 engine passes that are missing from it are 912 the check cannot ask
+The 2,233 engine passes that are missing from it are 912 the check cannot ask
 (mostly packages, validated sources and stylesheets with several parts), 515
-refused for their schema, 495 where one side raised an error, 409 where the
+refused for their schema, 368 where one side raised an error, 409 where the
 results differ, and 29 not implemented.
 
 Until cl plan-0715 the port accepted a schema and ignored it, and some cases
 counted as agreement only because the answer did not show it. When it began
 to refuse them the number fell from 9,087, the one time these floors have
 been lowered; [xslt-ratchet.tsv](xslt-ratchet.tsv) says so beside them.
+
+A port without schemas must refuse a stylesheet that imports one: XSLT 3.0
+§27.2 requires the error `XTSE1650` of it. Where the engine raises its own
+error for such a stylesheet, the port's code differs from the engine's on
+purpose. Since cl plan-0688, 54 of those cases are listed by name with that
+reason in [xslt-refusals.tsv](xslt-refusals.tsv), and the check fails if one
+of them changes. Like every refusal, they count as neither agreement nor
+disagreement, so the floors do not move for them.
 
 ## What makes a change land
 

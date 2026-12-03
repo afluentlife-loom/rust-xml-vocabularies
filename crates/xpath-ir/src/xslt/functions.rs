@@ -311,6 +311,26 @@ impl Ext for XslCall {
         }
     }
 
+    fn part(&self) -> Option<crate::plan::Part<'_>> {
+        let name = match self.f {
+            XslFn::Current => "current",
+            XslFn::Key => "key",
+            XslFn::Document => "document",
+            XslFn::CurrentGroup => "current-group",
+            XslFn::CopyOf => "copy-of",
+            XslFn::Snapshot => "snapshot",
+            XslFn::AccumulatorBefore => "accumulator-before",
+            XslFn::AccumulatorAfter => "accumulator-after",
+            XslFn::UnparsedEntityUri | XslFn::UnparsedEntityPublicId => return None,
+            _ => "an XSLT function",
+        };
+        Some(crate::plan::Part::Call(name, &self.args))
+    }
+
+    fn on_context(&self) -> Option<Expr> {
+        Some(Expr::Ext(Arc::new(XslCall { f: self.f, args: vec![Expr::ContextItem], ns: self.ns.clone(), functions: self.functions.clone(), xpath10: self.xpath10 })))
+    }
+
     fn kind(&self) -> &'static str {
         match self.f {
             XslFn::Key => "key",

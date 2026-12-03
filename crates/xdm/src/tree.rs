@@ -9,14 +9,11 @@
 //! Per-node reference counting would pay on every navigation step and
 //! parent links would make it cyclic; per-document counting pays once.
 
-use std::collections::HashSet;
 use std::rc::Rc;
 
-use quick_xml::events::Event;
-use quick_xml::name::ResolveResult;
 use quick_xml::NsReader;
 
-use crate::error::{XdmError, XdmResult};
+use crate::error::XdmResult;
 use crate::pending::Pending;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,16 +114,6 @@ impl NodeData {
     }
 }
 
-/// The base a node made now under PARENT takes from an external entity:
-/// the innermost entity's URI when the node is at that entity's top level
-/// (its parent is the node the entity's content began in).
-fn entity_base_at(entities: &[(Rc<str>, usize)], parent: usize) -> Option<Rc<str>> {
-    match entities.last() {
-        Some((uri, at)) if *at == parent => Some(uri.clone()),
-        _ => None,
-    }
-}
-
 /// A document: the arena. Index 0 is the document node.
 /// A document's namespace nodes, built once, on the namespace axis's first
 /// visit: every element's in-scope bindings (`xml` first, then the
@@ -200,6 +187,11 @@ pub struct Document {
     /// written. Empty for every tree but a final result a stylesheet's
     /// disable-output-escaping wrote; read by the serializer alone.
     pub(crate) escaping_disabled: Vec<(usize, usize, usize)>,
+    /// A part of a document read as a stream (cl plan-0699): from each of
+    /// these nodes on, the place its nodes have in the whole document, whose
+    /// ORDER this one's is. A node two parts have is one node: it has one
+    /// place, one identity and one generate-id. Empty for every other tree.
+    pub(crate) places: Vec<(usize, u64)>,
 }
 
 impl Document {
@@ -211,6 +203,7 @@ impl Document {
             base_uri: None,
             order: NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             escaping_disabled: Vec::new(),
+            places: Vec::new(),
         }
     }
 
@@ -226,6 +219,24 @@ impl Document {
         Node {
             doc: Rc::clone(self),
             index: 0,
+        }
+    }
+
+    /// The order of a document among documents: where a stream's parts have
+    /// theirs from.
+    pub fn order(&self) -> u64 {
+        self.order
+    }
+
+    /// The place in document order of the node at INDEX, no namespace node.
+    fn place(&self, index: usize) -> u64 {
+        if self.places.is_empty() {
+            return index as u64;
+        }
+        let k = self.places.partition_point(|(from, _)| *from <= index);
+        match k.checked_sub(1).map(|k| self.places[k]) {
+            Some((from, place)) => place + (index - from) as u64,
+            None => index as u64,
         }
     }
 
@@ -264,7 +275,7 @@ impl Document {
         let xml = if xml.contains('\r') {
             // two copies of the text, asked for first (cl plan-0469)
             crate::metered::ask_running(2 * xml.len(), "an XML parse")?;
-            normalized = xml.replace("\r\n", "\n").replace('\r', "\n");
+            normalized = crate::reader::line_ends(xml);
             normalized.as_str()
         } else {
             xml
@@ -275,277 +286,118 @@ impl Document {
         // supply, expansion past the budget: cl plan-0442) refuses the parse.
         let prepared = crate::dtd::prepare(xml, location)?;
         let xml = prepared.as_ref().map_or(xml, |p| p.body.as_str());
-        let element_only = prepared.as_ref().map(|p| p.element_only.clone()).unwrap_or_default();
-        let mut reader = NsReader::from_str(xml);
-        reader.config_mut().trim_text(false);
-        reader.config_mut().expand_empty_elements = true;
-        let mut doc = Document::with_root();
-        let mut stack: Vec<usize> = vec![0];
-        let mut pending_text = String::new();
-        // The external entities being read: (URI, the node their content
-        // goes into) — crate::dtd marks each one's replacement text.
-        let mut entities: Vec<(Rc<str>, usize)> = Vec::new();
-        let mut buf = Vec::new();
-        // element name -> (attribute name, default value), from the DTD.
-        let mut defaults: Vec<(String, String, String)> =
-            prepared.as_ref().map(|p| p.defaults.clone()).unwrap_or_default();
-        let mut attr_types: Vec<(String, String, AttrType)> = prepared.as_ref().map(|p| p.attr_types.clone()).unwrap_or_default();
-        // an attribute's DTD type, by element and attribute name; xml:id is
-        // an ID whatever the DTD says (xml:id 1.0 §4)
-        fn type_of(types: &[(String, String, AttrType)], element: &str, attr: &str) -> Option<AttrType> {
-            if attr == "xml:id" {
-                return Some(AttrType::Id);
-            }
-            types.iter().find(|(e, a, _)| e == element && a == attr).map(|(_, _, t)| *t)
-        }
-
-        // each node record and each text the parse makes is asked for, in
-        // the name of the builtin whose parse it is, and the deadline read
-        // (cl plan-0469, decisions 751 and 752)
-        const PARSE: &str = "an XML parse";
-        const NODE: usize = std::mem::size_of::<NodeData>() + std::mem::size_of::<usize>();
-        fn grow(doc: &Document, bytes: usize) -> XdmResult<()> {
-            // and the node records' vector, when it is about to double
-            let doubling = if doc.nodes.len() == doc.nodes.capacity() { doc.nodes.capacity().max(4) * std::mem::size_of::<NodeData>() } else { 0 };
-            crate::metered::ask_running(bytes + doubling, PARSE)?;
-            crate::metered::due_running(1, PARSE)
-        }
-
-        fn flush_text(doc: &mut Document, stack: &[usize], text: &mut String, element_only: &HashSet<String>) -> XdmResult<()> {
-            if text.is_empty() {
-                return Ok(());
-            }
-            let parent = *stack.last().expect("open element");
-            // Whitespace outside the document element is not a text
-            // node (XDM §6.1.2 / XML §2.1 Misc); anything else there
-            // is a parse error the reader would have raised. Nor is it
-            // inside an element the DTD declares element-only (XSLT 3.0
-            // §4.3, the Infoset's [element content whitespace]).
-            let ignorable = parent == 0
-                || (!element_only.is_empty()
-                    && doc.nodes[parent].name.as_ref().map_or(false, |n| element_only.contains(&n.lexical())));
-            if ignorable && text.chars().all(|c| matches!(c, ' ' | '\t' | '\n' | '\r')) {
-                text.clear();
-                return Ok(());
-            }
-            grow(doc, NODE + text.len())?;
-            let index = doc.nodes.len();
-            let mut data = NodeData::new(NodeKind::Text, Some(parent));
-            data.value = Some(Rc::from(text.as_str()));
-            doc.nodes.push(data);
-            doc.nodes[parent].children.push(index);
-            text.clear();
-            Ok(())
-        }
-
-        loop {
-            let event = reader
-                .read_resolved_event_into(&mut buf)
-                .map_err(|e| XdmError::new("FODC0002", format!("XML parse error: {e}")))?;
-            match event {
-                (resolved, Event::Start(start)) => {
-                    flush_text(&mut doc, &stack, &mut pending_text, &element_only)?;
-                    let parent = *stack.last().expect("open element");
-                    let index = doc.nodes.len();
-                    let mut data = NodeData::new(NodeKind::Element, Some(parent));
-                    let raw = start.name();
-                    let (prefix, local) = split_prefix(std::str::from_utf8(raw.as_ref()).unwrap_or(""));
-                    // XML 1.0 §2.3 / Namespaces §3: a name quick-xml does
-                    // not check (fn:doc of `<german\u{bc}umlaut/>` is
-                    // FODC0002, QT3 fn-doc-27/28)
-                    if !crate::rt::is_ncname(local) || prefix.is_some_and(|p| !crate::rt::is_ncname(p)) {
-                        return Err(XdmError::new("FODC0002", format!("XML parse error: `{}` is not a name", String::from_utf8_lossy(raw.as_ref()))));
-                    }
-                    let namespace = match resolved {
-                        ResolveResult::Bound(ns) => Some(String::from_utf8_lossy(ns.as_ref()).to_string()),
-                        // a prefix no declaration binds (Namespaces in XML
-                        // §5; parse-xml("<p:a/>") is FODC0006)
-                        ResolveResult::Unknown(p) => {
-                            return Err(XdmError::new("FODC0002", format!("XML parse error: the prefix `{}` is not bound", String::from_utf8_lossy(&p))))
-                        }
-                        _ => None,
-                    };
-                    data.name = Some(QName::new(namespace.as_deref(), prefix, local));
-                    data.entity_base = entity_base_at(&entities, parent);
-                    grow(&doc, NODE)?;
-                    doc.nodes.push(data);
-                    doc.nodes[parent].children.push(index);
-                    // Attributes and namespace declarations, in source order.
-                    for attr in start.attributes() {
-                        let attr = attr.map_err(|e| {
-                            XdmError::new("FODC0002", format!("XML parse error: {e}"))
-                        })?;
-                        let key = std::str::from_utf8(attr.key.as_ref()).unwrap_or("");
-                        // Attribute-value normalization, XML §3.3.3: a
-                        // literal tab, LF or CR in the value becomes a
-                        // space BEFORE references are expanded, so an
-                        // `&#10;` survives. quick-xml leaves this to us.
-                        let raw = String::from_utf8_lossy(attr.value.as_ref());
-                        let normalized: String = raw
-                            .chars()
-                            .map(|c| if matches!(c, '\t' | '\n' | '\r') { ' ' } else { c })
-                            .collect();
-                        let value = quick_xml::escape::unescape(&normalized)
-                            .map_err(|e| XdmError::new("FODC0002", format!("XML parse error: {e}")))?
-                            .to_string();
-                        // xml:id is an ID, its value normalized as one is
-                        // (xml:id 1.0 §4; QT3 fn-doc-37)
-                        let value = if key == "xml:id" { value.split(' ').filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ") } else { value };
-                        if key == "xmlns" {
-                            doc.nodes[index].namespace_decls.push((Rc::from(""), Rc::from(value.as_str())));
-                            continue;
-                        }
-                        if let Some(prefix) = key.strip_prefix("xmlns:") {
-                            doc.nodes[index].namespace_decls.push((Rc::from(prefix), Rc::from(value.as_str())));
-                            continue;
-                        }
-                        let (aprefix, alocal) = split_prefix(key);
-                        let (ans, _) = reader.resolve_attribute(attr.key);
-                        let anamespace = match ans {
-                            ResolveResult::Bound(ns) => Some(String::from_utf8_lossy(ns.as_ref()).to_string()),
-                            ResolveResult::Unknown(p) => {
-                                return Err(XdmError::new("FODC0002", format!("XML parse error: the prefix `{}` is not bound", String::from_utf8_lossy(&p))))
-                            }
-                            _ => None,
-                        };
-                        let aindex = doc.nodes.len();
-                        let mut adata = NodeData::new(NodeKind::Attribute, Some(index));
-                        adata.attr_type = type_of(&attr_types, &doc.nodes[index].name.as_ref().map(|n| n.lexical()).unwrap_or_default(), key);
-                        adata.name = Some(QName::new(anamespace.as_deref(), aprefix, alocal));
-                        adata.value = Some(Rc::from(value.as_str()));
-                        grow(&doc, NODE + value.len())?;
-                        doc.nodes.push(adata);
-                        doc.nodes[index].attributes.push(aindex);
-                    }
-                    // Any DTD default this element does not carry (XML
-                    // §3.3.2), in declaration order after its own.
-                    if !defaults.is_empty() {
-                        let ename = doc.nodes[index]
-                            .name
-                            .as_ref()
-                            .map(|n| n.lexical())
-                            .unwrap_or_default();
-                        for (elem, attr, value) in &defaults {
-                            if *elem != ename {
-                                continue;
-                            }
-                            let present = doc.nodes[index].attributes.iter().any(|a| {
-                                doc.nodes[*a].name.as_ref().map(|n| n.lexical()).as_deref() == Some(attr.as_str())
-                            });
-                            if present {
-                                continue;
-                            }
-                            // a defaulted namespace declaration declares
-                            // (XML Namespaces §3; QT3 fn-doc-29's #FIXED
-                            // xmlns:xlink)
-                            if let Some(p) = attr.strip_prefix("xmlns:") {
-                                if !doc.nodes[index].namespace_decls.iter().any(|(dp, _)| &**dp == p) {
-                                    doc.nodes[index].namespace_decls.push((Rc::from(p), Rc::from(value.as_str())));
-                                }
-                                continue;
-                            }
-                            if attr == "xmlns" {
-                                continue;
-                            }
-                            let (aprefix, alocal) = split_prefix(attr);
-                            let ai = doc.nodes.len();
-                            let mut adata = NodeData::new(NodeKind::Attribute, Some(index));
-                            adata.attr_type = type_of(&attr_types, &ename, attr);
-                            adata.name = Some(QName::new(None, aprefix, alocal));
-                            adata.value = Some(Rc::from(value.as_str()));
-                            grow(&doc, NODE + value.len())?;
-                            doc.nodes.push(adata);
-                            doc.nodes[index].attributes.push(ai);
-                        }
-                    }
-                    stack.push(index);
-                }
-                (_, Event::End(_)) => {
-                    flush_text(&mut doc, &stack, &mut pending_text, &element_only)?;
-                    stack.pop();
-                }
-                (_, Event::Text(t)) => {
-                    let text = t
-                        .unescape()
-                        .map_err(|e| XdmError::new("FODC0002", format!("XML parse error: {e}")))?;
-                    grow(&doc, text.len())?;
-                    pending_text.push_str(&text);
-                }
-                (_, Event::CData(c)) => {
-                    grow(&doc, c.len())?;
-                    pending_text.push_str(&String::from_utf8_lossy(c.as_ref()));
-                }
-                (_, Event::Comment(c)) => {
-                    flush_text(&mut doc, &stack, &mut pending_text, &element_only)?;
-                    let parent = *stack.last().expect("open element");
-                    let index = doc.nodes.len();
-                    let mut data = NodeData::new(NodeKind::Comment, Some(parent));
-                    data.value = Some(Rc::from(String::from_utf8_lossy(c.as_ref()).as_ref()));
-                    data.entity_base = entity_base_at(&entities, parent);
-                    grow(&doc, NODE + c.len())?;
-                    doc.nodes.push(data);
-                    doc.nodes[parent].children.push(index);
-                }
-                (_, Event::PI(pi)) => {
-                    let content = String::from_utf8_lossy(pi.as_ref()).to_string();
-                    let (target, data_part) = match content.split_once(char::is_whitespace) {
-                        Some((t, d)) => (t.to_string(), d.trim_start().to_string()),
-                        None => (content.clone(), String::new()),
-                    };
-                    // An external entity's bounds (crate::dtd): no node, and
-                    // no break in the text either side — `x&e;y' is still
-                    // one text node when the entity's text is.
-                    if prepared.is_some() && target == crate::dtd::ENTITY_START {
-                        entities.push((Rc::from(data_part.as_str()), *stack.last().expect("open element")));
-                        continue;
-                    }
-                    if prepared.is_some() && target == crate::dtd::ENTITY_END {
-                        entities.pop();
-                        continue;
-                    }
-                    flush_text(&mut doc, &stack, &mut pending_text, &element_only)?;
-                    let parent = *stack.last().expect("open element");
-                    let index = doc.nodes.len();
-                    let mut data = NodeData::new(NodeKind::ProcessingInstruction, Some(parent));
-                    data.name = Some(QName::new(None, None, &target));
-                    data.value = Some(Rc::from(data_part.as_str()));
-                    data.entity_base = entity_base_at(&entities, parent);
-                    grow(&doc, NODE + data_part.len())?;
-                    doc.nodes.push(data);
-                    doc.nodes[parent].children.push(index);
-                }
-                (_, Event::DocType(dt)) => {
-                    // The internal subset's ATTLIST DEFAULTS. XML §3.3.2:
-                    // an attribute declared with a default (#FIXED or a
-                    // plain literal) is supplied on every element of that
-                    // type that does not carry it, and the XDM tree has it
-                    // like any other (XSLT30TS attribute-0501 copies a
-                    // #FIXED attribute; the engine and SaxonJ-HE 13.0 both
-                    // show it). Everything else in the subset is skipped,
-                    // as before.
-                    if prepared.is_none() {
-                        attlist_defaults(&String::from_utf8_lossy(dt.as_ref()), &mut defaults);
-                        attr_types.extend(attlist_types(&String::from_utf8_lossy(dt.as_ref())));
-                    }
-                }
-                (_, Event::Decl(_)) => {}
-                (_, Event::Empty(_)) => unreachable!("expand_empty_elements is on"),
-                (_, Event::Eof) => {
-                    // an element still open at the end is no document
-                    // (fn:parse-xml("<a>Test123"), QT3 parse-xml-004)
-                    if stack.len() > 1 {
-                        return Err(XdmError::new("FODC0002", "XML parse error: an element is not closed at the end of the input"));
-                    }
-                    break;
-                }
-            }
-            buf.clear();
-        }
-        flush_text(&mut doc, &stack, &mut pending_text, &element_only)?;
-        Ok(Rc::new(doc))
+        // the events a chunked reading gives are this one's (cl plan-0699)
+        let mut reader = crate::reader::configured(NsReader::from_str(xml));
+        let mut core = crate::reader::Core::with_dtd(prepared.as_ref());
+        let mut tree = TreeEvents::new();
+        while core.step(&mut reader, &mut tree)? {}
+        Ok(tree.document(None))
     }
 }
 
+/// The tree a document's events build (crate::reader).
+pub struct TreeEvents {
+    doc: Document,
+    /// The open nodes, the document node first.
+    stack: Vec<usize>,
+}
+
+impl Default for TreeEvents {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl TreeEvents {
+    pub fn new() -> TreeEvents {
+        TreeEvents { doc: Document::with_root(), stack: vec![0] }
+    }
+
+    /// The next node made, and those after it, are the document ORDER's from
+    /// PLACE on.
+    pub fn place(&mut self, order: u64, place: u64) {
+        self.doc.order = order;
+        self.doc.places.push((self.doc.nodes.len(), place));
+    }
+
+    /// The index the next node made will have ([`Document::node_ref`]).
+    pub fn next_index(&self) -> usize {
+        self.doc.nodes.len()
+    }
+
+    /// The document, its base URI BASE.
+    pub fn document(mut self, base: Option<&str>) -> Rc<Document> {
+        self.doc.base_uri = base.map(str::to_string);
+        Rc::new(self.doc)
+    }
+
+    /// Each node record and each text the parse makes is asked for, in the
+    /// name of the builtin whose parse it is, and the deadline read (cl
+    /// plan-0469, decisions 751 and 752).
+    fn grow(&self, bytes: usize) -> XdmResult<()> {
+        // and the node records' vector, when it is about to double
+        let nodes = &self.doc.nodes;
+        let doubling = if nodes.len() == nodes.capacity() { nodes.capacity().max(4) * std::mem::size_of::<NodeData>() } else { 0 };
+        crate::metered::ask_running(bytes + doubling, crate::reader::PARSE)?;
+        crate::metered::due_running(1, crate::reader::PARSE)
+    }
+
+    /// A child of the open node.
+    fn child(&mut self, kind: NodeKind, name: Option<QName>, value: Option<&str>, entity_base: Option<Rc<str>>) -> XdmResult<usize> {
+        const NODE: usize = std::mem::size_of::<NodeData>() + std::mem::size_of::<usize>();
+        self.grow(NODE + value.map_or(0, str::len))?;
+        let parent = *self.stack.last().expect("an open node");
+        let index = self.doc.nodes.len();
+        let mut data = NodeData::new(kind, Some(parent));
+        data.name = name;
+        data.value = value.map(Rc::from);
+        data.entity_base = entity_base;
+        self.doc.nodes.push(data);
+        self.doc.nodes[parent].children.push(index);
+        Ok(index)
+    }
+}
+
+impl crate::reader::Events for TreeEvents {
+    fn start(&mut self, start: crate::reader::Start<'_>) -> XdmResult<()> {
+        const NODE: usize = std::mem::size_of::<NodeData>() + std::mem::size_of::<usize>();
+        let index = self.child(NodeKind::Element, Some(start.name), None, start.entity_base)?;
+        self.doc.nodes[index].namespace_decls.append(start.namespaces);
+        for a in start.attributes.drain(..) {
+            self.grow(NODE + a.value.len())?;
+            let mut data = NodeData::new(NodeKind::Attribute, Some(index));
+            data.name = Some(a.name);
+            data.value = Some(a.value);
+            data.attr_type = a.ty;
+            let i = self.doc.nodes.len();
+            self.doc.nodes.push(data);
+            self.doc.nodes[index].attributes.push(i);
+        }
+        self.stack.push(index);
+        Ok(())
+    }
+
+    fn end(&mut self) -> XdmResult<()> {
+        self.stack.pop();
+        Ok(())
+    }
+
+    fn text(&mut self, text: &str) -> XdmResult<()> {
+        self.child(NodeKind::Text, None, Some(text), None).map(drop)
+    }
+
+    fn comment(&mut self, text: &str, entity_base: Option<Rc<str>>) -> XdmResult<()> {
+        self.child(NodeKind::Comment, None, Some(text), entity_base).map(drop)
+    }
+
+    fn pi(&mut self, target: &str, data: &str, entity_base: Option<Rc<str>>) -> XdmResult<()> {
+        self.child(NodeKind::ProcessingInstruction, Some(QName::new(None, None, target)), Some(data), entity_base).map(drop)
+    }
+
+    fn reading(&mut self, bytes: usize) -> XdmResult<()> {
+        self.grow(bytes)
+    }
+}
 
 /// The ATTLIST DEFAULTS of a DOCTYPE's internal subset, as
 /// (element, attribute, value) in declaration order. XML §3.3.2: a
@@ -635,7 +487,7 @@ fn attlist_scan(subset: &str, out: &mut Vec<(String, String, String)>, types: &m
     }
 }
 
-fn split_prefix(qname: &str) -> (Option<&str>, &str) {
+pub(crate) fn split_prefix(qname: &str) -> (Option<&str>, &str) {
     match qname.split_once(':') {
         Some((p, l)) => (Some(p), l),
         None => (None, qname),
@@ -994,7 +846,11 @@ impl<'d> NodeRef<'d> {
     }
 
     pub fn is_same(&self, other: &NodeRef<'d>) -> bool {
-        std::ptr::eq(self.doc, other.doc) && self.index == other.index
+        if std::ptr::eq(self.doc, other.doc) {
+            return self.index == other.index;
+        }
+        // two parts of one streamed document
+        self.doc.order == other.doc.order && self.order_key() == other.order_key()
     }
 
     /// Document order WITHIN this node's document.
@@ -1016,9 +872,9 @@ impl<'d> NodeRef<'d> {
         if self.index >= NS_BASE {
             let parent = self.data().parent.expect("a namespace node's element");
             let (first, _) = self.doc.ns_table().of[&parent];
-            return (self.doc.order, ((parent as u64) << NS_SHIFT) + 1 + (self.index - NS_BASE - first) as u64);
+            return (self.doc.order, (self.doc.place(parent) << NS_SHIFT) + 1 + (self.index - NS_BASE - first) as u64);
         }
-        (self.doc.order, (self.index as u64) << NS_SHIFT)
+        (self.doc.order, self.doc.place(self.index) << NS_SHIFT)
     }
 
     pub fn parent(&self) -> Option<NodeRef<'d>> {

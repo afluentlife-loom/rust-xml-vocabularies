@@ -36,6 +36,7 @@ use xdm::{Document, XdmError, XdmResult};
 pub const CLOSURE_BASE: u32 = 1 << 24;
 
 /// What a closure id stands for.
+#[derive(Clone)]
 pub enum Closure {
     /// An inline function: its captured values are the item's `captured`.
     Inline(Arc<InlineFn>),
@@ -562,6 +563,18 @@ pub trait DocSource {
         let _ = uri;
         None
     }
+    /// The same file, read as a stream (cl plan-0699): a host whose
+    /// documents are files opens it, and holds none of it.
+    fn open(&self, path: &str) -> Option<Box<dyn std::io::Read>> {
+        self.bytes(path).map(|b| Box::new(std::io::Cursor::new(b.to_vec())) as Box<dyn std::io::Read>)
+    }
+    /// The external entity or DTD subset at URI that one of its documents
+    /// names (cl plan-0699): none, the default, leaves them to xdm::dtd's
+    /// rules, which refuse what no host supplied (cl plan-0442).
+    fn entity(&self, uri: &str) -> Option<Vec<u8>> {
+        let _ = uri;
+        None
+    }
     /// The URI a file under the corpus has.
     fn uri_of(&self, path: &str) -> String {
         path.to_string()
@@ -940,6 +953,11 @@ impl Meter {
         }
     }
 
+    /// Is the evaluation held to a quota?
+    pub fn armed(&self) -> bool {
+        self.quota.get() != Quota::default()
+    }
+
     /// Whether a ceiling is held on this thread, so an ask can be refused
     /// (an ask's size is worth computing).
     #[inline]
@@ -1154,6 +1172,10 @@ pub struct Dyn<'d> {
     /// The query's hold on the clock: the first dynamic context live on its
     /// thread resets the pin (cl plan-0536, decision 935).
     pub clock: xdm::rt::QueryClock,
+    /// The arenas of the contexts this one is a scope of ([`Dyn::scope`]),
+    /// whose trees its values may be nodes of.
+    #[cfg(feature = "xslt")]
+    pub(crate) arenas: RefCell<Vec<&'d TreeArena>>,
 }
 
 /// The processor fn:transform calls unless the host sets another: the
@@ -1241,7 +1263,105 @@ impl<'d> PackageState<'d> {
 impl<'d> Dyn<'d> {
     /// A context with nothing in it: no external variables, no documents.
     pub fn empty() -> Dyn<'d> {
-        Dyn { globals: RefCell::default(), closures: RefCell::default(), arena: None, docs: None, loaded: RefCell::default(), base: RefCell::default(), namespaces: RefCell::default(), decimal_formats: RefCell::default(), collections: RefCell::default(), default_collation: RefCell::default(), xml11: Cell::default(), default_language: RefCell::default(), environment_variables: RefCell::default(), xp40: Cell::default(), declared: RefCell::default(), reads: RefCell::default(), user: RefCell::default(), pending: RefCell::default(), computing: RefCell::default(), context_item: RefCell::default(), module_table: RefCell::default(), package_states: RefCell::default(), active_package: Cell::default(), error_value: RefCell::default(), transformer: Cell::new(default_transformer()), #[cfg(feature = "xslt")] xsl: Default::default(), meter: Meter::default(), recursion: Recursion::default(), updates: RefCell::default(), copy_lists: RefCell::default(), joins: RefCell::default(), clock: xdm::rt::QueryClock::enter() }
+        Dyn { globals: RefCell::default(), closures: RefCell::default(), arena: None, docs: None, loaded: RefCell::default(), base: RefCell::default(), namespaces: RefCell::default(), decimal_formats: RefCell::default(), collections: RefCell::default(), default_collation: RefCell::default(), xml11: Cell::default(), default_language: RefCell::default(), environment_variables: RefCell::default(), xp40: Cell::default(), declared: RefCell::default(), reads: RefCell::default(), user: RefCell::default(), pending: RefCell::default(), computing: RefCell::default(), context_item: RefCell::default(), module_table: RefCell::default(), package_states: RefCell::default(), active_package: Cell::default(), error_value: RefCell::default(), transformer: Cell::new(default_transformer()), #[cfg(feature = "xslt")] xsl: Default::default(), meter: Meter::default(), recursion: Recursion::default(), updates: RefCell::default(), copy_lists: RefCell::default(), joins: RefCell::default(), clock: xdm::rt::QueryClock::enter(), #[cfg(feature = "xslt")] arenas: RefCell::default() }
+    }
+
+    /// A context for a part of this evaluation whose trees are let go at its
+    /// end (cl plan-0699, crate::xslt::streamed): its trees in ARENA, its
+    /// values this one's, its state a copy. What it evaluates of the global
+    /// variables, and the results it writes, [`Dyn::unscope`] brings back.
+    #[cfg(feature = "xslt")]
+    pub(crate) fn scope<'s>(&self, arena: &'s TreeArena) -> Dyn<'s>
+    where
+        'd: 's,
+    {
+        let mut x: Dyn<'s> = Dyn::empty();
+        x.arena = Some(arena);
+        x.docs = self.docs;
+        *x.globals.borrow_mut() = self.globals.borrow().clone();
+        *x.closures.borrow_mut() = self.closures.borrow().clone();
+        *x.loaded.borrow_mut() = self.loaded.borrow().clone();
+        *x.base.borrow_mut() = self.base.borrow().clone();
+        *x.namespaces.borrow_mut() = self.namespaces.borrow().clone();
+        *x.decimal_formats.borrow_mut() = self.decimal_formats.borrow().clone();
+        *x.collections.borrow_mut() = self.collections.borrow().clone();
+        *x.default_collation.borrow_mut() = self.default_collation.borrow().clone();
+        x.xml11.set(self.xml11.get());
+        *x.default_language.borrow_mut() = self.default_language.borrow().clone();
+        *x.environment_variables.borrow_mut() = self.environment_variables.borrow().clone();
+        x.xp40.set(self.xp40.get());
+        *x.declared.borrow_mut() = self.declared.borrow().clone();
+        *x.reads.borrow_mut() = self.reads.borrow().clone();
+        *x.user.borrow_mut() = Arc::clone(&self.user.borrow());
+        *x.pending.borrow_mut() = self.pending.borrow().clone();
+        *x.computing.borrow_mut() = self.computing.borrow().clone();
+        *x.context_item.borrow_mut() = self.context_item.borrow().clone();
+        *x.module_table.borrow_mut() = self.module_table.borrow().clone();
+        x.transformer.set(self.transformer.get());
+        x.recursion.depth.set(self.recursion.depth.get());
+        x.recursion.limits.set(self.recursion.limits.get());
+        x.arenas.borrow_mut().extend(self.arenas.borrow().iter().copied().chain(self.arena));
+        let (a, b) = (&self.xsl, &x.xsl);
+        *b.sheet.borrow_mut() = a.sheet.borrow().clone();
+        *b.current.borrow_mut() = a.current.borrow().clone();
+        *b.group.borrow_mut() = a.group.borrow().clone().map(|g| g as std::rc::Rc<(Seq<'s>, Seq<'s>)>);
+        *b.merge.borrow_mut() = a.merge.borrow().clone();
+        *b.rule.borrow_mut() = a.rule.borrow().clone();
+        b.mode.set(a.mode.get());
+        *b.tunnel.borrow_mut() = a.tunnel.borrow().clone();
+        *b.output.borrow_mut() = a.output.borrow().clone();
+        b.secondary_depth.set(a.secondary_depth.get());
+        *b.hrefs.borrow_mut() = a.hrefs.borrow().clone();
+        b.evaluate_enabled.set(a.evaluate_enabled.get());
+        b.browser_profile.set(a.browser_profile.get());
+        b.method_by_default.set(a.method_by_default.get());
+        *b.documents.borrow_mut() = a.documents.borrow().clone();
+        *b.parts.borrow_mut() = a.parts.borrow().clone();
+        *b.carried.borrow_mut() = a.carried.borrow().clone();
+        x.xsl.streamed = std::rc::Rc::clone(&a.streamed);
+        x.xsl.scope_bytes.0.set(a.scope_bytes.0.get());
+        x.xsl.shapes = a.shapes.clone();
+        x.xsl.moving = a.moving.clone();
+        x
+    }
+
+    /// The end of the scope X over ARENA.
+    #[cfg(feature = "xslt")]
+    pub(crate) fn unscope(&self, x: &Dyn<'_>, arena: &TreeArena) -> XdmResult<()> {
+        // a function made in the scope keeps its number
+        *self.closures.borrow_mut() = x.closures.borrow().clone();
+        for (n, v) in x.globals.borrow().iter() {
+            if !self.globals.borrow().contains_key(n) && self.pending.borrow().contains_key(n) {
+                let v = crate::xslt::streamed::leave(v, arena, self)?;
+                self.globals.borrow_mut().insert(n.clone(), v);
+                self.pending.borrow_mut().remove(n);
+            }
+        }
+        let kept = |doc: &Document| -> Option<&'d Document> { Some(self.arena?.alloc(arena.rc(doc)?)) };
+        for (from, to) in [(&x.loaded, &self.loaded), (&x.xsl.documents, &self.xsl.documents)] {
+            for (uri, doc) in from.borrow().iter() {
+                let known = to.borrow().contains_key(uri);
+                if let (false, Some(d)) = (known, kept(doc)) {
+                    to.borrow_mut().insert(uri.clone(), d);
+                }
+            }
+        }
+        let (a, b) = (&self.xsl, &x.xsl);
+        *a.output.borrow_mut() = b.output.borrow().clone();
+        *a.hrefs.borrow_mut() = b.hrefs.borrow().clone();
+        a.method_by_default.set(b.method_by_default.get());
+        a.secondary.borrow_mut().append(&mut b.secondary.borrow_mut());
+        if let Some(deferred) = b.deferred.borrow_mut().take() {
+            *a.deferred.borrow_mut() = Some(deferred);
+        }
+        Ok(())
+    }
+
+    /// The document at PTR, where one of this context's arenas, or of those
+    /// it is a scope of, holds it.
+    #[cfg(feature = "xslt")]
+    pub(crate) fn home(&self, ptr: *const Document) -> Option<&'d Document> {
+        self.arena.and_then(|a| a.find(ptr)).or_else(|| self.arenas.borrow().iter().find_map(|a| a.find(ptr)))
     }
 
     /// One level deeper in the evaluation's [`Recursion`], WHAT the call
@@ -1347,7 +1467,7 @@ impl<'d> Dyn<'d> {
         let (Some(arena), Some(docs)) = (self.arena, self.docs) else { return Ok(None) };
         let Some(bytes) = docs.bytes(path) else { return Ok(None) };
         let text = decode_text(bytes).ok_or_else(|| XdmError::new("FODC0002", format!("{uri} is not UTF-8 or UTF-16 text")))?;
-        let doc = Document::parse_at(&text, uri).map_err(|e| unless_quota(e, |e| XdmError::new("FODC0002", format!("{uri}: {e}"))))?;
+        let doc = xdm::dtd::with_loader(&|u| docs.entity(u), || Document::parse_at(&text, uri)).map_err(|e| unless_quota(e, |e| XdmError::new("FODC0002", format!("{uri}: {e}"))))?;
         // a document has one element and no text beside it: the kernel's
         // reader accepts text alone (fn-doc-available-8's XQuery module,
         // which fn:doc must refuse: FODC0002, F&O 3.1 §14.6.1)

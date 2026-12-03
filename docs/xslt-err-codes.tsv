@@ -5,7 +5,6 @@
 # none). tools/xslt-ratchet.py holds each ERR-CODE row of a run to its row
 # here and each row here to the run, so a change of code is a change of
 # verdict, RED until booked; written by tools/xslt-ratchet.sh --book.
-cl	accumulator	accumulator-019s	XPTY0004	XTSE3430
 cl	accumulator	accumulator-022	XTDE3340	XTSE3350
 cl	attribute-set	attribute-set-1003	XTDE0040	XTSE0710
 cl	base-uri	base-uri-051a	FODC0002	FODC0016
@@ -53,7 +52,6 @@ cl	error	error-1360b	XPST0017	XTDE1360
 cl	error	error-1425a	XPST0017	XTDE1425
 cl	error	error-1430a	XTSE0808	XTSE1430
 cl	error	error-1570a	XTSE0020	XTSE1570
-cl	error	error-3420a	XTDE3400	XTSE3430
 cl	error	error-3470a	XTDE3480	XTSE3470
 cl	error	error-3500a	XTDE3510	XTSE3500
 cl	evaluate	evaluate-007	XTDE1360	XTDE3160
@@ -105,26 +103,12 @@ cl	param	param-0113	XTDE0700	XTSE0010
 cl	param	param-0701	XTDE0040	XTSE0090
 cl	param	param-0703	XTDE0040	XTSE0090
 cl	result-document	result-document-1405	XTDE0450	SERE0022
-cl	sf-current	sf-current-902	XTDE0040	XTSE3430
-cl	sf-current	sf-current-903	XTDE0040	XTSE3430
-cl	sf-current	sf-current-904	XTDE0040	XTSE3430
-cl	sf-current	sf-current-905	XTDE0040	XTSE3430
-cl	si-assert	si-assert-902	XX99	XTSE3430
 cl	source-document	non-stream-006	FODC0002	FODC0005
 cl	source-document	stream-006	FODC0002	FODC0005
 cl	static	static-005	XTDE0050	XTSE0010
 cl	static	static-005a	XTDE0050	XTSE0010
 cl	static	static-018	XTDE0040	XTSE0020
-cl	streamable	streamable-118	XTDE0045	XTSE3430
-cl	streamable	streamable-124	XTDE0045	XTSE3430
-cl	su-absorbing	su-absorbing-903	XPTY0004	XTSE3430
-cl	su-shallow-descent	su-shallow-descent-902	FORG0001	XTSE3430
-cl	sx-FunctionCall	sx-fcall-026	FODC0002	XTSE3430
-cl	sx-FunctionCall	sx-fcall-027	FODC0002	XTSE3430
-cl	sx-TreatExpr	sx-treat-901	XPDY0050	XTSE3430
-cl	sx-TreatExpr	sx-treat-903	XPDY0050	XTSE3430
 cl	type	type-0164	XPST0051	XQST0052
-swift	accumulator	accumulator-019s	XPTY0004	XTSE3430
 swift	accumulator	accumulator-022	XTDE3340	XTSE3350
 swift	attribute-set	attribute-set-1003	XTDE0040	XTSE0710
 swift	character-map	character-map-901	XTSE0020	XTSE0090
@@ -152,15 +136,6 @@ swift	namespace-alias	namespace-alias-1907	XTSE0812	XTSE0010
 swift	number	number-0109	XTDE0030	XTSE0020
 swift	param	param-0113	XTDE0700	XTSE0010
 swift	param	param-0701	XTDE0040	XTSE0090
-swift	sf-current	sf-current-902	XTDE0040	XTSE3430
-swift	sf-current	sf-current-903	XTDE0040	XTSE3430
-swift	sf-current	sf-current-904	XTDE0040	XTSE3430
-swift	sf-current	sf-current-905	XTDE0040	XTSE3430
-swift	si-assert	si-assert-902	XX99	XTSE3430
 swift	source-document	stream-006	FODC0002	FODC0005
 swift	static	static-005	XTDE0050	XTSE0010
 swift	static	static-005a	XTDE0050	XTSE0010
-swift	su-absorbing	su-absorbing-903	XPTY0004	XTSE3430
-swift	su-shallow-descent	su-shallow-descent-902	FORG0001	XTSE3430
-swift	sx-FunctionCall	sx-fcall-026	FODC0002	XTSE3430
-swift	sx-FunctionCall	sx-fcall-027	FODC0002	XTSE3430

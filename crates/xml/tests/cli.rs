@@ -82,3 +82,35 @@ fn errors_are_codes_and_usage_exits_two() {
     assert_eq!(code, 0);
     assert_eq!(out, format!("{} {} ({})\n", bin_name(), env!("CARGO_PKG_VERSION"), env!("CARGO_PKG_NAME")));
 }
+
+#[test]
+fn a_streamed_source_is_answered_before_it_has_ended() {
+    // cl plan-0699: what is read of standard input so far is written, the
+    // rest not yet given
+    use std::io::Read;
+    let dir = std::env::temp_dir().join(format!("weft-stream-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let s = dir.join("s.xsl");
+    std::fs::write(&s, "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:mode streamable='yes' on-no-match='shallow-copy'/><xsl:template match='i'><j><xsl:value-of select='.'/></j></xsl:template></xsl:stylesheet>").unwrap();
+    let mut c = Command::new(binary()).args(["xslt", s.to_str().unwrap(), "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut input = c.stdin.take().unwrap();
+    let mut output = c.stdout.take().unwrap();
+    // the input's end is written only once output has been read
+    let (go, wait) = std::sync::mpsc::channel::<()>();
+    let writer = std::thread::spawn(move || {
+        write!(input, "<r>{}", "<i>1</i>".repeat(40_000)).unwrap();
+        input.flush().unwrap();
+        wait.recv().unwrap();
+        write!(input, "<i>2</i></r>").unwrap();
+    });
+    let mut first = vec![0; 100_000];
+    output.read_exact(&mut first).expect("a part, before the input's end");
+    go.send(()).unwrap();
+    let mut rest = String::new();
+    output.read_to_string(&mut rest).unwrap();
+    writer.join().unwrap();
+    assert!(c.wait().unwrap().success());
+    let all = String::from_utf8(first).unwrap() + &rest;
+    assert_eq!(all, format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?><r>{}<j>2</j></r>\n", "<j>1</j>".repeat(40_000)));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

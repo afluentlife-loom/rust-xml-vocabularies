@@ -55,6 +55,15 @@ fn read_file(path: &str) -> std::io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
+/// PATH opened to be read as a stream, the file entered in [`READ`].
+fn open_file(path: &str) -> std::io::Result<std::fs::File> {
+    let f = std::fs::File::open(path)?;
+    if let (Ok(p), Ok(mut read)) = (std::fs::canonicalize(path), READ.lock()) {
+        read.push(p);
+    }
+    Ok(f)
+}
+
 fn path_of_uri(uri: &str) -> String {
     let p = uri.strip_prefix("file://").unwrap_or(uri);
     let b = p.as_bytes();
@@ -89,6 +98,9 @@ impl DocSource for Files {
         // read once per run (Dyn::loaded keeps the document), kept for the
         // process's life
         read_file(path).ok().map(|v| &*Box::leak(v.into_boxed_slice()))
+    }
+    fn open(&self, path: &str) -> Option<Box<dyn Read>> {
+        open_file(path).ok().map(|f| Box::new(f) as Box<dyn Read>)
     }
     fn uri_of(&self, path: &str) -> String {
         format!("file://{path}")
@@ -176,31 +188,54 @@ fn xquery(query: &str, base: &str, file: Option<&str>) -> Result<String, XdmErro
 /// principal result serialized by its output definition (empty when the
 /// stylesheet wrote secondary results alone, as fn:transform leaves it out),
 /// and each secondary result written by its own under OUT, once all of them
-/// are made and may be.
+/// are made and may be. A stylesheet that declares something streamable is
+/// run as it says (cl plan-0699): a source its initial mode streams is read as
+/// a stream, and the principal result is written as it is made, so that an
+/// error can follow some of it.
 fn xslt(stylesheet: &str, source: Option<&str>, out: Option<&Out>) -> Result<Vec<u8>, XdmError> {
     let text = read_text(stylesheet)?;
     let base = file_uri(stylesheet);
-    let source = match source {
-        Some(f) => Some((read_text(f)?, file_uri(f))),
-        None => None,
-    };
+    let source = source.map(str::to_string);
     let run = move || -> Result<(Vec<u8>, Vec<(String, Vec<u8>)>), XdmError> {
-        use xpath_ir::xslt::transform::{run, strip, Invocation};
+        use xpath_ir::xslt::transform::{run, run_in_parts, streams_source, strip, Invocation, Stream};
         let sheet = xpath_ir::xslt::compile_text(&text, &base, &FILES)?;
         let arena = TreeArena::new();
         let mut d = Dyn::empty();
         d.arena = Some(&arena);
         d.docs = Some(&FILES);
+        let mut stream = None;
         let source_item = match &source {
-            Some((t, uri)) => {
-                let doc: &Document = arena.alloc(Document::parse_at(t, uri)?);
+            Some(f) if streams_source(&sheet, &d, None).is_ok() => {
+                let input: Box<dyn Read> = if f == "-" { Box::new(std::io::stdin()) } else { Box::new(open_file(f).map_err(|e| XdmError::new("FODC0002", format!("{f}: {e}")))?) };
+                stream = Some(Stream { input, uri: file_uri(f) });
+                None
+            }
+            Some(f) => {
+                let doc: &Document = arena.alloc(Document::parse_at(&read_text(f)?, &file_uri(f))?);
                 Some(Item::Node(strip(&sheet, doc, &d).root_ref()))
             }
             None => None,
         };
-        let template = source_item.is_none().then(|| format!("Q{{{}}}initial-template", xpath_ir::xslt::XSL_NS));
+        let template = source.is_none().then(|| format!("Q{{{}}}initial-template", xpath_ir::xslt::XSL_NS));
+        let inv = Invocation { source: source_item, template, stream, ..Invocation::default() };
         xdm::rt::current_datetime_reset();
-        let mut out = run(&sheet, &d, Invocation { source: source_item, template, ..Invocation::default() })?;
+        let utf8 = sheet.output.encoding.as_deref().is_none_or(|e| e.trim().eq_ignore_ascii_case("utf-8"));
+        if sheet.streams && utf8 {
+            let ended = std::rc::Rc::new(std::cell::Cell::new(None));
+            let last = std::rc::Rc::clone(&ended);
+            let out = run_in_parts(&sheet, &d, inv, false, move |t| {
+                last.set(t.chars().last());
+                std::io::stdout().write_all(t.as_bytes()).map_err(|e| XdmError::new("SERE0000", format!("standard output: {e}")))
+            })?;
+            let mut secondary = Vec::new();
+            for (href, tree, params) in &out.secondary {
+                secondary.push((href.clone(), octets(&xpath_ir::serfn::serialize_document_checked(tree, params)?, params)));
+            }
+            // the line's end the whole text is given
+            let end = if ended.get() == Some('\n') || ended.get().is_none() && !secondary.is_empty() { Vec::new() } else { b"\n".to_vec() };
+            return Ok((end, secondary));
+        }
+        let mut out = run(&sheet, &d, inv)?;
         if out.output_method_by_default {
             out.params.method = sheet.output.method.clone();
         }

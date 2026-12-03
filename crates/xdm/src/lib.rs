@@ -29,6 +29,7 @@ pub mod host;
 pub mod html5_references;
 pub mod metered;
 pub mod pending;
+pub mod reader;
 pub mod regex;
 pub mod error;
 pub mod rbnf;

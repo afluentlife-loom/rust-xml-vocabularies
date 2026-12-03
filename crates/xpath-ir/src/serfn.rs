@@ -505,19 +505,9 @@ pub fn xml_family(seq: &[Item<'_>], p: &Params) -> XdmResult<String> {
     serialize_checked(&doc, p)
 }
 
-/// DOC serialized with P (the kernel's serializer and the DOCTYPE), after
-/// SEPM0004's check.
-fn serialize_checked(doc: &std::rc::Rc<xdm::tree::Document>, p: &Params) -> XdmResult<String> {
-    // Serialization 3.1 §5.1.? (xml): doctype-system, or standalone other
-    // than omit, with text or more than one element at the top is SEPM0004
-    if p.method == "xml" && (p.doctype_system.is_some() || p.standalone.is_some()) {
-        let top: Vec<NodeRef<'_>> = doc.root_ref().children().collect();
-        let elements = top.iter().filter(|c| c.kind() == NodeKind::Element).count();
-        if elements > 1 || top.iter().any(|c| c.kind() == NodeKind::Text) {
-            return Err(XdmError::new("SEPM0004", "doctype-system or standalone with a result that is no well-formed document"));
-        }
-    }
-    let sp = SerializationParams {
+/// P as the kernel's serializer takes it.
+fn kernel_params(p: &Params) -> SerializationParams {
+    SerializationParams {
         omit_xml_declaration: p.omit_xml_declaration,
         indent: p.indent,
         method: match p.method.as_str() {
@@ -541,16 +531,184 @@ fn serialize_checked(doc: &std::rc::Rc<xdm::tree::Document>, p: &Params) -> XdmR
         media_type: p.media_type.as_deref().map(xdm::serialize::intern_str),
         libxslt_uri_attributes: p.libxslt_uri_attributes,
         ..SerializationParams::default()
-    };
-    let mut out = serialize_xml_checked(&doc.root(), &sp)?;
-    if p.xslt {
-        // an encoding that cannot hold a character: a character reference
-        // (a CDATA section split around it)
-        match p.encoding.as_deref().map(|e| e.trim().to_ascii_lowercase()) {
-            Some(e) if (e == "us-ascii" || e == "ascii") && !out.is_ascii() => out = ascii_references(&out),
-            Some(e) if (e == "iso-8859-1" || e == "latin1") && out.chars().any(|c| c as u32 > 0xFF) => out = references_above(&out, 0xFF),
-            _ => {}
+    }
+}
+
+/// OUT as P's encoding can hold it: a character it has not is a character
+/// reference (a CDATA section split around it).
+fn in_encoding(out: String, p: &Params) -> String {
+    match p.encoding.as_deref().map(|e| e.trim().to_ascii_lowercase()) {
+        Some(e) if (e == "us-ascii" || e == "ascii") && !out.is_ascii() => ascii_references(&out),
+        Some(e) if (e == "iso-8859-1" || e == "latin1") && out.chars().any(|c| c as u32 > 0xFF) => references_above(&out, 0xFF),
+        _ => out,
+    }
+}
+
+/// A result tree serialized while it is being made (cl plan-0699): the text
+/// [`serialize_document_checked`] gives of the whole tree, in parts, each
+/// handed to SINK once what it is written from is finished, and the tree kept
+/// to its open elements ([`Builder::drain`]). Where the parameters need the
+/// whole tree — `indent' does, and so the html method's default — nothing is
+/// let go and the text is one part, at the end.
+pub struct InParts<'s> {
+    params: Params,
+    /// The method is XSLT 3.0 §26's default, which the result's first element
+    /// or text chooses.
+    by_default: bool,
+    writer: Option<xdm::serialize::Writer>,
+    sink: Box<dyn FnMut(&str) -> XdmResult<()> + 's>,
+    begun: bool,
+}
+
+impl<'s> InParts<'s> {
+    pub fn new(params: Params, by_default: bool, sink: impl FnMut(&str) -> XdmResult<()> + 's) -> InParts<'s> {
+        InParts { params, by_default, writer: None, sink: Box::new(sink), begun: false }
+    }
+
+    /// Can these parameters be written in parts?
+    pub fn streams(&self) -> bool {
+        // SEPM0004 (a document type declaration, or standalone, for a result
+        // that is no document) is answered before any of it is written
+        let whole = self.params.method == "xml" && (self.params.doctype_system.is_some() || self.params.standalone.is_some());
+        !whole && matches!(self.params.method.as_str(), "xml" | "xhtml" | "html" | "text") && xdm::serialize::Writer::can(&kernel_params(&self.params))
+    }
+
+    /// Has any of it been given?
+    pub fn begun(&self) -> bool {
+        self.writer.is_some()
+    }
+
+    /// The parameters, where an instruction gave the result its own: until
+    /// any of it has been written.
+    pub fn set_params(&mut self, params: Params, by_default: bool) {
+        if self.writer.is_none() {
+            (self.params, self.by_default) = (params, by_default);
         }
+    }
+
+    /// What B has finished, written and let go of.
+    pub fn part(&mut self, b: &mut Builder) -> XdmResult<()> {
+        if self.writer.is_none() {
+            // the first element or text is what the method is chosen by
+            let Some(first) = b.first_content() else { return Ok(()) };
+            if self.by_default {
+                self.params.method = first.to_string();
+                self.by_default = false;
+            }
+            if !self.streams() {
+                return Ok(());
+            }
+            let p = self.params.clone();
+            self.writer = Some(xdm::serialize::Writer::new(kernel_params(&self.params), Some(Box::new(move |n| doctype(n, &p)))));
+        }
+        let w = self.writer.as_mut().expect("made");
+        b.drain(w);
+        let text = w.take();
+        self.give(text)
+    }
+
+    fn give(&mut self, text: String) -> XdmResult<()> {
+        if text.is_empty() {
+            return Ok(());
+        }
+        let mut text = text;
+        if self.params.xslt {
+            text = in_encoding(text, &self.params);
+            if !std::mem::replace(&mut self.begun, true) {
+                let decl = "<?xml version=\"1.0\" encoding=\"UTF-8\"";
+                if let (Some(e), Some(rest)) = (self.params.encoding.as_deref(), text.strip_prefix(decl)) {
+                    text = format!("<?xml version=\"1.0\" encoding=\"{}\"{rest}", e.trim());
+                }
+                if self.params.byte_order_mark {
+                    text.insert(0, '\u{feff}');
+                }
+            }
+        }
+        (self.sink)(&text)
+    }
+
+    /// The result ended: what is left of B written.
+    pub fn finish(mut self, b: Builder) -> XdmResult<()> {
+        match self.writer.take() {
+            Some(mut w) => {
+                b.drain_all(&mut w)?;
+                let text = w.take();
+                self.give(text)
+            }
+            None => {
+                b.check()?;
+                let doc = b.finish();
+                if self.by_default {
+                    self.params.method = xdm::builder::default_method(&doc).to_string();
+                }
+                let text = serialize_checked(&doc, &self.params)?;
+                (self.sink)(&text)
+            }
+        }
+    }
+}
+
+/// DOC serialized in parts as it would be were it being made, each node's end
+/// a part: what holds [`InParts`] to [`serialize_document_checked`].
+pub fn serialize_rebuilt(doc: &xdm::tree::Document, p: &Params, sink: &mut dyn FnMut(&str) -> XdmResult<()>) -> XdmResult<()> {
+    let mut parts = InParts::new(p.clone(), false, sink);
+    let mut b = Builder::new();
+    doc.root_ref().walk(|v| {
+        match v {
+            xdm::tree::Visit::Enter(n) => match n.kind() {
+                NodeKind::Element => {
+                    b.start_element(n.name().expect("named").clone());
+                    for (p, u) in n.namespace_declarations() {
+                        b.namespace(p, u);
+                    }
+                    for a in n.attributes() {
+                        b.attribute(a.name().expect("named").clone(), a.value().unwrap_or(""));
+                    }
+                }
+                NodeKind::Text => {
+                    let (t, mut at) = (n.value().unwrap_or(""), 0);
+                    for (from, to) in n.escaping_disabled() {
+                        b.text(&t[at..from]);
+                        b.set_disable_escaping(true).text(&t[from..to]);
+                        b.set_disable_escaping(false);
+                        at = to;
+                    }
+                    b.text(&t[at..]);
+                }
+                NodeKind::Comment => {
+                    b.comment(n.value().unwrap_or(""));
+                }
+                NodeKind::ProcessingInstruction => {
+                    b.processing_instruction(&n.name().expect("named").local, n.value().unwrap_or(""));
+                }
+                _ => {}
+            },
+            xdm::tree::Visit::Leave(n) => {
+                if n.kind() == NodeKind::Element {
+                    b.end_element();
+                }
+            }
+        }
+        parts.part(&mut b).map(|()| true)
+    })?;
+    parts.finish(b)
+}
+
+/// DOC serialized with P (the kernel's serializer and the DOCTYPE), after
+/// SEPM0004's check.
+fn serialize_checked(doc: &std::rc::Rc<xdm::tree::Document>, p: &Params) -> XdmResult<String> {
+    // Serialization 3.1 §5.1.? (xml): doctype-system, or standalone other
+    // than omit, with text or more than one element at the top is SEPM0004
+    if p.method == "xml" && (p.doctype_system.is_some() || p.standalone.is_some()) {
+        let top: Vec<NodeRef<'_>> = doc.root_ref().children().collect();
+        let elements = top.iter().filter(|c| c.kind() == NodeKind::Element).count();
+        if elements > 1 || top.iter().any(|c| c.kind() == NodeKind::Text) {
+            return Err(XdmError::new("SEPM0004", "doctype-system or standalone with a result that is no well-formed document"));
+        }
+    }
+    let mut out = serialize_xml_checked(&doc.root(), &kernel_params(p))?;
+    if p.xslt {
+        out = in_encoding(out, p);
         if let Some(e) = p.encoding.as_deref() {
             let decl = "<?xml version=\"1.0\" encoding=\"UTF-8\"";
             if out.starts_with(decl) {
@@ -580,18 +738,7 @@ pub fn serialize_document_checked(doc: &std::rc::Rc<xdm::tree::Document>, p: &Pa
 /// (html-version 5 under the html or xhtml method) before an `html`
 /// element when no doctype-system is.
 fn with_doctype(out: String, doc: &xdm::tree::Document, p: &Params) -> String {
-    let Some(first) = doc.root_ref().children().find(|c| c.kind() == NodeKind::Element) else { return out };
-    let name = first.name().map(|q| q.lexical()).unwrap_or_default();
-    let html = matches!(p.method.as_str(), "html" | "xhtml");
-    let decl = match (&p.doctype_system, &p.doctype_public) {
-        (Some(sys), Some(public)) => format!("<!DOCTYPE {name} PUBLIC \"{public}\" \"{sys}\">"),
-        (Some(sys), None) => format!("<!DOCTYPE {name} SYSTEM \"{sys}\">"),
-        (None, Some(public)) if p.method == "html" => format!("<!DOCTYPE {name} PUBLIC \"{public}\">"),
-        _ if html && p.html_version.is_some_and(|v| v >= 5.0) && first.name().is_some_and(|q| q.local.eq_ignore_ascii_case("html")) => {
-            format!("<!DOCTYPE {}>", if p.method == "html" { "html".to_string() } else { name })
-        }
-        _ => return out,
-    };
+    let Some(decl) = doc.root_ref().children().find(|c| c.kind() == NodeKind::Element).and_then(|f| doctype(f.name()?, p)) else { return out };
     // the first element's start tag: a `<` a name follows
     let bytes: Vec<char> = out.chars().collect();
     let at = (0..bytes.len()).find(|&i| bytes[i] == '<' && bytes.get(i + 1).is_some_and(|c| c.is_alphabetic() || *c == '_'));
@@ -599,14 +746,25 @@ fn with_doctype(out: String, doc: &xdm::tree::Document, p: &Params) -> String {
         Some(i) => {
             let head: String = bytes[..i].iter().collect();
             let tail: String = bytes[i..].iter().collect();
-            if p.xslt {
-                format!("{head}{decl}\n{tail}")
-            } else {
-                format!("{head}{decl}{tail}")
-            }
+            format!("{head}{decl}{tail}")
         }
         None => out,
     }
+}
+
+/// The document type declaration before a first element NAME, with the line
+/// end XSLT's has after it.
+fn doctype(name: &xdm::tree::QName, p: &Params) -> Option<String> {
+    let lexical = name.lexical();
+    let html = matches!(p.method.as_str(), "html" | "xhtml");
+    let decl = match (&p.doctype_system, &p.doctype_public) {
+        (Some(sys), Some(public)) => format!("<!DOCTYPE {lexical} PUBLIC \"{public}\" \"{sys}\">"),
+        (Some(sys), None) => format!("<!DOCTYPE {lexical} SYSTEM \"{sys}\">"),
+        (None, Some(public)) if p.method == "html" => format!("<!DOCTYPE {lexical} PUBLIC \"{public}\">"),
+        _ if html && p.html_version.is_some_and(|v| v >= 5.0) && name.local.eq_ignore_ascii_case("html") => format!("<!DOCTYPE {}>", if p.method == "html" { "html" } else { &lexical }),
+        _ => return None,
+    };
+    Some(if p.xslt { format!("{decl}\n") } else { decl })
 }
 
 /// One node serialized as markup on its own, as the json and adaptive

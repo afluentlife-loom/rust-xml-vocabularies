@@ -195,6 +195,11 @@ impl SeqType {
     }
 
     /// `item()*`.
+    /// Does a value converted to it hold atomic values alone?
+    pub fn is_atomic(&self) -> bool {
+        matches!(self.item, Some(ItemT::Atomic(_)))
+    }
+
     pub fn any() -> SeqType {
         SeqType { item: Some(ItemT::AnyItem), occ: Occ::Star }
     }

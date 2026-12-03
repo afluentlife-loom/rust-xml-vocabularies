@@ -3,7 +3,7 @@ David's decision 1014): one XSLT run's per-case verdicts
 (crates/xpath-ir/examples/xslt.rs --verdicts: set, case, verdict, detail)
 tallied by feature area and held against the floors in docs/xslt-ratchet.tsv.
 
-  python3 -I tools/xslt-ratchet.py ORACLE VERDICTS FLOORS [--cl CL-VERDICTS] [--codes BOOK] [--book]
+  python3 -I tools/xslt-ratchet.py ORACLE VERDICTS FLOORS [--cl CL-VERDICTS] [--codes BOOK] [--refusals REFUSALS] [--book]
   python3 -I tools/xslt-ratchet.py --cells
 
 ORACLE names the oracle the verdicts were judged against (`cl', the CL
@@ -29,6 +29,15 @@ by name to BOOK (docs/xslt-err-codes.tsv: oracle, set, case, route A's code,
 the oracle's code): an ERR-CODE row not in the book at its codes is RED, and
 so is a booked row of ORACLE that is not an ERR-CODE at its codes any more,
 so any change of code is a change of verdict until it is booked.
+
+THE REFUSALS (cl plan-0688, decision 1176). A REFUSED row whose code was
+moved away from the oracle's on purpose — route A, a basic processor, raising
+the code XSLT 3.0 §27.2 requires of it where the schema-aware oracle raises
+its own — is held by name to REFUSALS (docs/xslt-refusals.tsv: oracle, set,
+case, route A's code, the oracle's code, the reason): a booked row of ORACLE
+that is not a REFUSED row at its codes is RED, and so is a booked row that
+names no reason. It is written by hand, a reason a row, never by --book, and
+it counts in no metric, as no REFUSED row does.
 
 --book writes FLOORS back with every floor of ORACLE raised to what was
 measured — never lowered — and adds a row for an area that had none, and
@@ -75,13 +84,14 @@ def area(s):
     return "other"
 
 
-def read_book(path):
+def read_book(path, width=5):
     rows = []
     if path and os.path.exists(path):
         for line in open(path, encoding="utf-8"):
             if line.startswith("#") or not line.strip():
                 continue
-            rows.append(tuple(line.rstrip("\n").split("\t")[:5]))
+            f = line.rstrip("\n").split("\t")
+            rows.append(tuple(f[:width] + [""] * (width - len(f))))
     return rows
 
 
@@ -89,12 +99,12 @@ def main(argv):
     if "--cells" in argv:
         return cells()
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
-    cl_path, book_path = opt("--cl"), opt("--codes")
+    cl_path, book_path, refusals_path = opt("--cl"), opt("--codes"), opt("--refusals")
     args, skip = [], False
     for a in argv:
         if skip:
             skip = False
-        elif a in ("--cl", "--codes"):
+        elif a in ("--cl", "--codes", "--refusals"):
             skip = True
         elif not a.startswith("--"):
             args.append(a)
@@ -106,14 +116,14 @@ def main(argv):
             if len(f) >= 3:
                 (whole if f[1] == "*" else cl)[f[0] if f[1] == "*" else (f[0], f[1])] = f[2]
     t = defaultdict(lambda: defaultdict(int))
-    coded = []
+    coded, refused = [], []
     for line in open(verdicts, encoding="utf-8"):
         f = line.rstrip("\n").split("\t")
         s, c, v = f[0], f[1], f[2]
         detail = f[3] if len(f) > 3 else ""
-        if v == "ERR-CODE":
+        if v in ("ERR-CODE", "REFUSED"):
             m = CODES.match(detail)
-            coded.append((oracle, s, c) + ((m.group(1), m.group(2)) if m else ("?", detail)))
+            (coded if v == "ERR-CODE" else refused).append((oracle, s, c) + ((m.group(1), m.group(2)) if m else ("?", detail)))
         for a in (area(s), "TOTAL"):
             t[a]["cases"] += 1
             if v == "SAME":
@@ -160,6 +170,12 @@ def main(argv):
                 red.append(f"{oracle} {r[1]}/{r[2]}: ERR-CODE, route A {r[3]}, the oracle {r[4]}: not booked at these codes")
         for r in sorted(booked - set(coded)):
             red.append(f"{oracle} {r[1]}/{r[2]}: booked ERR-CODE at route A {r[3]}, the oracle {r[4]}: not so now")
+    # the refusals booked by hand: each still REFUSED at its codes, each with its reason
+    for r in sorted(r for r in read_book(refusals_path, 6) if r[0] == oracle):
+        if r[:5] not in set(refused):
+            red.append(f"{oracle} {r[1]}/{r[2]}: booked REFUSED at route A {r[3]}, the oracle {r[4]}: not so now")
+        if not r[5].strip():
+            red.append(f"{oracle} {r[1]}/{r[2]}: a booked refusal that names no reason")
     if "--book" in argv:
         for r in rows:
             if r[0] == oracle:
@@ -190,7 +206,9 @@ def main(argv):
 def cells():
     """The script's own cells: a run at its book GREEN; a code changed, a
     new ERR-CODE row, a booked row turned ERR-SAME each RED by name;
-    --book then GREEN again, never lowering a floor."""
+    --book then GREEN again, never lowering a floor; a booked refusal held
+    at its codes, RED when its code or verdict moves or it names no reason,
+    and never written by --book (cl plan-0688)."""
     d = tempfile.mkdtemp()
     p = lambda n: os.path.join(d, n)
 
@@ -204,7 +222,7 @@ def cells():
         out, keep = StringIO(), sys.stdout
         sys.stdout = out
         try:
-            rc = main(["cl", p("v.tsv"), p("floors.tsv"), "--codes", p("codes.tsv")] + (["--book"] if book else []))
+            rc = main(["cl", p("v.tsv"), p("floors.tsv"), "--codes", p("codes.tsv"), "--refusals", p("refusals.tsv")] + (["--book"] if book else []))
         finally:
             sys.stdout = keep
         return rc, out.getvalue()
@@ -213,6 +231,7 @@ def cells():
     fixed = base.replace("ERR-CODE\tgot XPST0017, the oracle's XTSE3000", "ERR-SAME\tXTSE3000")
     write("floors.tsv", "# floors\n")
     write("codes.tsv", "")
+    write("refusals.tsv", "")
     results = []
     run(base, book=True)
     rc, out = run(base)
@@ -230,6 +249,23 @@ def cells():
     results.append(("re-booked", rc == 0 and "exact\t3\tfloor 3\tat" in out))
     rc, out = run(base)
     results.append(("the floor not lowered by the book", rc == 1 and "exact: 2 below its floor 3" in out))
+    # the refusals (cl plan-0688): held by name at their codes, with a reason
+    refused = fixed + "s\td\tREFUSED\tgot XTSE1650, the oracle's XTTE1510\n"
+    booked = "# refusals\ncl\ts\td\tXTSE1650\tXTTE1510\ta basic processor's code\n"
+    write("refusals.tsv", booked)
+    rc, out = run(refused)
+    results.append(("a booked refusal held", rc == 0 and "REFUSED 1" in out))
+    rc, out = run(refused + "s\te\tREFUSED\tgot XTSE1660, the oracle's (none)\n")
+    results.append(("a refusal not booked is not held", rc == 0 and "REFUSED 2" in out))
+    rc, out = run(refused.replace("got XTSE1650", "got XTSE1660"))
+    results.append(("a booked refusal's code changed", rc == 1 and "s/d: booked REFUSED at route A XTSE1650, the oracle XTTE1510: not so now" in out))
+    rc, out = run(refused.replace("REFUSED\tgot", "ERR-CODE\tgot"))
+    results.append(("a booked refusal turned ERR-CODE", rc == 1 and "s/d: booked REFUSED" in out and "s/d: ERR-CODE, route A XTSE1650" in out))
+    write("refusals.tsv", booked.replace("\ta basic processor's code", "\t "))
+    rc, out = run(refused)
+    results.append(("a booked refusal with no reason", rc == 1 and "s/d: a booked refusal that names no reason" in out))
+    run(refused, book=True)
+    results.append(("--book leaves the refusals as written", open(p("refusals.tsv"), encoding="utf-8").read() == booked.replace("\ta basic processor's code", "\t ")))
     for name, ok in results:
         print(f"  {'ok ' if ok else 'RED'} {name}")
     ok = all(ok for _, ok in results)

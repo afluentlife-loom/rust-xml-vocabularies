@@ -2,6 +2,10 @@
 //! import precedence, use-when and shadow attributes, the declarations,
 //! and every sequence constructor as an instruction tree.
 
+mod streamable;
+
+pub use streamable::Verdicts;
+
 use super::exec::{Coerced, Required, SeqCtorExpr};
 use super::ir::*;
 use super::pattern::Pattern;
@@ -25,6 +29,18 @@ use xdm::{AtomicValue, Document, NodeKind, NodeRef, XdmError, XdmResult};
 /// at an absolute URI.
 pub trait Resources: Sync {
     fn read(&self, uri: &str) -> Option<Vec<u8>>;
+    /// The external entity or DTD subset at URI that a module names (cl
+    /// plan-0699): none, the default, leaves them to xdm::dtd's rules, which
+    /// refuse what no host supplied (cl plan-0442).
+    fn entity(&self, uri: &str) -> Option<Vec<u8>> {
+        let _ = uri;
+        None
+    }
+}
+
+/// TEXT parsed as the module at URI, its external entities RES's.
+fn parse_module(text: &str, uri: &str, res: &dyn Resources) -> XdmResult<std::rc::Rc<Document>> {
+    xdm::dtd::with_loader(&|u| res.entity(u), || Document::parse_at(text, uri))
 }
 
 type CResult<T> = Result<T, XdmError>;
@@ -71,7 +87,7 @@ pub fn compile_text_with(text: &str, base: &str, res: &dyn Resources, statics: &
     // xml-to-json-A/B's use-when="$use-xslt-implementation")
     let statics: Vec<(String, Vec<(&'static str, String)>)> = statics.iter().map(|(n, v)| (n.clone(), v.iter().map(|a| (a.type_name(), a.string_value())).collect())).collect();
     crate::parse::on_stack(crate::parse::STACK, || {
-                let doc = Document::parse_at(text, base).map_err(|e| (if e.code == "XDMK0001" { "XTSE0010".to_string() } else { e.code.clone() }, format!("the stylesheet is not well-formed: {e}")))?;
+                let doc = parse_module(text, base, res).map_err(|e| (if e.code == "XDMK0001" { "XTSE0010".to_string() } else { e.code.clone() }, format!("the stylesheet is not well-formed: {e}")))?;
                 let typed = |t: &str, x: &str| match t.strip_prefix("xs:") {
                     Some(local) if local != "string" => xdm::rt::coerce::cast_atomic(AtomicValue::string(x), local).unwrap_or_else(|_| AtomicValue::string(x)),
                     _ => AtomicValue::string(x),
@@ -103,6 +119,28 @@ fn compile_parsed(doc: std::rc::Rc<Document>, base: &str, res: &dyn Resources, s
     c.root = Some(root);
     c.load(root, base.to_string(), &mut vec![base.to_string()])?;
     c.finish()
+}
+
+/// Every streamability verdict of the stylesheet TEXT at BASE (cl
+/// plan-0699): what it declares streamable, each construct alone, then each
+/// template rule as if every mode were — would it stream as written? The
+/// stylesheet's own static errors are its errors; XTSE3430 is a row.
+pub fn streamability_report(text: &str, base: &str, res: &dyn Resources) -> XdmResult<Vec<Verdicts>> {
+    crate::parse::on_stack(crate::parse::STACK, || {
+        let run = || -> XdmResult<Vec<Verdicts>> {
+            let arena = TreeArena::new();
+            let doc: &Document = arena.alloc(parse_module(text, base, res)?);
+            let root = doc.root_ref().children().find(|c| c.kind() == NodeKind::Element).ok_or_else(|| static_err("XTSE0010", "the stylesheet has no element"))?;
+            let mut c = C::new(res, &arena);
+            c.root = Some(root);
+            c.report = Some(Vec::new());
+            c.load(root, base.to_string(), &mut vec![base.to_string()])?;
+            c.finish_reporting().map(|(_, rows)| rows)
+        };
+        run().map_err(|e| (e.code, e.message))
+    })
+    .unwrap_or_else(|_| Err(("XDMK0001".to_string(), "the compiler panicked".to_string())))
+    .map_err(|(code, message)| XdmError::new(&code, message))
 }
 
 fn is_xsl(n: NodeRef<'_>, local: &str) -> bool {
@@ -233,11 +271,14 @@ struct C<'a> {
     /// The principal module's root element.
     root: Option<NodeRef<'a>>,
     modules_loaded: Vec<String>,
+    /// Where [`streamability_report`] asks for every construct's verdict in
+    /// place of XTSE3430 (cl plan-0699).
+    report: Option<Vec<Verdicts>>,
 }
 
 impl<'a> C<'a> {
     fn new(res: &'a dyn Resources, arena: &'a TreeArena) -> C<'a> {
-        C { res, arena, decls: Vec::new(), simplified: None, prec: 0, statics: Vec::new(), globals: Vec::new(), functions: Vec::new(), named: HashMap::new(), modes: vec!["#unnamed".to_string()], aliases: Vec::new(), base_of_root: String::new(), supplied: Vec::new(), root: None, modules_loaded: Vec::new() }
+        C { res, arena, decls: Vec::new(), simplified: None, prec: 0, statics: Vec::new(), globals: Vec::new(), functions: Vec::new(), named: HashMap::new(), modes: vec!["#unnamed".to_string()], aliases: Vec::new(), base_of_root: String::new(), supplied: Vec::new(), root: None, modules_loaded: Vec::new(), report: None }
     }
 
     // -----------------------------------------------------------------
@@ -248,7 +289,7 @@ impl<'a> C<'a> {
         let uri = uri.split('#').next().unwrap_or("").to_string();
         let bytes = self.res.read(&uri).ok_or_else(|| static_err("XTSE0165", format!("no stylesheet module at {uri}")))?;
         let text = decode(&bytes).ok_or_else(|| static_err("XTSE0165", format!("{uri} is not text")))?;
-        let doc = Document::parse_at(&text, &uri).map_err(|e| static_err("XTSE0165", format!("{uri}: {e}")))?;
+        let doc = parse_module(&text, &uri, self.res).map_err(|e| static_err("XTSE0165", format!("{uri}: {e}")))?;
         let doc: &'a Document = self.arena.alloc(doc);
         let root = doc.root_ref().children().find(|c| c.kind() == NodeKind::Element).ok_or_else(|| static_err("XTSE0165", format!("{uri} has no element")))?;
         Ok((root, uri))
@@ -1039,7 +1080,7 @@ impl<'a> C<'a> {
                 let body = if select.is_none() { self.seq(&kids, locals)? } else { Vec::new() };
                 Instr::PerformSort { select, sorts: self.sorts(n, locals)?, body }
             }
-            "source-document" => Instr::SourceDocument { href: self.avt_attr(n, "href", locals)?.ok_or_else(|| static_err("XTSE0010", "xsl:source-document without href"))?, body: self.body(n, locals)?, base: n.document().base_uri.clone().unwrap_or_default() },
+            "source-document" => Instr::SourceDocument { href: self.avt_attr(n, "href", locals)?.ok_or_else(|| static_err("XTSE0010", "xsl:source-document without href"))?, body: self.body(n, locals)?, base: n.document().base_uri.clone().unwrap_or_default(), streamable: self.yes_attr(n, "streamable", false)? },
             "assert" => {
                 let select = sel(self, locals)?;
                 let body = if select.is_none() { self.body(n, locals)? } else { Vec::new() };
@@ -1188,7 +1229,12 @@ impl<'a> C<'a> {
     // -----------------------------------------------------------------
     // declarations
 
-    fn finish(mut self) -> XdmResult<Arc<Stylesheet>> {
+    fn finish(self) -> XdmResult<Arc<Stylesheet>> {
+        self.finish_reporting().map(|(sheet, _)| sheet)
+    }
+
+    /// The stylesheet, and its streamability report where one was asked for.
+    fn finish_reporting(mut self) -> XdmResult<(Arc<Stylesheet>, Vec<Verdicts>)> {
         // a simplified stylesheet is one template rule for / (§3.8)
         let decls = std::mem::take(&mut self.decls);
         // a top-level element of the user's own is data (§3.7.3), not read
@@ -1489,6 +1535,17 @@ impl<'a> C<'a> {
                 }
             }
         }
+        self.conflicting_modes(&decls)?;
+        // what is declared streamable is guaranteed-streamable, or refused
+        // (XSLT 3.0 §19.10; cl plan-0699), once every component has compiled
+        {
+            let sheet = streamable::Sheet { decls: &decls, functions: fns.iter().map(|(u, l, _, _, i)| (u.clone(), l.clone(), *i)).collect(), simplified: self.simplified.as_ref().map(|(e, _)| *e) };
+            if self.report.is_some() {
+                self.report = Some(self.report_streamability(&sheet)?);
+            } else {
+                self.check_streamability(&sheet)?;
+            }
+        }
         if let Some((el, base)) = self.simplified.take() {
             let mut locals = Vec::new();
             let lit = self.literal(el, &mut locals)?;
@@ -1498,9 +1555,11 @@ impl<'a> C<'a> {
             let _ = base;
         }
         // the modes, their rules in conflict-resolution order
+        let streamable_modes = self.streamable_modes(&decls)?;
+        let streams = !streamable_modes.is_empty() || decls.iter().any(|d| d.el.descendants().into_iter().any(|k| (is_xsl(k, "source-document") || is_xsl(k, "merge-source")) && self.yes_attr(k, "streamable", false).unwrap_or(false)));
         let mut modes: Vec<Mode> = self.modes.iter().map(|m| {
             let (on_no_match, fail_on_multiple) = mode_props.get(m).copied().unwrap_or((OnNoMatch::Default, false));
-            Mode { name: m.clone(), rules: Vec::new(), index: Default::default(), on_no_match, fail_on_multiple }
+            Mode { name: m.clone(), rules: Vec::new(), index: Default::default(), on_no_match, fail_on_multiple, streamable: streamable_modes.contains(m) }
         }).collect();
         for (k, (ms, pattern, priority, prec, template)) in pending_rules.into_iter().enumerate() {
             let alts: Vec<(Pattern, f64)> = match priority {
@@ -1590,7 +1649,8 @@ impl<'a> C<'a> {
             None => 0,
         };
         let root_ns = self.decls_root_namespaces(&decls);
-        Ok(Arc::new(Stylesheet {
+        let report = self.report.take().unwrap_or_default();
+        Ok((Arc::new(Stylesheet {
             templates,
             named: self.named.clone(),
             modes,
@@ -1610,7 +1670,41 @@ impl<'a> C<'a> {
             modules: self.modules_loaded.clone(),
             method_declared: merged.iter().any(|(n, pairs)| n.is_none() && pairs.iter().any(|(k, _)| k == "method")),
             accumulators,
-        }))
+            streams,
+        }), report))
+    }
+
+    /// Two xsl:mode declarations of one mode and import precedence that give
+    /// an attribute different values, none of a higher precedence giving it
+    /// one (XSLT 3.0 §6.6.1, XTSE0545; cl plan-0699: a mode's streamable
+    /// among them, which must be one before it can be guaranteed).
+    fn conflicting_modes(&self, decls: &[Decl<'a>]) -> CResult<()> {
+        let mut given: HashMap<(String, &str), (usize, String)> = HashMap::new();
+        let mut clash: HashMap<(String, &str), usize> = HashMap::new();
+        for d in decls.iter().filter(|d| is_xsl(d.el, "mode")) {
+            let mode = match self.attr(d.el, "name")? {
+                Some(n) => self.mode_name(d.el, &n)?,
+                None => "#unnamed".to_string(),
+            };
+            for a in ["streamable", "on-no-match", "on-multiple-match", "warning-on-no-match", "warning-on-multiple-match", "typed", "visibility"] {
+                let Some(v) = self.attr(d.el, a)? else { continue };
+                let v = yes_no(&v, a).map_or(v.trim().to_string(), |b| b.to_string());
+                let key = (mode.clone(), a);
+                match given.get(&key) {
+                    Some((p, w)) if *p == d.prec && *w != v => {
+                        clash.insert(key, d.prec);
+                    }
+                    Some((p, _)) if *p >= d.prec => {}
+                    _ => {
+                        given.insert(key, (d.prec, v));
+                    }
+                }
+            }
+        }
+        match clash.iter().find(|(k, p)| given[*k].0 == **p) {
+            Some(((mode, a), _)) => Err(static_err("XTSE0545", format!("two xsl:mode declarations of {mode} give {a} different values"))),
+            None => Ok(()),
+        }
     }
 
     fn decls_root_namespaces(&self, decls: &[Decl<'a>]) -> Vec<(String, String)> {

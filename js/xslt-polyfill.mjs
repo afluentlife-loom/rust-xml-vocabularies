@@ -18,7 +18,9 @@
 // parser's, and Blink and WebKit re-parse html text too).
 //
 // LOADS: xsl:import, xsl:include and document() go through ONE synchronous
-// host callback, `loader(kind, url)' — kind 'module' or 'document' —
+// host callback, `loader(kind, url)' — kind 'module' or 'document', or
+// 'entity', an external entity or DTD subset one of them names, by its
+// absolute URL (cl plan-0699; until then refused, DocBook's modules with it) —
 // answering a Uint8Array, or null (or a throw) to refuse. In a page the
 // default loader is a same-origin synchronous request; elsewhere there is
 // none. A refused document() gives no node (XSLT 1.0 §12.1's recovery, as
@@ -44,7 +46,7 @@ const XMLNS = 'http://www.w3.org/2000/xmlns/';
 const XHTML = 'http://www.w3.org/1999/xhtml';
 const XSLT_NS = 'http://www.w3.org/1999/XSL/Transform';
 
-const LOAD_KINDS = { 1: 'module', 2: 'document' };
+const LOAD_KINDS = { 1: 'module', 2: 'document', 3: 'entity' };
 const WANT_TEXT = 1, WANT_COLUMNS = 2, ALLOW_DOCUMENT_LOADS = 4, WANT_SECONDARY = 8;
 /** The kernel's page bound (xdm::host::PAGE_RECURSION), and the one a worker takes. */
 export const PAGE_RECURSION = 350, WORKER_RECURSION = 175;

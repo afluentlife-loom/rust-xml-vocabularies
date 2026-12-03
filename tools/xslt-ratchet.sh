@@ -21,7 +21,10 @@
 # An error is compared by its code (cl plan-0637, decision 1077): a case both
 # raise at different codes is ERR-CODE, held by name to docs/xslt-err-codes.tsv
 # (tools/xslt-ratchet.py's book, written anew by `--book'), so a change of
-# code is RED until booked; the script's own cells run first.
+# code is RED until booked; the script's own cells run first. A refusal moved
+# away from the oracle's code on purpose (route A, a basic processor, at the
+# code XSLT 3.0 §27.2 requires of it) is held by name to
+# docs/xslt-refusals.tsv, written by hand with a reason a row (cl plan-0688).
 #
 # Each input must be the bytes docs/frozen-inputs.tsv pins under its
 # variable (checked here as crates/xpath-ir/tests/frozen_inputs.rs checks
@@ -66,7 +69,7 @@ for oracle in cl swift; do
   $run "$dir" --jobs "${XSLT_RATCHET_JOBS:-8}" --verdicts "$work/$oracle-verdicts.tsv" > "$work/$oracle-run.txt" 2>&1 || { echo "$oracle: the run failed"; tail -5 "$work/$oracle-run.txt"; fail=1; continue; }
   echo "$oracle: $(head -1 "$work/$oracle-run.txt")"
   cl=""; [ -f "$dir/cl-verdicts.tsv" ] && cl="--cl $dir/cl-verdicts.tsv"
-  python3 -I tools/xslt-ratchet.py $oracle "$work/$oracle-verdicts.tsv" docs/xslt-ratchet.tsv --codes docs/xslt-err-codes.tsv $cl $book > "$work/$oracle-floors.txt"; rc=$?
+  python3 -I tools/xslt-ratchet.py $oracle "$work/$oracle-verdicts.tsv" docs/xslt-ratchet.tsv --codes docs/xslt-err-codes.tsv --refusals docs/xslt-refusals.tsv $cl $book > "$work/$oracle-floors.txt"; rc=$?
   grep -E '^RED|BOOKED|floor|cases,' "$work/$oracle-floors.txt" | grep -v '	at$' | sed "s/^/  /"
   [ $rc = 0 ] || fail=1
 done

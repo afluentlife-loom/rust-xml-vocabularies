@@ -47,6 +47,11 @@ name = "xslt_polyfill"
 crate-type = ["cdylib"]
 required-features = ["xslt"]
 
+# cl plan-0699: the streamability analysis's verdicts over a list
+[[example]]
+name = "streamability"
+required-features = ["xslt"]
+
 # cl plan-0600: the allocation ratchet over the run-time compiler's paths,
 # in every tier's `--features xslt' set since cl plan-0601
 [[test]]
@@ -91,6 +96,21 @@ required-features = ["xslt"]
 
 [[test]]
 name = "comparisons_0645"
+required-features = ["xslt"]
+
+# cl plan-0699 (decision 1199): XSLT 3.0 §19's streamability analysis
+[[test]]
+name = "streamability_0699"
+required-features = ["xslt"]
+
+# cl plan-0699 (decision 1199): streamed evaluation
+[[test]]
+name = "streamed_0699"
+required-features = ["xslt"]
+
+# cl plan-0699 (decision 1199): external entities through the host's loader
+[[test]]
+name = "entities_0699"
 required-features = ["xslt"]
 
 [[test]]

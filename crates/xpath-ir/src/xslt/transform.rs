@@ -33,6 +33,32 @@ pub struct Invocation<'d> {
     pub tunnel_params: Vec<(String, Seq<'d>)>,
     /// Deliver the raw result (a sequence) rather than build a tree.
     pub raw: bool,
+    /// The source, to be read as a stream by the initial mode in place of
+    /// SOURCE (cl plan-0699): where [`streams_source`] says it can be.
+    pub stream: Option<Stream>,
+}
+
+/// A document's bytes as they come, and its URI.
+pub struct Stream {
+    pub input: Box<dyn std::io::Read>,
+    pub uri: String,
+}
+
+/// Can the source be read as a stream by SHEET's initial mode (MODE, or its
+/// default)? Where not, why: the caller reads a tree of it.
+pub fn streams_source(sheet: &Stylesheet, d: &Dyn<'_>, mode: Option<&str>) -> Result<(), &'static str> {
+    let m = match mode {
+        Some(m) => sheet.mode_index(m).ok_or("no such mode")?,
+        None => sheet.default_mode,
+    };
+    if !sheet.modes[m].streamable {
+        return Err("the initial mode is not declared streamable");
+    }
+    // a streamed source is no global context item
+    if sheet.globals.iter().any(|g| g.expr.uses_focus()) {
+        return Err("a global variable reads the source");
+    }
+    super::streamed::refuses(sheet, d).map_or(Ok(()), Err)
 }
 
 /// What a transformation produced: its principal result, as a tree or a
@@ -92,31 +118,30 @@ pub fn strip<'d>(sheet: &Stylesheet, doc: &'d Document, d: &Dyn<'d>) -> &'d Docu
     }
 }
 
-/// §26's default output method for a result tree: html when its first
-/// element is `html' in no namespace (any case) with no text before it,
-/// xhtml for `html' in the XHTML namespace, else xml.
-pub fn default_method(doc: &Document) -> &'static str {
-    let root = doc.root_ref();
-    for c in root.children() {
-        match c.kind() {
-            xdm::NodeKind::Text if !c.string_value().trim().is_empty() => return "xml",
-            xdm::NodeKind::Element => {
-                let q = c.name().expect("named");
-                return match q.namespace.as_deref() {
-                    None if q.local.eq_ignore_ascii_case("html") => "html",
-                    Some("http://www.w3.org/1999/xhtml") if &*q.local == "html" => "xhtml",
-                    _ => "xml",
-                };
-            }
-            _ => {}
-        }
-    }
-    "xml"
-}
+pub use xdm::builder::default_method;
 
 /// SHEET run in D as INV says.
 pub fn run<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>) -> XdmResult<Outcome<'d>> {
+    run_to(sheet, d, inv, None)
+}
+
+/// [`run`], the principal result given to SINK as its text, in parts as it is
+/// made where streamed evaluation makes it so and its serialization can be
+/// (cl plan-0699, [`crate::serfn::InParts`]); the [`Outcome`] has no tree. An
+/// error after some of it was given leaves that with the host. CHOOSES: where
+/// no xsl:output names a method the result's first element does (XSLT 3.0
+/// §26), as a host that serializes [`Outcome::params`] has it; else the
+/// declared default, xml.
+pub fn run_in_parts<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>, chooses: bool, sink: impl FnMut(&str) -> XdmResult<()> + 'static) -> XdmResult<Outcome<'d>> {
+    run_to(sheet, d, inv, Some((chooses, Box::new(sink))))
+}
+
+/// Whether the result chooses its method, and what takes its text.
+type Sink = (bool, Box<dyn FnMut(&str) -> XdmResult<()>>);
+
+fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sink: Option<Sink>) -> XdmResult<Outcome<'d>> {
     install(sheet, d, &inv)?;
+    let stream = std::cell::RefCell::new(inv.stream.take());
     let frame = Frame::new(d);
     let focus = match &inv.source {
         Some(i) => Focus { item: Some(i.clone()), position: 1, size: 1 },
@@ -145,8 +170,10 @@ pub fn run<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>) -> Xdm
         // XTDE0040 (cl plan-0601 R3; the engine's
         // %IMPLICIT-INITIAL-TEMPLATE and CHECK-SOMETHING-TO-PROCESS)
         let implicit = format!("Q{{{}}}initial-template", super::XSL_NS);
+        let stream = stream.borrow_mut().take();
         let template = match (&inv.template, &inv.source, &inv.selection, &inv.mode) {
             (Some(t), ..) => Some(t),
+            _ if stream.is_some() => None,
             (None, None, None, None) if sheet.named.contains_key(&implicit) => Some(&implicit),
             (None, None, None, None) => return Err(XdmError::new("XTDE0040", "nothing to process: no source, no initial match selection or mode, and no xsl:initial-template")),
             _ => None,
@@ -160,6 +187,9 @@ pub fn run<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>) -> Xdm
             Some(m) => sheet.mode_index(m).ok_or_else(|| XdmError::new("XTDE0045", format!("no mode {m}")))?,
             None => sheet.default_mode,
         };
+        if let Some(Stream { input, uri }) = stream {
+            return super::streamed::principal(mode, input, &uri, &inv.template_params, Rc::clone(&tunnel), &cx, out);
+        }
         let selection = match (&inv.selection, &inv.source) {
             (Some(s), _) => s.clone(),
             (None, Some(i)) => vec![i.clone()],
@@ -173,6 +203,42 @@ pub fn run<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>) -> Xdm
         body(&mut b)?;
         let arena = d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena"))?;
         (None, b.finish_items(arena, None)?)
+    } else if let Some((chooses, sink)) = sink {
+        let parts = Rc::new(std::cell::RefCell::new(Some(crate::serfn::InParts::new(sheet.output.clone(), chooses && !sheet.method_declared, sink))));
+        // an xsl:result-document's output definition, where one writes the
+        // principal result
+        fn output(d: &Dyn<'_>, p: &mut crate::serfn::InParts<'static>) {
+            if let Some(o) = &*d.xsl.output.borrow() {
+                p.set_params(o.clone(), d.xsl.method_by_default.get());
+            }
+        }
+        let mut b = Builder::new();
+        let takes = Rc::clone(&parts);
+        let take: super::TakesPart = Rc::new(move |d, b| match &mut *takes.borrow_mut() {
+            Some(p) => {
+                output(d, p);
+                p.part(b)
+            }
+            None => Ok(()),
+        });
+        *d.xsl.parts.borrow_mut() = Some((&b as *const Builder as usize, take));
+        let r = body(&mut b);
+        *d.xsl.parts.borrow_mut() = None;
+        r?;
+        b.check()?;
+        let mut p = parts.borrow_mut().take().expect("there until the end");
+        output(d, &mut p);
+        if let Some(extra) = d.xsl.deferred.borrow_mut().take() {
+            if !p.begun() && b.first_content().is_none() {
+                b = extra;
+            }
+        }
+        // what wrote secondary results alone wrote no principal one
+        let empty = !p.begun() && b.is_empty() && !d.xsl.secondary.borrow().is_empty() && !d.xsl.hrefs.borrow().iter().any(|h| h.is_empty());
+        if !empty {
+            p.finish(b)?;
+        }
+        (None, Vec::new())
     } else {
         let mut b = Builder::new();
         body(&mut b)?;

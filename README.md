@@ -10,12 +10,12 @@ and is measured against that engine's answers. Use it to run XPath, XQuery or
 your own XSLT stylesheets (1.0, 2.0 or 3.0) from a shell or a Rust program
 without a JVM or a C library; to read XML into your own types, a plain parser
 is simpler. Building it needs a Rust toolchain, and the library crates also
-build for WebAssembly. It is version 0.1.0, had from this repository only.
+build for WebAssembly. It is version 0.2.0, had from this repository only.
 
 <!-- headline -->
 Measured on the W3C test cases that engine passes, weft passes 22,511 of 22,511 for
-XPath 3.1 and 7,786 of 7,890 for XQuery 3.1, and agrees with it on 8,911 of
-11,271 (79%) for XSLT 3.0: the XSLT is the least complete part
+XPath 3.1 and 7,786 of 7,890 for XQuery 3.1, and agrees with it on 9,038 of
+11,271 (80%) for XSLT 3.0: the XSLT is the least complete part
 ([Conformance, measured](#conformance-measured)).
 <!-- /headline -->
 
@@ -162,9 +162,9 @@ check, fails when the table and the checks disagree.
 | XPath 3.1: the QT3 cases the reference engine passes on the XPath route (no schema) | 22,511 of 22,511 | `crates/xpath-ir/tests/universe.rs:22` |
 | XPath 3.1: a hand-picked list of those, every case checked against the reference engine's answer | 3,725 of 3,725 | `crates/xpath-ir/tests/differential.rs:26` |
 | XQuery 3.1: the QT3 XQuery cases the reference engine passes (their export is not in the repository) | 7,786 of 7,890 | `crates/xpath-ir/tests/xquery_cases.rs:30` |
-| XSLT 3.0: the W3C suite's cases the reference engine passes where this port's answer agrees | 8,911 of 11,271 | `docs/xslt-ratchet.tsv:107` |
-| XSLT 3.0: W3C suite cases whose output is byte-identical to the reference engine's | 8,024 | `docs/xslt-ratchet.tsv:104` |
-| XSLT 3.0: W3C suite cases byte-identical to the Swift port's output | 3,788 | `docs/xslt-ratchet.tsv:147` |
+| XSLT 3.0: the W3C suite's cases the reference engine passes where this port's answer agrees | 9,038 of 11,271 | `docs/xslt-ratchet.tsv:113` |
+| XSLT 3.0: W3C suite cases whose output is byte-identical to the reference engine's | 8,024 | `docs/xslt-ratchet.tsv:110` |
+| XSLT 3.0: W3C suite cases byte-identical to the Swift port's output | 3,789 | `docs/xslt-ratchet.tsv:153` |
 <!-- /numbers -->
 
 Only the first two rows run in a fresh clone (`cargo test`); the others read
@@ -239,8 +239,14 @@ failed.
   `system-property('xsl:is-schema-aware')` answers `no`, so a stylesheet can
   leave them out with `use-when`.
 - **XSLT packages.** `xsl:use-package` is refused (`XTSE3000`).
-- **Streaming.** A streamable stylesheet runs, over a document held whole in
-  memory; `system-property('xsl:supports-streaming')` answers `no`.
+- **Streaming, in part.** What a stylesheet declares streamable is checked
+  against the specification's rules, and refused where they do not guarantee
+  it (`XTSE3430`). A document it declares streamable is then read as a stream
+  and `weft xslt` writes the result as it is made, but some constructs still
+  hold the whole document (accumulators, a set operator between two streamed
+  selections, `xsl:merge`, an ancestor several items share), so
+  `system-property('xsl:supports-streaming')` answers `no`. An indented
+  result is written at the end.
 - **XPath 4.0 and XQuery 4.0**, which are drafts. Parts of them work when a
   query asks for version 4.0; no number above measures them.
 - **Fetching over the network.** `weft` reads files; `doc('http://…')` is
@@ -255,7 +261,7 @@ failed.
   library host decides what may be read, and can set limits
   ([`docs/usage.md`](docs/usage.md#limits)).
 - **Windows.** The checks run on macOS and Linux only.
-- **A stable API.** The version is 0.1.0 and any of it may change.
+- **A stable API.** The version is 0.2.0 and any of it may change.
 
 ## Documentation
 

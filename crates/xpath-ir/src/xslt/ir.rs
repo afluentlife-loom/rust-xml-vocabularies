@@ -164,7 +164,7 @@ pub enum Instr {
     AnalyzeString { select: Expr, regex: Avt, flags: Avt, matching: Vec<Instr>, non_matching: Vec<Instr> },
     /// xsl:try: its body (select or constructor), its catch clauses (name
     /// tests, body: the $err:* variables are its first seven locals).
-    Try { body: Vec<Instr>, catches: Vec<(Vec<(Option<String>, Option<String>)>, Vec<Instr>)> },
+    Try { body: Vec<Instr>, catches: Vec<Catch> },
     /// xsl:iterate: the input, the parameters (locals, in order), the body,
     /// xsl:on-completion.
     Iterate { select: Expr, params: Vec<(Value, Option<SeqType>)>, names: Vec<String>, body: Vec<Instr>, completion: Vec<Instr> },
@@ -178,7 +178,7 @@ pub enum Instr {
     Map(Vec<Instr>),
     MapEntry { key: Expr, select: Option<Expr>, body: Vec<Instr> },
     PerformSort { select: Option<Expr>, sorts: Vec<Sort>, body: Vec<Instr> },
-    SourceDocument { href: Avt, body: Vec<Instr>, base: String },
+    SourceDocument { href: Avt, body: Vec<Instr>, base: String, streamable: bool },
     Assert { test: Expr, select: Option<Expr>, body: Vec<Instr>, code: ErrorCode },
     Evaluate(Box<Evaluate>),
     Merge(Box<Merge>),
@@ -189,6 +189,9 @@ pub enum Instr {
     /// mode; a not-yet): its code and message.
     Fail(String, String),
 }
+
+/// An xsl:catch: its name tests (namespace, local; None any), its body.
+pub type Catch = (Vec<(Option<String>, Option<String>)>, Vec<Instr>);
 
 /// xsl:accumulator (§18.2): its initial value and its rules, in the order
 /// the kernel's walk fires them (the last matching one wins: ascending
@@ -319,6 +322,8 @@ pub struct Mode {
     pub index: RuleIndex,
     pub on_no_match: OnNoMatch,
     pub fail_on_multiple: bool,
+    /// Declared streamable="yes", and so guaranteed (cl plan-0699).
+    pub streamable: bool,
 }
 
 /// A mode's template rules filed by what each alternative can match (cl
@@ -456,6 +461,10 @@ pub struct Stylesheet {
     /// Did the unnamed xsl:output declare a method?
     pub method_declared: bool,
     pub accumulators: Vec<Accumulator>,
+    /// A mode, an xsl:source-document or an xsl:merge-source is declared
+    /// streamable (cl plan-0699): a host that can write a result as it is made
+    /// has reason to.
+    pub streams: bool,
 }
 
 impl std::fmt::Debug for Stylesheet {

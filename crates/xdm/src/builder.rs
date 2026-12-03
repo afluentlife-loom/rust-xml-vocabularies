@@ -108,6 +108,37 @@ pub struct Builder {
     /// xsl:text instruction [is] evaluated when temporary output state is
     /// in effect, the request to disable output escaping is ignored').
     disable_escaping: bool,
+    /// The open elements whose start tags a [`crate::serialize::Writer`] has
+    /// written ([`Builder::drain`]): their content has begun, though the
+    /// tree holds none of it.
+    drained: usize,
+}
+
+/// XSLT 3.0 §26's default output method for a result tree: html when its
+/// first element is `html' in no namespace (any case) with no text before it,
+/// xhtml for `html' in the XHTML namespace, else xml.
+pub fn default_method(doc: &Document) -> &'static str {
+    first_content(doc).unwrap_or("xml")
+}
+
+/// [`default_method`], None while neither the first element nor a text
+/// before it is there to say.
+fn first_content(doc: &Document) -> Option<&'static str> {
+    for c in doc.root_ref().children() {
+        match c.kind() {
+            NodeKind::Text if !c.string_value().trim().is_empty() => return Some("xml"),
+            NodeKind::Element => {
+                let q = c.name().expect("named");
+                return Some(match q.namespace.as_deref() {
+                    None if q.local.eq_ignore_ascii_case("html") => "html",
+                    Some("http://www.w3.org/1999/xhtml") if &*q.local == "html" => "xhtml",
+                    _ => "xml",
+                });
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 /// What a build is named when no builtin is running: an XQuery node
@@ -138,6 +169,7 @@ impl Builder {
             refused: None,
             pending: None,
             disable_escaping: false,
+            drained: 0,
         }
     }
 
@@ -480,7 +512,7 @@ impl Builder {
     /// §5.7.1's order: removed before the XTDE0410 check. The document
     /// node and a sequence's top level are not elements.
     fn content_started(&self, element: usize) -> bool {
-        element != 0 && !self.doc.nodes[element].children.is_empty()
+        self.open.iter().position(|o| *o == element).is_some_and(|i| i > 0 && i <= self.drained) || element != 0 && !self.doc.nodes[element].children.is_empty()
     }
 
     fn late(&mut self, what: &str, name: &str) {
@@ -602,6 +634,7 @@ impl Builder {
             let element = self.parent();
             self.fixup_attribute_namespaces(element);
             self.open.pop();
+            self.drained = self.drained.min(self.open.len() - 1);
         }
         self
     }
@@ -667,6 +700,141 @@ impl Builder {
             }
         }
         data.namespace_decls.iter().find(|(p, _)| &**p == prefix).map(|(_, u)| u.clone())
+    }
+
+    /// Has nothing been made?
+    pub fn is_empty(&self) -> bool {
+        self.doc.nodes[0].children.is_empty() && self.open.len() == 1
+    }
+
+    /// The output method the result chooses by default, once its first
+    /// element or text has been made ([`default_method`]).
+    pub fn first_content(&self) -> Option<&'static str> {
+        first_content(&self.doc)
+    }
+
+    /// What is finished of the result, written to W and let go (cl
+    /// plan-0699): the children of each open node but the one open in it, and
+    /// the start tag of each open element that has content. A text node at
+    /// the innermost one's end stays: text written next is its. The tree then
+    /// holds the open elements alone, so a result written as it is made takes
+    /// the memory of its depth. Nothing is written while a sequence, or a
+    /// tree of its own, is being built, nor once the build has refused
+    /// anything ([`Builder::check`]).
+    pub fn drain(&mut self, w: &mut crate::serialize::Writer) {
+        if self.sequence_mode || !self.saved.is_empty() || self.error.is_some() || self.refused.is_some() {
+            return;
+        }
+        // The elements that ended since the last drain: the outermost is its
+        // parent's first child, all before it being written, and each holds
+        // the next one so.
+        if w.depth() > self.drained {
+            let parent = self.open[self.drained];
+            let first = self.doc.nodes[parent].children.remove(0);
+            self.finish_ended(first, w);
+        }
+        let held = self.pending.as_ref().map(|(n, _)| *n);
+        for level in 0..self.open.len() {
+            let node = self.open[level];
+            let next = self.open.get(level + 1).copied();
+            let children = std::mem::take(&mut self.doc.nodes[node].children);
+            if level > w.depth() {
+                // its start tag is not written: nothing was in it when its
+                // parent was looked at
+                self.doc.nodes[node].children = children;
+                break;
+            }
+            let mut kept = Vec::new();
+            for c in children {
+                if Some(c) == next {
+                    kept.push(c);
+                } else if next.is_none() && (Some(c) == held || self.doc.nodes[c].kind == NodeKind::Text) {
+                    // the innermost node's last text: text before anything
+                    // else has been merged into one node
+                    kept.push(c);
+                } else {
+                    for k in kept.drain(..) {
+                        w.whole(self.doc.node_ref(k));
+                    }
+                    w.whole(self.doc.node_ref(c));
+                }
+            }
+            if let Some(n) = next {
+                if w.depth() == level {
+                    if self.doc.nodes[n].children.is_empty() {
+                        self.doc.nodes[node].children = kept;
+                        break;
+                    }
+                    // it can be given no attribute now
+                    self.fixup_attribute_namespaces(n);
+                    w.start(self.doc.node_ref(n));
+                }
+            }
+            self.doc.nodes[node].children = kept;
+        }
+        self.drained = w.depth();
+        self.compact();
+    }
+
+    /// What is left of the ended elements from ELEMENT in, and their end tags.
+    fn finish_ended(&self, element: usize, w: &mut crate::serialize::Writer) {
+        let mut ended = vec![element];
+        while ended.len() < w.depth() - self.drained {
+            ended.push(self.doc.nodes[ended[ended.len() - 1]].children[0]);
+        }
+        for (i, e) in ended.iter().enumerate().rev() {
+            // the first child of each but the innermost is the ended one in it
+            for c in self.doc.nodes[*e].children.iter().skip((i + 1 < ended.len()) as usize) {
+                w.whole(self.doc.node_ref(*c));
+            }
+            w.end();
+        }
+    }
+
+    /// The result ended: everything left is written.
+    pub fn drain_all(mut self, w: &mut crate::serialize::Writer) -> XdmResult<()> {
+        self.check()?;
+        self.flush_text();
+        self.drain(w);
+        let rest = std::mem::take(&mut self.doc.nodes[0].children);
+        for c in rest {
+            w.whole(self.doc.node_ref(c));
+        }
+        Ok(())
+    }
+
+    /// The tree without the nodes nothing reaches.
+    fn compact(&mut self) {
+        if self.doc.nodes.len() < 64 {
+            return;
+        }
+        let old = std::mem::take(&mut self.doc.nodes);
+        let mut place: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+        let mut keep = Vec::new();
+        let mut walk = vec![0];
+        while let Some(i) = walk.pop() {
+            keep.push(i);
+            walk.extend(&old[i].attributes);
+            walk.extend(&old[i].children);
+        }
+        // in the order they were made, the document's
+        keep.sort_unstable();
+        for (new, i) in keep.iter().enumerate() {
+            place.insert(*i, new);
+        }
+        let mut old: Vec<Option<NodeData>> = old.into_iter().map(Some).collect();
+        for i in keep {
+            let mut d = old[i].take().expect("each once");
+            d.parent = d.parent.map(|p| place[&p]);
+            d.children.iter_mut().chain(d.attributes.iter_mut()).for_each(|c| *c = place[c]);
+            self.doc.nodes.push(d);
+        }
+        self.open.iter_mut().for_each(|o| *o = place[o]);
+        self.document_levels.iter_mut().filter(|l| **l != usize::MAX).for_each(|l| *l = place[l]);
+        self.doc.escaping_disabled.retain_mut(|(n, ..)| place.get(n).map(|p| *n = *p).is_some());
+        if let Some((n, _)) = &mut self.pending {
+            *n = place[n];
+        }
     }
 
     /// The finished document; every open element is closed.

@@ -121,6 +121,23 @@ cargo run --locked -p weft-xml --example compile_once
 function. `crates/xml/src/main.rs`, the command, is the example that reads
 files.
 
+## Stream a large document
+
+Where a stylesheet declares its initial mode streamable (`<xsl:mode
+streamable="yes"/>`), the source can be read as it comes and the result taken
+as it is made. `weft xslt` does this by itself. In the library,
+`transform::streams_source` answers whether the source can be, and why not
+where it cannot; `Invocation::stream` takes a `Stream` (any `std::io::Read`,
+and the document's URI) in place of `source`; and `transform::run_in_parts`
+runs the stylesheet and hands the result's text to a closure, part by part.
+An `xsl:source-document streamable="yes"` is read through
+`DocSource::open`, which a host whose documents are files should provide: its
+default reads the whole file first.
+
+After a run `Dyn::xsl.streamed` says how many documents were read as streams
+and which constructs held a node whole, and how deep it was: at depth 0 or 1
+the whole document was in memory.
+
 ## Decide what a run may reach
 
 The libraries reach nothing a host does not hand them:
@@ -133,8 +150,10 @@ The libraries reach nothing a host does not hand them:
   environment on every target; `xdm::host::with_host` runs a piece of work
   under a host of your own.
 - An external entity or DTD is refused (`FODC0016`) unless the host supplies
-  the file (`xdm::dtd::with_supplied_files`) or opens the file system
-  (`xdm::dtd::with_file_system`).
+  the file (`xdm::dtd::with_supplied_files`), opens the file system
+  (`xdm::dtd::with_file_system`), or answers for it by its absolute URI:
+  `Resources::entity` for a stylesheet's modules, `DocSource::entity` for the
+  documents a run reads. Both refuse everything unless written.
 
 ## Limits
 

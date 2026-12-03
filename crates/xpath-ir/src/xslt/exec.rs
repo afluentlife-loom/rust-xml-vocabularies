@@ -22,7 +22,7 @@ fn arena<'d>(d: &Dyn<'d>) -> XdmResult<&'d xdm::arena::TreeArena> {
     d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena to construct a node in"))
 }
 
-fn sheet(d: &Dyn<'_>) -> XdmResult<Arc<Stylesheet>> {
+pub(super) fn sheet(d: &Dyn<'_>) -> XdmResult<Arc<Stylesheet>> {
     d.xsl.sheet.borrow().clone().ok_or_else(|| XdmError::new("XDMK0001", "no stylesheet is running"))
 }
 
@@ -36,7 +36,7 @@ pub fn ev<'d>(e: &Expr, cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
     r
 }
 
-fn ebv<'d>(e: &Expr, cx: &Cx<'_, 'd>) -> XdmResult<bool> {
+pub(super) fn ebv<'d>(e: &Expr, cx: &Cx<'_, 'd>) -> XdmResult<bool> {
     let v = ev(e, cx)?;
     crate::funcs::ebv(&v)
 }
@@ -211,7 +211,7 @@ pub fn value_as<'d>(v: &Value, ty: &Option<SeqType>, cx: &Cx<'_, 'd>, code: Opti
 /// is empty (cl plan-0666); out of [`run`]'s frame.
 #[cold]
 #[inline(never)]
-fn iterate_mandatory(e: XdmError, v: &Value) -> XdmError {
+pub(super) fn iterate_mandatory(e: XdmError, v: &Value) -> XdmError {
     if matches!(v, Value::Empty) && e.code == "XTTE0570" {
         XdmError::new("XTSE3520", "an xsl:iterate parameter is implicitly mandatory")
     } else {
@@ -299,7 +299,7 @@ fn recoded(e: XdmError, code: &'static str) -> XdmError {
 
 /// ITEMS with every array flattened (XSLT 3.0 §5.7.2: atomizing an array
 /// atomizes its members).
-fn flat<'d>(items: Seq<'d>) -> Seq<'d> {
+pub(super) fn flat<'d>(items: Seq<'d>) -> Seq<'d> {
     if !items.iter().any(|i| matches!(i, Item::Array(_))) {
         return items;
     }
@@ -314,7 +314,7 @@ fn flat<'d>(items: Seq<'d>) -> Seq<'d> {
     out
 }
 
-fn simple<'d>(items: Seq<'d>, sep: &str) -> XdmResult<String> {
+pub(super) fn simple<'d>(items: Seq<'d>, sep: &str) -> XdmResult<String> {
     rt::simple_content(&flat(items), sep)
 }
 
@@ -331,7 +331,7 @@ fn avt<'d>(a: &Avt, cx: &Cx<'_, 'd>) -> XdmResult<String> {
     Ok(out)
 }
 
-fn opt_avt<'d>(a: &Option<Avt>, cx: &Cx<'_, 'd>) -> XdmResult<Option<String>> {
+pub(super) fn opt_avt<'d>(a: &Option<Avt>, cx: &Cx<'_, 'd>) -> XdmResult<Option<String>> {
     a.as_ref().map(|a| avt(a, cx)).transpose()
 }
 
@@ -421,7 +421,7 @@ fn terminating(code: &ErrorCode, default: &str, message: &str, cx: &Cx<'_, '_>) 
     })
 }
 
-fn apply_sets<'d>(names: &[String], cx: &Cx<'_, 'd>, out: &mut Builder, depth: usize) -> R {
+pub(super) fn apply_sets<'d>(names: &[String], cx: &Cx<'_, 'd>, out: &mut Builder, depth: usize) -> R {
     if names.is_empty() {
         return Ok(());
     }
@@ -445,7 +445,61 @@ fn apply_sets<'d>(names: &[String], cx: &Cx<'_, 'd>, out: &mut Builder, depth: u
     Ok(())
 }
 
-fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
+/// A literal result element's start: its namespaces, its attribute sets'
+/// attributes and its own.
+pub(super) fn start_literal<'d>(le: &LiteralElement, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
+    out.start_element(le.name.qname());
+    for (p, u) in &le.namespaces {
+        out.namespace(p, u);
+    }
+    apply_sets(&le.sets, cx, out, 0)?;
+    for (q, a) in &le.attrs {
+        let v = avt(a, cx)?;
+        out.attribute(q.qname(), &v);
+    }
+    Ok(())
+}
+
+/// The name an xsl:element computes (XSLT 3.0 §11.2).
+pub(super) fn element_name<'d>(name: &Avt, namespace: &Option<Avt>, ns: &Namespaces, cx: &Cx<'_, 'd>) -> XdmResult<QName> {
+    let n = avt(name, cx)?;
+    Ok(match opt_avt(namespace, cx)? {
+        Some(u) => {
+            // the namespace attribute's URI wins: the prefix is
+            // only a prefix (§11.2), bound or not
+            let n = n.trim();
+            let (p, l) = match n.split_once(':') {
+                Some((p, l)) if rt::is_ncname(p) && rt::is_ncname(l) => (Some(p.to_string()), l.to_string()),
+                None if rt::is_ncname(n) => (None, n.to_string()),
+                _ => return Err(XdmError::new("XTDE0820", format!("{n} is not a lexical QName"))),
+            };
+            if u == crate::xqeval::XMLNS_NS || p.as_deref() == Some("xmlns") {
+                return Err(XdmError::new("XTDE0835", "xsl:element in the xmlns namespace"));
+            }
+            if u.is_empty() {
+                QName::new(None, None, &l)
+            } else {
+                QName::new(Some(&u), p.as_deref(), &l)
+            }
+        }
+        None => {
+            let (p, u, l) = computed_name(&n, ns, true, "XTDE0820", "XTDE0830")?;
+            QName::new(u.as_deref(), p.as_deref().filter(|_| u.is_some()), &l)
+        }
+    })
+}
+
+/// OUT's finished part written, where it is the principal result and the
+/// host takes it in parts (cl plan-0699).
+pub(super) fn part(d: &Dyn<'_>, out: &mut Builder) -> R {
+    let f = match &*d.xsl.parts.borrow() {
+        Some((at, f)) if *at == out as *const Builder as usize => Rc::clone(f),
+        _ => return Ok(()),
+    };
+    f(d, out)
+}
+
+pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
     let d = cx.dynx();
     match i {
         Instr::Text(s) => {
@@ -483,44 +537,12 @@ fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
         }
         Instr::Sequence(e) => push_items(out, &ev(e, cx)?),
         Instr::Literal(le) => {
-            out.start_element(le.name.qname());
-            for (p, u) in &le.namespaces {
-                out.namespace(p, u);
-            }
-            apply_sets(&le.sets, cx, out, 0)?;
-            for (q, a) in &le.attrs {
-                let v = avt(a, cx)?;
-                out.attribute(q.qname(), &v);
-            }
+            start_literal(le, cx, out)?;
             run(&le.body, cx, out)?;
             out.end_element();
         }
         Instr::Element { name, namespace, ns, sets, body, .. } => {
-            let n = avt(name, cx)?;
-            let q = match opt_avt(namespace, cx)? {
-                Some(u) => {
-                    // the namespace attribute's URI wins: the prefix is
-                    // only a prefix (§11.2), bound or not
-                    let n = n.trim();
-                    let (p, l) = match n.split_once(':') {
-                        Some((p, l)) if rt::is_ncname(p) && rt::is_ncname(l) => (Some(p.to_string()), l.to_string()),
-                        None if rt::is_ncname(n) => (None, n.to_string()),
-                        _ => return Err(XdmError::new("XTDE0820", format!("{n} is not a lexical QName"))),
-                    };
-                    if u == crate::xqeval::XMLNS_NS || p.as_deref() == Some("xmlns") {
-                        return Err(XdmError::new("XTDE0835", "xsl:element in the xmlns namespace"));
-                    }
-                    if u.is_empty() {
-                        QName::new(None, None, &l)
-                    } else {
-                        QName::new(Some(&u), p.as_deref(), &l)
-                    }
-                }
-                None => {
-                    let (p, u, l) = computed_name(&n, ns, true, "XTDE0820", "XTDE0830")?;
-                    QName::new(u.as_deref(), p.as_deref().filter(|_| u.is_some()), &l)
-                }
-            };
+            let q = element_name(name, namespace, ns, cx)?;
             out.start_element(q);
             apply_sets(sets, cx, out, 0)?;
             run(body, cx, out)?;
@@ -780,37 +802,7 @@ fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             *d.xsl.rule.borrow_mut() = saved;
             r?;
         }
-        Instr::Try { body, catches } => {
-            let r = {
-                let mut b = Builder::new();
-                b.set_sequence_mode(true);
-                b.set_temporary(out.is_temporary());
-                run(body, cx, &mut b).and_then(|_| b.finish_items(arena(d)?, None))
-            };
-            match r {
-                Ok(items) => push_items(out, &items),
-                Err(e) if e.code == ITERATE_BREAK || e.code == ITERATE_NEXT || e.code == crate::plan::NOT_YET => return Err(e),
-                // a circularity has no instruction whose evaluation raised
-                // it, `the result of any attempt to catch the error using an
-                // xsl:try instruction is therefore implementation-dependent'
-                // (XSLT 3.0, XTDE0640): not caught here, as the CL engine
-                // does not catch it (cl plan-0666)
-                Err(e) if e.code == "XTDE0640" && e.name.is_none() => return Err(e),
-                Err(e) => {
-                    let (uri, local) = error_name(&e.code);
-                    let Some((_, handler)) = catches.iter().find(|(tests, _)| tests.iter().any(|(u, l)| u.as_deref().map_or(true, |u| u == uri) && l.as_deref().map_or(true, |l| l == local))) else {
-                        return Err(e);
-                    };
-                    let code = Item::Atomic(AtomicValue::QName(QName::new(Some(&uri).filter(|u| !u.is_empty()).map(|s| s.as_str()), if uri == crate::xqeval::ERR_NS { Some("err") } else { None }, &local)));
-                    let vals: Vec<Seq<'d>> = vec![vec![code], rt::string(&e.message), Vec::new(), Vec::new(), Vec::new(), Vec::new()];
-                    let base = cx.frame.locals.borrow().len();
-                    cx.frame.locals.borrow_mut().extend(vals);
-                    let r = run(handler, cx, out);
-                    cx.frame.locals.borrow_mut().truncate(base);
-                    r?;
-                }
-            }
-        }
+        Instr::Try { body, catches } => attempt(catches, cx, out, &mut |b| run(body, cx, b))?,
         Instr::Iterate { select, params, body, completion, names } => {
             let items = ev(select, cx)?;
             let base = cx.frame.locals.borrow().len();
@@ -874,47 +866,8 @@ fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
         // the caller's output state: XSLT 3.0 §25.2 makes neither temporary,
         // so disable-output-escaping keeps its mark there (§26.2) and
         // xsl:result-document is allowed (cl plan-0637, decision 1086)
-        Instr::WherePopulated(body) => {
-            let items = seq_ctor_in(body, out.is_temporary(), cx)?;
-            let kept: Seq<'d> = items.into_iter().filter(populated).collect();
-            push_items(out, &kept);
-        }
-        Instr::Conditional(parts) => {
-            let mut result: Seq<'d> = Vec::new();
-            let mut pending: Vec<&Instr> = Vec::new();
-            let mut nonempty = false;
-            let mut on_empty: Vec<&Instr> = Vec::new();
-            for (class, x) in parts {
-                match class {
-                    0 => {
-                        for item in seq_ctor_in(std::slice::from_ref(x), out.is_temporary(), cx)? {
-                            if !nonempty && !rt::is_vacuous(&item) {
-                                for p in std::mem::take(&mut pending) {
-                                    result.extend(seq_ctor_in(std::slice::from_ref(p), out.is_temporary(), cx)?);
-                                }
-                                nonempty = true;
-                            }
-                            result.push(item);
-                        }
-                    }
-                    1 => {
-                        if nonempty {
-                            result.extend(seq_ctor_in(std::slice::from_ref(x), out.is_temporary(), cx)?);
-                        } else {
-                            pending.push(x);
-                        }
-                    }
-                    _ => on_empty.push(x),
-                }
-            }
-            if !nonempty {
-                result.clear();
-                for x in on_empty {
-                    result.extend(seq_ctor_in(std::slice::from_ref(x), out.is_temporary(), cx)?);
-                }
-            }
-            push_items(out, &result);
-        }
+        Instr::WherePopulated(body) => where_populated(cx, out, &mut |b| run(body, cx, b))?,
+        Instr::Conditional(parts) => conditional(parts, cx, out, &mut |i, b| instr(i, cx, b))?,
         Instr::Map(body) => {
             let items = seq_ctor(body, cx)?;
             let mut m = rt::XMap::default();
@@ -953,8 +906,15 @@ fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             };
             push_items(out, &sort(items, sorts, cx)?);
         }
-        Instr::SourceDocument { href, body, base } => {
+        Instr::SourceDocument { href, body, base, streamable } => {
             let h = avt(href, cx)?;
+            // a document declared streamable is read as a stream (cl
+            // plan-0699), but for one this evaluation already has a tree of
+            if *streamable && super::streamed::refuses(&*sheet(d)?, d).is_none() {
+                if let Some((input, uri)) = open(&h, base, cx) {
+                    return super::streamed::source_document(input, &uri, body, cx, out);
+                }
+            }
             let doc = load(&h, Some(base), cx)?;
             run(body, &cx.with_focus(Focus::of_node(doc.root_ref())), out)?;
         }
@@ -977,6 +937,98 @@ fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
         Instr::Block(v) => run(v, cx, out)?,
         Instr::Fail(code, message) => return Err(XdmError::new(code, message.clone())),
     }
+    Ok(())
+}
+
+/// What BODY writes, as a sequence, in the output state TEMPORARY says.
+pub(super) fn collect<'d>(temporary: bool, cx: &Cx<'_, 'd>, body: &mut dyn FnMut(&mut Builder) -> R) -> XdmResult<Seq<'d>> {
+    let mut b = Builder::new();
+    b.set_sequence_mode(true);
+    b.set_temporary(temporary);
+    body(&mut b)?;
+    b.finish_items(arena(cx.dynx())?, None)
+}
+
+/// xsl:try, its content BODY's (§8.3).
+pub(super) fn attempt<'d>(catches: &[Catch], cx: &Cx<'_, 'd>, out: &mut Builder, body: &mut dyn FnMut(&mut Builder) -> R) -> R {
+    let d = cx.dynx();
+    let r = {
+        let mut b = Builder::new();
+        b.set_sequence_mode(true);
+        b.set_temporary(out.is_temporary());
+        body(&mut b).and_then(|_| b.finish_items(arena(d)?, None))
+    };
+    match r {
+        Ok(items) => push_items(out, &items),
+        Err(e) if e.code == ITERATE_BREAK || e.code == ITERATE_NEXT || e.code == crate::plan::NOT_YET => return Err(e),
+        // a circularity has no instruction whose evaluation raised
+        // it, `the result of any attempt to catch the error using an
+        // xsl:try instruction is therefore implementation-dependent'
+        // (XSLT 3.0, XTDE0640): not caught here, as the CL engine
+        // does not catch it (cl plan-0666)
+        Err(e) if e.code == "XTDE0640" && e.name.is_none() => return Err(e),
+        Err(e) => {
+            let (uri, local) = error_name(&e.code);
+            let Some((_, handler)) = catches.iter().find(|(tests, _)| tests.iter().any(|(u, l)| u.as_deref().map_or(true, |u| u == uri) && l.as_deref().map_or(true, |l| l == local))) else {
+                return Err(e);
+            };
+            let code = Item::Atomic(AtomicValue::QName(QName::new(Some(&uri).filter(|u| !u.is_empty()).map(|s| s.as_str()), if uri == crate::xqeval::ERR_NS { Some("err") } else { None }, &local)));
+            let vals: Vec<Seq<'d>> = vec![vec![code], rt::string(&e.message), Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+            let base = cx.frame.locals.borrow().len();
+            cx.frame.locals.borrow_mut().extend(vals);
+            let r = run(handler, cx, out);
+            cx.frame.locals.borrow_mut().truncate(base);
+            r?;
+        }
+    }
+    Ok(())
+}
+
+/// xsl:where-populated, its content BODY's (§8.4.1).
+pub(super) fn where_populated<'d>(cx: &Cx<'_, 'd>, out: &mut Builder, body: &mut dyn FnMut(&mut Builder) -> R) -> R {
+    let items = collect(out.is_temporary(), cx, body)?;
+    let kept: Seq<'d> = items.into_iter().filter(populated).collect();
+    push_items(out, &kept);
+    Ok(())
+}
+
+/// A constructor holding xsl:on-empty or xsl:on-non-empty (§8.4.4), each of
+/// its instructions evaluated by ONE.
+pub(super) fn conditional<'d>(parts: &[(u8, Instr)], cx: &Cx<'_, 'd>, out: &mut Builder, one: &mut dyn FnMut(&Instr, &mut Builder) -> R) -> R {
+    let mut result: Seq<'d> = Vec::new();
+    let mut pending: Vec<&Instr> = Vec::new();
+    let mut nonempty = false;
+    let mut on_empty: Vec<&Instr> = Vec::new();
+    for (class, x) in parts {
+        match class {
+            0 => {
+                for item in collect(out.is_temporary(), cx, &mut |b| one(x, b))? {
+                    if !nonempty && !rt::is_vacuous(&item) {
+                        for p in std::mem::take(&mut pending) {
+                            result.extend(collect(out.is_temporary(), cx, &mut |b| one(p, b))?);
+                        }
+                        nonempty = true;
+                    }
+                    result.push(item);
+                }
+            }
+            1 => {
+                if nonempty {
+                    result.extend(collect(out.is_temporary(), cx, &mut |b| one(x, b))?);
+                } else {
+                    pending.push(x);
+                }
+            }
+            _ => on_empty.push(x),
+        }
+    }
+    if !nonempty {
+        result.clear();
+        for x in on_empty {
+            result.extend(collect(out.is_temporary(), cx, &mut |b| one(x, b))?);
+        }
+    }
+    push_items(out, &result);
     Ok(())
 }
 
@@ -1007,7 +1059,7 @@ fn error_name(code: &str) -> (String, String) {
 /// The with-params evaluated in CX: (name, value) for the non-tunnel ones,
 /// and the tunnel parameters in force with the new ones over them.
 #[allow(clippy::type_complexity)]
-fn with_params<'d>(params: &[WithParam], cx: &Cx<'_, 'd>) -> XdmResult<(Vec<(String, Seq<'d>)>, Rc<Vec<(String, Seq<'d>)>>)> {
+pub(super) fn with_params<'d>(params: &[WithParam], cx: &Cx<'_, 'd>) -> XdmResult<(Vec<(String, Seq<'d>)>, Rc<Vec<(String, Seq<'d>)>>)> {
     let d = cx.dynx();
     let mut ps = Vec::new();
     let mut tunnel: Option<Vec<(String, Seq<'d>)>> = None;
@@ -1034,6 +1086,14 @@ fn with_params<'d>(params: &[WithParam], cx: &Cx<'_, 'd>) -> XdmResult<(Vec<(Str
 /// (crate::ctx::Recursion; cl plan-0627: a rule apply_one chose,
 /// xsl:call-template, xsl:next-match, xsl:apply-imports).
 pub fn invoke<'d>(t: usize, focus: Focus<'d>, params: &[(String, Seq<'d>)], tunnel: Rc<Vec<(String, Seq<'d>)>>, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
+    invoke_with(t, focus, params, tunnel, cx, out, &mut |body, inner, out| run(body, inner, out))
+}
+
+/// [`invoke`], its body evaluated by BODY (cl plan-0699: a streamed node's,
+/// super::streamed).
+#[inline(always)]
+#[allow(clippy::type_complexity)]
+pub(super) fn invoke_with<'d, B: FnMut(&[Instr], &Cx<'_, 'd>, &mut Builder) -> R>(t: usize, focus: Focus<'d>, params: &[(String, Seq<'d>)], tunnel: Rc<Vec<(String, Seq<'d>)>>, cx: &Cx<'_, 'd>, out: &mut Builder, body: &mut B) -> R {
     let d = cx.dynx();
     let s = sheet(d)?;
     let tpl = &s.templates[t];
@@ -1055,12 +1115,16 @@ pub fn invoke<'d>(t: usize, focus: Focus<'d>, params: &[(String, Seq<'d>)], tunn
         }
         match &tpl.ty {
             Some(ty) => {
-                let v = seq_ctor_in(&tpl.body, out.is_temporary(), &inner)?;
+                let mut b = Builder::new();
+                b.set_sequence_mode(true);
+                b.set_temporary(out.is_temporary());
+                body(&tpl.body, &inner, &mut b)?;
+                let v = b.finish_items(arena(d)?, None)?;
                 let v = template_result(v, ty, d)?;
                 push_items(out, &v);
                 Ok(())
             }
-            None => run(&tpl.body, &inner, out),
+            None => body(&tpl.body, &inner, out),
         }
     })();
     *d.xsl.tunnel.borrow_mut() = prev;
@@ -1088,22 +1152,16 @@ pub fn apply<'d>(mode: usize, items: Seq<'d>, params: &[(String, Seq<'d>)], tunn
     Ok(())
 }
 
-/// The best rule of MODE for FOCUS's item from position START (below
-/// precedence BELOW, for xsl:apply-imports), else the built-in rule.
-#[allow(clippy::too_many_arguments)]
-fn apply_one<'d>(mode: usize, focus: Focus<'d>, start: usize, below: Option<usize>, params: &[(String, Seq<'d>)], tunnel: Rc<Vec<(String, Seq<'d>)>>, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
-    let d = cx.dynx();
-    let s = sheet(d)?;
-    let item = focus.context_item()?.clone();
-    let m = &s.modes[mode];
+/// The first rule of M, in conflict-resolution order, that matches ITEM.
+pub(super) fn best_rule<'d>(m: &Mode, item: &Item<'d>, start: usize, below: Option<usize>, d: &Dyn<'d>) -> XdmResult<Option<usize>> {
     // only the rules the mode's index files where the item can be met, in
     // conflict-resolution order (cl plan-0645)
-    for idx in Candidates::new(m.index.lists(&item), start) {
+    for idx in Candidates::new(m.index.lists(item), start) {
         let r = &m.rules[idx];
         if below.is_some_and(|p| r.precedence >= p) {
             continue;
         }
-        if matches(&r.pattern, &item, d)? {
+        if matches(&r.pattern, item, d)? {
             // on-multiple-match="fail" (§6.6.1): another rule of the same
             // precedence and priority matching too is XTDE0540
             if m.fail_on_multiple {
@@ -1111,18 +1169,33 @@ fn apply_one<'d>(mode: usize, focus: Focus<'d>, start: usize, below: Option<usiz
                     if o.precedence != r.precedence || o.priority != r.priority {
                         break;
                     }
-                    if o.template != r.template && matches(&o.pattern, &item, d)? {
+                    if o.template != r.template && matches(&o.pattern, item, d)? {
                         return Err(XdmError::new("XTDE0540", "more than one template rule matches, and the mode says fail"));
                     }
                 }
             }
-            let prev_rule = d.xsl.rule.replace(Some(RuleCtx { mode, index: idx, precedence: r.precedence, item: item.clone() }));
-            let prev_mode = d.xsl.mode.replace(mode);
-            let res = invoke(r.template, focus, params, tunnel, cx, out);
-            *d.xsl.rule.borrow_mut() = prev_rule;
-            d.xsl.mode.set(prev_mode);
-            return res;
+            return Ok(Some(idx));
         }
+    }
+    Ok(None)
+}
+
+/// The best rule of MODE for FOCUS's item from position START (below
+/// precedence BELOW, for xsl:apply-imports), else the built-in rule.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn apply_one<'d>(mode: usize, focus: Focus<'d>, start: usize, below: Option<usize>, params: &[(String, Seq<'d>)], tunnel: Rc<Vec<(String, Seq<'d>)>>, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
+    let d = cx.dynx();
+    let s = sheet(d)?;
+    let item = focus.context_item()?.clone();
+    let m = &s.modes[mode];
+    if let Some(idx) = best_rule(m, &item, start, below, d)? {
+        let r = &m.rules[idx];
+        let prev_rule = d.xsl.rule.replace(Some(RuleCtx { mode, index: idx, precedence: r.precedence, item: item.clone() }));
+        let prev_mode = d.xsl.mode.replace(mode);
+        let res = invoke(r.template, focus, params, tunnel, cx, out);
+        *d.xsl.rule.borrow_mut() = prev_rule;
+        d.xsl.mode.set(prev_mode);
+        return res;
     }
     // the built-in rule, which recurses in the same mode with the same
     // parameters (§6.7)
@@ -1498,6 +1571,19 @@ pub fn key<'d>(name: &str, ns: &[(String, String)], values: Seq<'d>, top: Option
     rt::key_lookup(name, &cx.focus, &kd, &values, top.as_deref())
 }
 
+/// The document at HREF, to read as a stream; None where this evaluation has
+/// it as a tree, or its host cannot say.
+fn open(href: &str, base: &str, cx: &Cx<'_, '_>) -> Option<(Box<dyn std::io::Read>, String)> {
+    let d = cx.dynx();
+    let uri = if crate::docs::has_scheme(href) { href.to_string() } else { rt::resolve_reference(href, base) };
+    let uri = uri.split('#').next().unwrap_or("").to_string();
+    if d.xsl.documents.borrow().contains_key(&uri) || d.loaded.borrow().contains_key(&uri) {
+        return None;
+    }
+    let docs = d.docs?;
+    Some((docs.open(&docs.path_of(&uri)?)?, uri))
+}
+
 /// A document by URI, relative to BASE (or the static base): read once.
 pub fn load<'d>(href: &str, base: Option<&str>, cx: &Cx<'_, 'd>) -> XdmResult<&'d xdm::Document> {
     let d = cx.dynx();
@@ -1624,6 +1710,10 @@ pub struct WithCollation {
 }
 
 impl Ext for WithCollation {
+    fn part(&self) -> Option<crate::plan::Part<'_>> {
+        Some(crate::plan::Part::Collation(&self.collation, &self.e))
+    }
+
     fn eval<'a, 'd>(&self, cx: &Cx<'a, 'd>) -> XdmResult<Seq<'d>> {
         let d = cx.dynx();
         let prev = d.default_collation.replace(Some(self.collation.clone()));
@@ -1634,6 +1724,10 @@ impl Ext for WithCollation {
 }
 
 impl Ext for WithBase {
+    fn part(&self) -> Option<crate::plan::Part<'_>> {
+        Some(crate::plan::Part::Base(&self.base, &self.e))
+    }
+
     fn eval<'a, 'd>(&self, cx: &Cx<'a, 'd>) -> XdmResult<Seq<'d>> {
         let d = cx.dynx();
         let prev = d.base.replace(Some(self.base.clone()));
