@@ -10,7 +10,8 @@ and is measured against that engine's answers. Use it to run XPath, XQuery or
 your own XSLT stylesheets (1.0, 2.0 or 3.0) from a shell or a Rust program
 without a JVM or a C library; to read XML into your own types, a plain parser
 is simpler. Building it needs a Rust toolchain, and the library crates also
-build for WebAssembly. It is version 0.2.1, had from this repository only.
+build for WebAssembly. It is version 0.2.1, on crates.io as `weft-xml` (the
+command) and the `weft-*` libraries under it.
 
 <!-- headline -->
 Measured on the W3C test cases that engine passes, weft passes 22,511 of 22,511 for
@@ -20,13 +21,20 @@ XPath 3.1 and 7,786 of 7,890 for XQuery 3.1, and agrees with it on 9,038 of
 <!-- /headline -->
 
 MIT licence ([`LICENSE`](LICENSE)); third-party data in the tree keeps its
-own licence ([`NOTICE`](NOTICE)). To install the command and run it:
+own licence ([`NOTICE`](NOTICE)). To install the command from crates.io and
+run it:
+
+```sh
+cargo install --locked weft-xml
+weft xpath '(1 to 3) ! (. * 2)'     # => 2 4 6
+```
+
+From the repository instead (its latest, unreleased state):
 
 ```sh
 git clone https://github.com/afluentlife-loom/rust-xml-vocabularies
 cd rust-xml-vocabularies
 cargo install --locked --path crates/xml
-weft xpath '(1 to 3) ! (. * 2)'     # => 2 4 6
 ```
 
 ## Table of Contents
@@ -77,19 +85,23 @@ you can open.
 
 ### Steps
 
-The first three lines at the top are the whole installation; the fourth tries
-it. `cargo install` puts one binary, `weft`, in `~/.cargo/bin`, in about 45
+The first line at the top is the whole installation; the second tries it.
+`cargo install` puts one binary, `weft`, in `~/.cargo/bin`, in about 45
 seconds on a 24-core machine.
 
-To use the libraries from another project, name the repository in its
-`Cargo.toml`, and add a `rev` to pin it. `weft-xpath-ir` evaluates all three
-languages; `xslt` is a feature because some hosts leave it out, and the rename
-lets the code below be the repository's own:
+To use the libraries from another project, name the crate in its
+`Cargo.toml`. `weft-xpath-ir` evaluates all three languages; `xslt` is a
+feature because some hosts leave it out, and the rename lets the code below be
+the repository's own:
 
 ```toml
 [dependencies]
-xpath-ir = { package = "weft-xpath-ir", git = "https://github.com/afluentlife-loom/rust-xml-vocabularies", features = ["xslt"] }
+xpath-ir = { package = "weft-xpath-ir", version = "0.2", features = ["xslt"] }
 ```
+
+For a change not yet released, name the repository instead
+(`git = "https://github.com/afluentlife-loom/rust-xml-vocabularies"`, and a
+`rev` to pin it).
 
 ## Usage
 
