@@ -162,7 +162,7 @@ fn xsl_attr<'a>(n: NodeRef<'a>, local: &str) -> Option<&'a str> {
     n.attributes().find(|a| a.name().is_some_and(|q| q.namespace.as_deref() == Some(XSL_NS) && &*q.local == local)).and_then(|a| a.value())
 }
 
-/// A standard attribute (§3.5): unprefixed on an XSLT element, xsl:-
+/// A standard attribute (§3.4): unprefixed on an XSLT element, xsl:-
 /// prefixed on any other.
 fn std_attr<'a>(n: NodeRef<'a>, local: &str) -> Option<&'a str> {
     if xsl_local(n).is_some() {

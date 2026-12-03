@@ -532,8 +532,8 @@ pub fn fn_subsequence_body<'d>(seq: &[Item<'d>], start: &[Item<'_>], length: Opt
         .collect())
 }
 
-/// Equality as fn:index-of and fn:distinct-values ask it (F&O 3.1,
-/// §14.2.6): the `eq' of the atomized values, an untypedAtomic compared as
+/// Equality as fn:index-of and fn:distinct-values ask it (F&O 3.1
+/// §14.2.2, §14.2.1): the `eq' of the atomized values, an untypedAtomic compared as
 /// a string, numbers by value across their types, and values of types that
 /// cannot be compared simply unequal — never an error. NaN equals NaN only
 /// when NAN_EQUAL (distinct-values' rule; index-of's `eq' never matches it).

@@ -376,7 +376,7 @@ pub fn transform_text(stylesheet: &str, source: Option<&str>, template: Option<&
 }
 
 // ---------------------------------------------------------------------
-// fn:transform (F&O 3.1 §16.4.1, plan-0039 S4)
+// fn:transform (F&O 3.1 §16.3.2, plan-0039 S4)
 
 /// The runtime compiler as fn:transform's processor.
 pub struct Runtime;
@@ -455,7 +455,7 @@ fn qname_wire(a: &xdm::AtomicValue) -> Option<String> {
 }
 
 /// A map(xs:QName, item()*) option as (name, value) pairs; FOXT0002 for a
-/// key that is not an xs:QName (§16.4.1: `an error is detected in the
+/// key that is not an xs:QName (F&O 3.1 §16.3.2: `an error is detected in the
 /// supplied parameters').
 fn params_of<'d>(v: Option<Seq<'d>>) -> XdmResult<Vec<(String, Seq<'d>)>> {
     match v.as_deref() {
@@ -566,7 +566,7 @@ pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<
             compile_fetching(&text, given_base.as_deref().unwrap_or(""), d, &statics)?
         }
     };
-    // the invocation (§16.4.1's combinations)
+    // the invocation (F&O 3.1 §16.3.2's combinations)
     if has("initial-function") && !has("function-params") {
         return Err(foxt0002("initial-function needs function-params"));
     }
@@ -599,7 +599,7 @@ pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<
         x
     };
     // the source: its tree stripped as the stylesheet says; the global
-    // context item the root of the tree containing it (§16.4.1)
+    // context item the root of the tree containing it (F&O 3.1 §16.3.2)
     let (global, selection) = match source {
         Some(n) => {
             let mut root = n;

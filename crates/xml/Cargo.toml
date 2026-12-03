@@ -6,6 +6,12 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xml", "xpath", "xquery", "xslt", "cli"]
+categories = ["command-line-utilities", "text-processing"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "examples/**", "LICENSE", "NOTICE"]
 
 # The installed command (decision 1109): the crate-name prefix itself, written
 # by tools/crate-names.py with the package's name.

@@ -251,7 +251,7 @@ struct Translator {
     /// Counted repetitions go to fancy-regex's own VM, which counts
     /// (RepeatGr), not to its delegate, which unrolls: see `compile`.
     counting: bool,
-    /// Inside a lookbehind assertion (F&O 4.0 §6.1.8.5): each alternative
+    /// Inside a lookbehind assertion (spec:fn-40#regex-positive-lookbehind “Positive Lookbehind Assertions”): each alternative
     /// single-character constructs alone — no quantifier, no parentheses,
     /// no anchor, no back-reference — else FORX0002 (cl plan-0666).
     lookbehind: bool,
@@ -328,7 +328,7 @@ impl Translator {
     fn piece(&mut self) -> XdmResult<String> {
         let atom = self.atom()?;
         if self.lookbehind && matches!(self.peek(), Some('*' | '+' | '?' | '{')) {
-            return Err(bad("a lookbehind assertion's alternatives are fixed-length: no quantifier (F&O 4.0 §6.1.8.5)"));
+            return Err(bad("a lookbehind assertion's alternatives are fixed-length: no quantifier (F&O 4.0, Positive Lookbehind Assertions)"));
         }
         let (min, max) = match self.peek() {
             Some('*') => { self.pos += 1; (0, None) }
@@ -396,7 +396,7 @@ impl Translator {
     fn atom(&mut self) -> XdmResult<String> {
         let c = self.peek().ok_or_else(|| bad("unexpected end of pattern"))?;
         if self.lookbehind && (matches!(c, '(' | '^' | '$') || (c == '\\' && self.chars.get(self.pos + 1).is_some_and(|d| d.is_ascii_digit() || *d == 'k'))) {
-            return Err(bad("a lookbehind assertion's alternatives are single characters: no group, anchor or back-reference (F&O 4.0 §6.1.8.5)"));
+            return Err(bad("a lookbehind assertion's alternatives are single characters: no group, anchor or back-reference (F&O 4.0, Positive Lookbehind Assertions)"));
         }
         match c {
             '.' => {
@@ -640,6 +640,8 @@ fn with_case_variants(ranges: &[(u32, u32)]) -> Vec<(u32, u32)> {
 
 /// A pattern and its flags, translated: (crate syntax, group count,
 /// has back-references).
+///
+/// The technique: spec:doc-rust-regular-expressions#translation (implements) “XPath's dialect is translated”.
 fn translate(pattern: &str, flags: Flags, counting: bool) -> XdmResult<(String, usize, bool)> {
     if flags.q {
         // q: every character literal; only i still applies.
@@ -657,6 +659,8 @@ fn translate(pattern: &str, flags: Flags, counting: bool) -> XdmResult<(String, 
 // ---- compiled patterns ------------------------------------------------
 
 /// A translated, compiled pattern.
+///
+/// The technique: spec:doc-rust-regular-expressions#automaton (implements) “Matching in linear time where possible”.
 pub struct Compiled {
     pub regex: fancy_regex::Regex,
     pub groups: usize,
@@ -1028,7 +1032,7 @@ pub fn captures_scope(groups: Vec<String>) -> CapturesScope {
 }
 
 /// The empty sequence of captured substrings: xsl:non-matching-substring,
-/// and a stylesheet function's body (§17.2).
+/// and a stylesheet function's body (XSLT 3.0 §17.2).
 pub fn captures_cleared() -> CapturesScope {
     captures_scope(Vec::new())
 }

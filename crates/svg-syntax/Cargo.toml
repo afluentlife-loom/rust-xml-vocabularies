@@ -1,10 +1,16 @@
 [package]
 name = "weft-svg-syntax"
-description = "SVG 1.1 (Second Edition) micro-syntaxes for the scene target (cl plan-0239, decision 403): path data by a parser GENERATED from §8.3.9's BNF by the CL tree's tools/svg-path-grammar.lisp; transform lists, lengths, colours, paint and a CSS declaration subset hand-written. No dependencies."
+description = "SVG 1.1's micro-syntaxes: path data, transform lists, lengths, colours, paint and a subset of CSS declarations. No dependencies."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["svg", "parser"]
+categories = ["parser-implementations", "graphics"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
 
 [dependencies]

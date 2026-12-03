@@ -224,7 +224,7 @@ impl<'a> Scan<'a> {
         self.value(start).map(Some)
     }
 
-    /// §4.2's `number' in a style sheet: integer | [+-]? [0-9]* "." [0-9]+
+    /// SVG 1.1 §4.2's `number' in a style sheet: integer | [+-]? [0-9]* "." [0-9]+
     /// (CSS2 §4.3.1; no exponent).
     pub fn css_number(&mut self) -> Result<Option<f64>, SyntaxError> {
         let start = self.pos;

@@ -1,4 +1,4 @@
-//! DTD attribute defaults (XML §3.3.2): an attribute declared with a
+//! DTD attribute defaults (XML 1.0 §3.3.2): an attribute declared with a
 //! default — `#FIXED "v"` or a plain literal — is present on every element
 //! of that type that does not carry one, and the XDM tree shows it like
 //! any other attribute. XSLT30TS attribute-0501 copies a #FIXED attribute

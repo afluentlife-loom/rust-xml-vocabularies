@@ -393,7 +393,7 @@ pub fn map_merge<'d>(maps: &[Item<'d>], duplicates: Duplicates) -> XdmResult<Ite
     Ok(map_item(out))
 }
 
-/// array:flatten (F&O 3.1 §17.3.17): members spliced, recursively.
+/// array:flatten (F&O 3.1 §17.3.18): members spliced, recursively.
 pub fn flatten_into<'d>(seq: &[Item<'d>], out: &mut Seq<'d>) {
     for i in seq {
         match i {

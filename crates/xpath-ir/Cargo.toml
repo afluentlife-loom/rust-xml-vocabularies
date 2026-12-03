@@ -1,15 +1,21 @@
 [package]
 name = "weft-xpath-ir"
-description = "The CL engine's XPath IR in Rust: the exported wire form decoded and re-encoded, resolved into a plan, and evaluated over the xdm kernel."
+description = "XPath 3.1 and XQuery 3.1 planned and evaluated over weft's data model; with the xslt feature, an XSLT 3.0 compiler and fn:transform."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
-# The W3C-derived test data (25 MB: the QT3 universe, the oracle) stays in
-# the repository: tests' inputs, not the library's (cl plan-0655, plan-0648's
-# R-S1; NOTICE).
-exclude = ["tests/data/", "benches/data/"]
+repository.workspace = true
+keywords = ["xml", "xpath", "xquery", "xslt"]
+categories = ["text-processing"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
+
+# docs.rs documents the XSLT compiler too (the feature in no default)
+[package.metadata.docs.rs]
+features = ["xslt"]
 
 [dependencies]
 xdm = { workspace = true }

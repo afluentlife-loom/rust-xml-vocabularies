@@ -1,7 +1,7 @@
 //! cl plan-0559: the kernel's host seen through an evaluation, on every
 //! tier — the clock's implicit timezone in fn:implicit-timezone and in a
-//! comparison of values that carry none (F&O 3.1 §9.1.1), one instant per
-//! query from a clock that ticks (F&O 3.1 §15.4), the monotonic clock
+//! comparison of values that carry none (F&O 3.1 §15.6), one instant per
+//! query from a clock that ticks (F&O 3.1 §15.3), the monotonic clock
 //! as the deadline's, the host carried into
 //! the parser's stack, and the bounds a page's host sets on the descent
 //! and on the IR it reads (xdm::host::PAGE_DESCENT, PAGE_NESTING).
@@ -83,7 +83,7 @@ fn the_clocks_implicit_timezone_is_the_evaluations() {
     let east = || Cell::clock(1_000_000_000, 0, 600);
     assert_eq!(under(east(), "implicit-timezone()").as_deref(), Ok("PT10H"));
     assert_eq!(under(east(), "string(current-dateTime())").as_deref(), Ok("2001-09-09T11:46:40+10:00"));
-    // a time with no timezone is in the implicit one (F&O 3.1 §10.4)
+    // a time with no timezone is in the implicit one (F&O 3.1 §9.4.7)
     assert_eq!(under(east(), "xs:time('10:00:00') eq xs:time('00:00:00Z')").as_deref(), Ok("true"));
     assert_eq!(under(Cell::clock(1_000_000_000, 0, 0), "xs:time('10:00:00') eq xs:time('00:00:00Z')").as_deref(), Ok("false"));
     assert_eq!(under(Cell::clock(1_000_000_000, 0, 0), "implicit-timezone()").as_deref(), Ok("PT0S"));

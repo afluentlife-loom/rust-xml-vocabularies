@@ -153,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "catalog-stylesheet"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -672,7 +672,7 @@ dependencies = [
 
 [[package]]
 name = "uniffi-bindgen"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "uniffi",
 ]
@@ -793,11 +793,11 @@ dependencies = [
 
 [[package]]
 name = "weft-svg-syntax"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "weft-xdm"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "fancy-regex",
  "quick-xml",
@@ -806,11 +806,11 @@ dependencies = [
 
 [[package]]
 name = "weft-xdm-generated"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "weft-xforms"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xpath-ir",
@@ -819,7 +819,7 @@ dependencies = [
 
 [[package]]
 name = "weft-xml"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xpath-ir",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "weft-xpath-ffi"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "uniffi",
  "weft-xdm",
@@ -838,7 +838,7 @@ dependencies = [
 
 [[package]]
 name = "weft-xpath-ir"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -847,22 +847,31 @@ dependencies = [
 
 [[package]]
 name = "weft-xpath-parse"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xpath-ir",
  "weft-xquery-parser",
 ]
 
 [[package]]
+name = "weft-xpointer"
+version = "0.2.1"
+dependencies = [
+ "weft-xdm",
+ "weft-xpath-ir",
+ "weft-xpath-parse",
+]
+
+[[package]]
 name = "weft-xquery-parser"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
 ]
 
 [[package]]
 name = "weft-xslt-runner"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
 ]
@@ -893,7 +902,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xslt-runner",
  "xslt30-stylesheets-01",
@@ -964,7 +973,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-01"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -973,7 +982,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-02"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -982,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-03"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -991,7 +1000,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-04"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1000,7 +1009,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-05"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1009,7 +1018,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-06"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1018,7 +1027,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-07"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1027,7 +1036,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-08"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1036,7 +1045,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-09"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1045,7 +1054,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-10"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1054,7 +1063,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-11"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1063,7 +1072,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-12"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1072,7 +1081,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-13"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1081,7 +1090,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-14"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1090,7 +1099,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-15"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1099,7 +1108,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-16"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1108,7 +1117,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-17"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1117,7 +1126,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-18"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1126,7 +1135,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-19"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1135,7 +1144,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-20"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1144,7 +1153,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-21"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1153,7 +1162,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-22"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1162,7 +1171,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-23"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1171,7 +1180,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-24"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1180,7 +1189,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-25"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1189,7 +1198,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-26"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1198,7 +1207,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-27"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1207,7 +1216,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-28"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1216,7 +1225,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-29"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1225,7 +1234,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-30"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1234,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-31"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1243,7 +1252,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-32"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1252,7 +1261,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-33"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1261,7 +1270,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-34"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1270,7 +1279,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-35"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1279,7 +1288,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-36"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1288,7 +1297,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-37"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1297,7 +1306,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-38"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1306,7 +1315,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-39"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1315,7 +1324,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-40"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1324,7 +1333,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-41"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1333,7 +1342,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-42"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1342,7 +1351,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-43"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1351,7 +1360,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-44"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1360,7 +1369,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-45"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1369,7 +1378,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-46"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1378,7 +1387,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-47"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1387,7 +1396,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-48"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1396,7 +1405,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-49"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1405,7 +1414,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-50"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1414,7 +1423,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-51"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1423,7 +1432,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-52"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1432,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-53"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1441,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-54"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1450,7 +1459,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-55"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1459,7 +1468,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-56"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1468,7 +1477,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-57"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1477,7 +1486,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-58"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1486,7 +1495,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-59"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1495,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-60"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1504,7 +1513,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-61"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1513,7 +1522,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-62"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1522,7 +1531,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-63"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",
@@ -1531,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "xslt30-stylesheets-64"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "weft-xdm",
  "weft-xdm-generated",

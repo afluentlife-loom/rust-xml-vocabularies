@@ -4,7 +4,7 @@
 //! (no binding generator), as tools/js-run.mjs answers the kernel's host.
 //!
 //! The page hands text in, as Blink and WebKit hand libxslt text (cl
-//! plan-0619 s1-surface.txt §3): `pf_compile' a stylesheet's text at its
+//! plan-0619 s1-surface.txt, part 3): `pf_compile' a stylesheet's text at its
 //! URL, `pf_transform' a source's text at its URL with string parameters.
 //! The result comes back two ways, both read by the glue IN PLACE through
 //! typed-array views on this module's memory (`pf_out', `pf_out_len'): the
@@ -172,7 +172,7 @@ struct Out {
     method: Vec<u8>,
     encoding: Vec<u8>,
     media_type: Vec<u8>,
-    // "1" when the output method is §26's default (no xsl:output named
+    // "1" when the output method is XSLT 3.0 §26's default (no xsl:output named
     // one): Blink parses such a fragment's text as html in an html page
     method_by_default: Vec<u8>,
     // the columns (H2): one record per node, document order
@@ -312,7 +312,7 @@ pub unsafe extern "C" fn pf_transform(h: i32, p: *const u8, n: usize, b: *const 
             // the page takes text and its encoding apart (cl plan-0619 gap
             // 10): the text is written as UTF-8 whatever the encoding says,
             // and without the XML declaration, which Blink and WebKit force
-            // off before re-parsing (cl plan-0619 s1-surface.txt §4)
+            // off before re-parsing (cl plan-0619 s1-surface.txt, part 4)
             let mut params = outcome.params.clone();
             params.encoding = Some("UTF-8".into());
             params.omit_xml_declaration = true;

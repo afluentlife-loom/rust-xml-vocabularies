@@ -27,6 +27,16 @@ cause name — not "not yet".
    XPath and XQuery through it. Behind the `xslt` feature of `xpath-ir`,
    `xpath-parse`, `xforms` and `xpath-ffi`, in no crate's default (the
    device builds stay without it).
+4. **XPointer in a page** (cl plan-0709, decision 1208) — precise
+   addressing on pages a host serves: `crates/xpointer` (the XPointer
+   Framework's shorthand and scheme chain, element() and xmlns(), and the
+   xpointer() scheme on xpath-parse and xpath-ir's XPath 3.1), its page
+   module `examples/xpointer_page.rs` (wasm32-unknown-unknown) behind
+   `js/xpointer.mjs`, a fragment identifier (`js/xpointer-fragment.mjs`) and
+   an htmx extension (`js/htmx-xpointer.mjs`). Held to the CL module by its
+   cells (tests/conformance_0709.rs) and in the js tier by
+   js/xpointer-test.mjs. Not here, as the CL module defers them: the 2002
+   draft's ranges and here() / origin().
 
 What those need is in the green tiers (`tools/green.sh`, `tools/green.sh
 wasm`, `tools/green.sh js`; each tier runs `--features xslt` beside the
@@ -112,15 +122,15 @@ past Swift's level, and cl plan-0601 un-parked it:
   exsl:node-set of EXSLT common (the one EXSLT function; decision 1064),
   disable-output-escaping (XSLT 3.0 §26.2: a text node's characters carry
   the property in final output state, the serializer writes them as they
-  are), §26's default output method when no xsl:output names one (the
+  are), XSLT 3.0 §26's default output method when no xsl:output names one (the
   oracle's runner, examples/xslt.rs, serializes by the declared method as
   CL's answers do), xsl:sort's case-order and lang with no collation
-  (§13.1.3: the UCA, the engine's choice), and XSLT 3.0 §21.4's XTDE3365
+  (XSLT 3.0 §13.1.3: the UCA, the engine's choice), and XSLT 3.0 §21.4's XTDE3365
   for a map constructor's duplicate key in a 3.0 stylesheet (XQDY0137
   elsewhere). Behind THE BROWSER PROFILE (`xslt::State::browser_profile`,
   off unless the host turns it on, as the engine's
   FN::*DOCUMENT-FAILURES-IGNORED* is): document() of a resource that
-  cannot be had gives no node (§20.1's recovery, libxslt's answer); the
+  cannot be had gives no node (XSLT 3.0 §20.1's recovery, libxslt's answer); the
   html method's href, action, src and a/@name escaped as libxslt escapes
   them; an xsl:sort with no collation and no default-collation in scope
   compared as Blink and WebKit do (ICU "en", tertiary, upper case first

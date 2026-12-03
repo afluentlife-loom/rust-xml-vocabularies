@@ -54,7 +54,7 @@ fn namespace_declaration_order_matches_the_engine() {
     );
 }
 
-/// XML §3.3.3: a literal line break in an attribute value is a space; a
+/// XML 1.0 §3.3.3: a literal line break in an attribute value is a space; a
 /// character reference to one survives (and serializes back as `&#10;`).
 #[test]
 fn attribute_values_normalize_whitespace() {

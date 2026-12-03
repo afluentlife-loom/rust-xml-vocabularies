@@ -3,8 +3,8 @@
 //! schema's rules as errors SEPM0017/18/19) or a map (each entry checked
 //! against the section's table, XPTY0004) — sequence normalization
 //! (Serialization 3.1 §2), and the output methods: xml, xhtml, html and
-//! text through the kernel's serializer ([`xdm::serialize`]), json (§10)
-//! and adaptive (§11) here.
+//! text through the kernel's serializer ([`xdm::serialize`]), json (Serialization 3.1 §9)
+//! and adaptive (Serialization 3.1 §10) here.
 
 use crate::ctx::Cx;
 use std::rc::Rc;
@@ -92,9 +92,9 @@ pub struct Params {
     /// (plan-0039): a newline after the DOCTYPE, and the XML declaration's
     /// encoding as the output definition spells it.
     pub xslt: bool,
-    /// byte-order-mark (§5.1.? / §20): a BOM before the output.
+    /// byte-order-mark (Serialization 3.1 §5.1.12): a BOM before the output.
     pub byte_order_mark: bool,
-    /// media-type (§7.4.13): what an html head's Content-Type meta states.
+    /// media-type (Serialization 3.1 §7.4.9): what an html head's Content-Type meta states.
     pub media_type: Option<String>,
     /// The browser profile's html URI attributes (cl plan-0628): xdm's
     /// SerializationParams::libxslt_uri_attributes. Not a serialization
@@ -774,7 +774,7 @@ fn node_markup(n: NodeRef<'_>, method: &str) -> XdmResult<String> {
     xml_family(&[Item::Node(n)], &p)
 }
 
-// ---- json (Serialization 3.1 §10) ----------------------------------------
+// ---- json (Serialization 3.1 §9) ----------------------------------------
 
 fn json_string(s: &str, ascii: bool, out: &mut String) {
     out.push('"');
@@ -859,7 +859,7 @@ fn json_item(i: &Item<'_>, p: &Params, out: &mut String) -> XdmResult<()> {
     Ok(())
 }
 
-// ---- adaptive (Serialization 3.1 §11) ------------------------------------
+// ---- adaptive (Serialization 3.1 §10) ------------------------------------
 
 fn adaptive_seq(s: &[Item<'_>], out: &mut String) -> XdmResult<()> {
     match s {
@@ -1089,13 +1089,13 @@ pub fn serialize_with(result: &[Item<'_>], p: &Params) -> XdmResult<String> {
         }
         _ => xml_family(result, p)?,
     };
-    // §5.1.? normalization-form: the serialized characters normalized
+    // Serialization 3.1 §5.1.9, normalization-form: the serialized characters normalized
     let text = match p.normalization_form.as_deref() {
         Some("NFC") => xdm::unicode::normalize(&text, xdm::unicode::Form::Nfc),
         _ => text,
     };
     // an encoding that cannot hold a character writes it as a character
-    // reference, a CDATA section split around it (§5.1.? `the serializer
+    // reference, a CDATA section split around it (Serialization 3.1 §5.1.3 `the serializer
     // MUST ... end the CDATA section ... and output the character using a
     // character reference')
     Ok(match p.encoding.as_deref() {

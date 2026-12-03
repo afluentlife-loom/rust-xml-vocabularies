@@ -1,6 +1,6 @@
 //! Colours (SVG 1.1 §4.2, §4.4) and paint (§11.2).
 //!
-//! §4.2: "color ::= "#" hexdigit hexdigit hexdigit (hexdigit hexdigit
+//! SVG 1.1 §4.2: "color ::= "#" hexdigit hexdigit hexdigit (hexdigit hexdigit
 //! hexdigit)? | "rgb(" wsp* integer comma integer comma integer wsp* ")" |
 //! "rgb(" wsp* integer "%" comma integer "%" comma integer "%" wsp* ")" |
 //! color-keyword", "hexdigit ::= [0-9A-Fa-f]", "comma ::= wsp* "," wsp*",

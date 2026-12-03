@@ -1,7 +1,7 @@
 //! cl plan-0666: route A against the CL engine's answers
 //! (tests/data/plan_0666_cells.tsv, cl plan-0666's instruments/cells.py and
 //! table.py, CL's answers measured cold) — c: comparisons under a declared
-//! default collation (XPath 3.1 §3.7.1, §3.7.2, strings compared in §2.1.1's
+//! default collation (XPath 3.1 §3.7.1, §3.7.2, strings compared in XPath 3.1 §2.1.1's
 //! default collation; XQuery's default collation declaration, XSLT 3.0
 //! §3.7.1's [xsl:]default-collation), and the functions, sorts and order-bys that
 //! read it; k: the join conditions beside CL's (cl plan-0651 F4); d: cl

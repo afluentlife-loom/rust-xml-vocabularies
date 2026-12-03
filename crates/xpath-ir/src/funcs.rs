@@ -223,7 +223,8 @@ pub enum F {
     Trace,
     DefaultCollation,
     DefaultLanguage,
-    // F&O 4.0 §16.1.2-3 and §15.2.19 over a kernel with no JNode (cl
+    // F&O 4.0's spec:fn-40#func-jkey “fn:jkey”, spec:fn-40#func-jvalue “fn:jvalue”
+    // and spec:fn-40#func-array-of-members “array:of-members” over a kernel with no JNode (cl
     // plan-0234, David's decision 351): what reaches the body is what the
     // declared jnode()? / jnode()* lets through, the empty sequence
     JKey,
@@ -497,8 +498,8 @@ pub fn function_choice_40(id: usize, position: usize) -> Option<crate::types::Fn
 }
 
 /// A value for a choice of xs:string and the function type G at POSITION
-/// (fn:replace's $replacement, 4.0 only), coerced as XPath 4.0 §3.4.3
-/// Item Coercion Rules try a choice's alternatives `in order, until an
+/// (fn:replace's $replacement, 4.0 only), coerced as XPath 4.0's
+/// spec:xpath-40#id-item-coercion-rules “Item Coercion Rules” try a choice's alternatives `in order, until an
 /// alternative is found that does not result in a type error'. A function
 /// or a map is no xs:string (atomizing it raises FOTY0013), so it is
 /// coerced to G: refused when of higher arity than G or when a parameter
@@ -865,7 +866,7 @@ impl Builtin {
     /// row's ([`params`]), or the variadic rule's (fn:concat); a function
     /// with no declared row (an engine row, a constructor, §3.14.2's door)
     /// takes it as it is. The partial application's fixed arguments come
-    /// here when it is made (XPath 3.1 §3.1.5.1, 4.0 §4.6.4).
+    /// here when it is made (XPath 3.1 §3.1.5.1, 4.0 spec:xpath-40#id-partial-function-application “Partial Function Application”).
     pub fn convert_arg<'d>(&self, v: Seq<'d>, i: usize, d: &crate::ctx::Dyn<'d>) -> XdmResult<Seq<'d>> {
         let xp40 = d.xp40.get();
         match params(self.id, xp40) {
@@ -899,7 +900,7 @@ impl Builtin {
 
 /// One argument converted by its declared parameter P (argument I of
 /// function ID): a SequenceType by [`convert`]; a choice by the kernel's
-/// choice coercion (XPath 4.0 §3.4.2), then fn:replace's function
+/// choice coercion (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”), then fn:replace's function
 /// alternative by its carried function type (cl plan-0107); a type this
 /// port cannot check (a JNode) as it is — no row with a body declares one.
 fn convert_param<'d>(v: Seq<'d>, p: &Param, id: usize, i: usize, d: &crate::ctx::Dyn<'d>) -> XdmResult<Seq<'d>> {
@@ -1278,7 +1279,7 @@ fn wrap(kind: DateKind, v: xdm::value::DateTimeValue) -> AtomicValue {
     }
 }
 
-/// fn:adjust-*-to-timezone (F&O 3.1 §9.8): TZ None removes the timezone,
+/// fn:adjust-*-to-timezone (F&O 3.1 §9.6): TZ None removes the timezone,
 /// Some(m) puts the value in timezone m — the same instant when it had a
 /// timezone, the same local time when it had none.
 fn adjust(kind: DateKind, v: xdm::value::DateTimeValue, tz: Option<i16>) -> XdmResult<AtomicValue> {
@@ -1573,7 +1574,7 @@ pub fn convert<'d>(seq: Seq<'d>, expected: &SequenceType, position: usize, d: &c
             // function coercion's arity rule, at the boundary: 3.1 `If F and
             // the expected type have different arity, a type error is raised
             // [err:XPTY0004]' (§3.1.5.3); 4.0 `If F has higher arity than T'
-            // (§3.4.4) — so a partial application refuses it when it is made
+            // (spec:xpath-40#id-function-coercion “Function Coercion”) — so a partial application refuses it when it is made
             for i in &seq {
                 if let Some(n) = crate::ctx::arity_of(i) {
                     if n > params.len() || (!xp40 && n != params.len()) {
@@ -1847,7 +1848,7 @@ pub fn lookup<'d>(base: Seq<'d>, key: &LookupKey, cx: &Cx<'_, 'd>) -> XdmResult<
 /// (XPTY0004 otherwise), no two the same key (CODE: XQDY0137, or XSLT 3.0
 /// §21.4's XTDE3365 in a 3.0 stylesheet — the plan's choice, cl plan-0628).
 /// `map { … }`: each entry in order into one map. A keyless entry (XPath
-/// 4.0 §4.14.1.1, the engine's EVAL-MAP-CONSTRUCTOR; cl plan-0341) puts
+/// 4.0 spec:xpath-40#id-map-constructors “Map Constructors”, the engine's EVAL-MAP-CONSTRUCTOR; cl plan-0341) puts
 /// every entry of each map its value delivers — `Each item in the sequence
 /// must be a map' (XPTY0004; this port has no JNode) — so the result is
 /// the merge in order, and a key met twice, keyed or not, is XQDY0137.
@@ -2104,7 +2105,7 @@ fn pair_deep_equal<'d>(p: xdm::NodeRef<'d>, q: xdm::NodeRef<'d>, c: Option<&Coll
     })
 }
 
-/// fn:deep-equal over atomic values and nodes (F&O 3.1 §14.2.1).
+/// fn:deep-equal over atomic values and nodes (F&O 3.1 §14.2.3).
 pub fn deep_equal(a: &[Item<'_>], b: &[Item<'_>]) -> XdmResult<bool> {
     deep_equal_in(a, b, None)
 }
@@ -2451,11 +2452,11 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
         Reverse => Ok(rt::fn_reverse(arg(0))),
         Head => Ok(rt::fn_head(arg(0))),
         Tail => Ok(rt::fn_tail(arg(0))),
-        // F&O 4.0 §14.1.4 fn:foot: `the last item in a sequence'
+        // spec:fn-40#func-foot “fn:foot”: `the last item in a sequence'
         Foot => Ok(arg(0).last().cloned().into_iter().collect()),
-        // F&O 4.0 §2.1.5 fn:identity: `The function returns $input.'
+        // spec:fn-40#func-identity “fn:identity”: `The function returns $input.'
         Identity => Ok(arg(0).to_vec()),
-        // F&O 4.0 §5.4.3 fn:characters: `Splits the supplied string into a
+        // spec:fn-40#func-characters “fn:characters”: `Splits the supplied string into a
         // sequence of single-character strings', () and "" giving ()
         Characters => match arg(0) {
             [] => Ok(Vec::new()),
@@ -2473,7 +2474,7 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
             }
             _ => Err(XdmError::new("XPTY0004", "fn:characters takes at most one string")),
         },
-        // F&O 4.0 §4.4.2 fn:is-NaN: `true if the argument is the xs:float or
+        // spec:fn-40#func-is-NaN “fn:is-NaN”: `true if the argument is the xs:float or
         // xs:double value NaN', any other atomic value false
         // F&O 4.0 fn:graphemes: `Each string in the sequence contains
         // one or more characters that collectively constitute a single
@@ -2650,7 +2651,7 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
             let c = resolve_collation(opt(2), false, cx)?;
             rt::fn_index_of_collated(arg(0), arg(1), c.as_ref())
         }
-        // F&O 4.0 §2.2.5 fn:distinct-values under 4.0 (cl plan-0505,
+        // spec:fn-40#func-distinct-values “fn:distinct-values” under 4.0 (cl plan-0505,
         // decision 823): fn:duplicate-values' judgment — the collation
         // applied, a decimal against a double exactly, the two binary types
         // one — each class's first value kept; under 3.1, 3.1's eq and the
@@ -2815,7 +2816,7 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
         Last => rt::fn_last(&cx.focus),
         Name => rt::fn_name_body(&opt(0).map(<[Item<'d>]>::to_vec).map_or_else(|| context_arg(f, "fn:name"), Ok)?),
         LocalName => rt::fn_local_name_body(&opt(0).map(<[Item<'d>]>::to_vec).map_or_else(|| context_arg(f, "fn:local-name"), Ok)?),
-        // xs:anyURI, as F&O 3.1 §2.? types it (the kernel answers a string)
+        // xs:anyURI, as F&O 3.1 §13.3 types it (the kernel answers a string)
         NamespaceUri => Ok(rt::fn_namespace_uri_body(&opt(0).map(<[Item<'d>]>::to_vec).map_or_else(|| context_arg(f, "fn:namespace-uri"), Ok)?)?
             .into_iter()
             .map(|i| Item::Atomic(AtomicValue::AnyUri(i.string_value().unwrap_or_default().into())))
@@ -3080,7 +3081,7 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
         // FULLY-NORMALIZED over Unicode 15.1.0; any other FOCH0003
         // F&O 3.1 §16.3.1 (plan-0034 S1)
         LoadXqueryModule => crate::xquery::load_xquery_module(arg(0), opt(1), cx.dynx()),
-        // F&O 3.1 §16.4.1 through the host's processor (plan-0039 S2)
+        // F&O 3.1 §16.3.2 through the host's processor (plan-0039 S2)
         Transform => match cx.dynx().transformer.get() {
             Some(t) => t.transform(arg(0), cx),
             None => Err(crate::plan::not_yet_error("missing function", "fn:transform#1")),
@@ -3154,8 +3155,9 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
         // a supplied argument to its declared JNode type, which nothing here
         // matches, so an item is XPTY0004 there and only the empty sequence
         // reaches the body, which trusts it — `If $input is the empty
-        // sequence, the function returns the empty sequence' (§16.1.2-3);
-        // `array:of-members(())' is `[]' (§15.2.19), each member a JNode's
+        // sequence, the function returns the empty sequence' (spec:fn-40#func-jkey “fn:jkey”,
+        // spec:fn-40#func-jvalue “fn:jvalue”);
+        // `array:of-members(())' is `[]' (spec:fn-40#func-array-of-members “array:of-members”), each member a JNode's
         // jvalue and no JNode reaching it. The context value has no door: read
         // here, it `is not an instance of the sequence type jnode()?' unless
         // it is empty, XPTY0004 (and absent, XPDY0002, the focus's own).
@@ -3252,7 +3254,7 @@ pub fn body<'d>(b: F, a: &[Seq<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
         // F&O 4.0 fn:jtree: `a root JNode whose jvalue property is $input' —
         // a JNode, which this port has not (decision 351): not yet
         JTree => Err(XdmError::new(crate::plan::NOT_YET, "JNode: fn:jtree's root JNode (fn:jtree's JNodes, which this port has not)")),
-        // the dynamic context's environment variables (F&O 3.1 §15.5: which
+        // the dynamic context's environment variables (F&O 3.1 §14.6.8: which
         // are exposed is implementation-defined): the run's, as the CL driver
         // binds them and the export's header carries them (cl plan-0249)
         AvailableEnvironmentVariables => Ok(cx.dynx().environment_variables.borrow().iter().map(|(n, _)| Item::Atomic(AtomicValue::string(n))).collect()),

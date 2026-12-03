@@ -112,7 +112,7 @@ impl Core {
     }
 
     /// The text read so far is a node: unless it is whitespace outside the
-    /// document element (XML §2.1) or in an element the DTD declares
+    /// document element (XML 1.0 §2.1) or in an element the DTD declares
     /// element-only (XSLT 3.0 §4.3, the Infoset's [element content
     /// whitespace]).
     fn flush<E: Events>(&mut self, out: &mut E) -> XdmResult<()> {
@@ -186,7 +186,7 @@ impl Core {
                 }
             }
             // The internal subset's ATTLIST defaults and types, where
-            // crate::dtd did not read the DTD. XML §3.3.2: an attribute
+            // crate::dtd did not read the DTD. XML 1.0 §3.3.2: an attribute
             // declared with a default (#FIXED or a plain literal) is supplied
             // on every element of that type that does not carry it, and the
             // XDM tree has it like any other (XSLT30TS attribute-0501 copies a
@@ -229,7 +229,7 @@ impl Core {
         for attr in start.attributes() {
             let attr = attr.map_err(refuse)?;
             let key = std::str::from_utf8(attr.key.as_ref()).unwrap_or("");
-            // Attribute-value normalization, XML §3.3.3: a literal tab, LF or
+            // Attribute-value normalization, XML 1.0 §3.3.3: a literal tab, LF or
             // CR in the value becomes a space BEFORE references are expanded,
             // so an `&#10;` survives. quick-xml leaves this to us.
             let raw = String::from_utf8_lossy(attr.value.as_ref());
@@ -255,7 +255,7 @@ impl Core {
             let ty = self.type_of(lexical, key);
             self.attributes.push(Attribute { name: QName::new(namespace.as_deref(), prefix, local), value, ty });
         }
-        // any DTD default this element does not carry (XML §3.3.2), in
+        // any DTD default this element does not carry (XML 1.0 §3.3.2), in
         // declaration order after its own
         for (element, attr, value) in &self.defaults {
             if element != lexical || self.attributes.iter().any(|a| a.name.lexical() == *attr) {
@@ -288,7 +288,7 @@ pub(crate) fn configured<R: BufRead>(mut reader: NsReader<R>) -> NsReader<R> {
     reader
 }
 
-/// Line ends as XML §2.11 has them: CRLF and a lone CR read as LF before
+/// Line ends as XML 1.0 §2.11 has them: CRLF and a lone CR read as LF before
 /// anything else sees the text.
 pub(crate) fn line_ends(text: &str) -> String {
     text.replace("\r\n", "\n").replace('\r', "\n")

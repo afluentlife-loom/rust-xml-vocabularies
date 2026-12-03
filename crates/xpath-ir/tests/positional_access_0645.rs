@@ -21,7 +21,7 @@
 //!
 //! THE CELLS (tests/data/plan_0645_cells.tsv, piece a): each a stylesheet
 //! over a small source, its expectation the CL engine's answer (XPath 3.1
-//! §3.3.2's positions, F&O 3.1 §14.4.5's fn:sum).
+//! §3.3.3's positions, F&O 3.1 §14.4.5's fn:sum).
 #![cfg(feature = "xslt")]
 
 mod support_0645;

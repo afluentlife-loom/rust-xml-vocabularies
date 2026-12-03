@@ -1,11 +1,17 @@
 [package]
 name = "weft-xdm"
-description = "The hand-written XDM kernel a compiled stylesheet runs over: values, sequences, a document tree, a builder, the serializer."
+description = "The XQuery and XPath Data Model for weft: atomic values, sequences, an owned document tree and its builder, the XML, HTML, XHTML and text serializers, and errors as W3C codes."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xml", "xdm", "xpath", "xslt"]
+categories = ["data-structures"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "LICENSE-UNICODE", "NOTICE"]
 
 [dependencies]
 fancy-regex = "0.19.2"

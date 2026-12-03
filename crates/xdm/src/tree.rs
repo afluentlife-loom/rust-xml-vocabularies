@@ -89,7 +89,7 @@ pub(crate) struct NodeData {
     pub(crate) any_type: bool,
 }
 
-/// The DTD attribute types the XPath functions read (XML §3.3.1).
+/// The DTD attribute types the XPath functions read (XML 1.0 §3.3.1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AttrType {
     Id,
@@ -170,6 +170,7 @@ fn by_rule(old: Vec<(Rc<str>, Rc<str>)>, rule: &[(Rc<str>, Rc<str>)], keep_unbou
     out
 }
 
+/// The technique: spec:doc-rust-document-tree#arena (implements) “A document is one array”.
 #[derive(Debug)]
 pub struct Document {
     pub(crate) nodes: Vec<NodeData>,
@@ -269,7 +270,7 @@ impl Document {
     /// what the DTD's relative system identifiers resolve against
     /// ([`crate::dtd::prepare`]).
     fn parse_with(xml: &str, location: Option<&str>) -> XdmResult<Rc<Document>> {
-        // End-of-line handling, XML §2.11: CRLF and a lone CR read as
+        // End-of-line handling, XML 1.0 §2.11: CRLF and a lone CR read as
         // LF before anything else sees the text. quick-xml leaves them.
         let normalized;
         let xml = if xml.contains('\r') {
@@ -400,7 +401,7 @@ impl crate::reader::Events for TreeEvents {
 }
 
 /// The ATTLIST DEFAULTS of a DOCTYPE's internal subset, as
-/// (element, attribute, value) in declaration order. XML §3.3.2: a
+/// (element, attribute, value) in declaration order. XML 1.0 §3.3.2: a
 /// declaration ends with either `#REQUIRED`, `#IMPLIED`, an optional
 /// `#FIXED` and a quoted default, or a quoted default alone — only the
 /// last two supply a value. Anything the scan does not understand is

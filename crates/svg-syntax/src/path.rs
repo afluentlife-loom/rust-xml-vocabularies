@@ -49,7 +49,7 @@ pub enum Segment {
     SmoothQuadraticCurveTo { relative: bool, x: f64, y: f64 },
     /// F.6.1's endpoint parameterization; the radii as written. A radius
     /// of 0 is read and a negative one is a path-data error at its command
-    /// (§8.3.9: a radius is a nonnegative-number, no sign; decision 426,
+    /// (SVG 1.1 §8.3.9: a radius is a nonnegative-number, no sign; decision 426,
     /// over F.5's "A non-positive radius value is an error."). What a 0 or
     /// an out-of-range radius DRAWS is the renderer's, not this reader's:
     /// F.6.2, and SVG 2 §9.5.1, "Arbitrary numerical values are permitted for

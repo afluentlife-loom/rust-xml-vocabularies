@@ -151,6 +151,8 @@ fn str_list(items: &[Json]) -> Result<String, String> {
 }
 
 /// The Rust text of grammar31.rs for the grammar JSON TEXT.
+///
+/// The technique: spec:doc-rust-grammar#generated-grammar (implements) “The grammar is the specification's”.
 pub fn generate(text: &str) -> Result<String, String> {
     let g = json::parse(text).map_err(|e| format!("not JSON: {e:?}"))?;
     if s(&g, "format")? != "xquery-grammar" {

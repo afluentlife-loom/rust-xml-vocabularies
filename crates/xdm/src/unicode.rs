@@ -253,7 +253,7 @@ pub enum Form {
     /// supports it (cl plan-0057; src/text/unicode-database.lisp
     /// FULLY-NORMALIZE). The algorithm is stated in the same words in each:
     ///   spec:fn-31#func-normalize-unicode — XPath and XQuery Functions and
-    ///   Operators 3.1, §5.4.6 fn:normalize-unicode: “Conforming
+    ///   Operators 3.1 (F&O 3.1 §5.4.6) fn:normalize-unicode: “Conforming
     ///   implementations must support normalization form "NFC" and may
     ///   support normalization forms "NFD", "NFKC", "NFKD", and
     ///   "FULLY-NORMALIZED".” and “A string is converted to FULLY-NORMALIZED
@@ -261,7 +261,7 @@ pub enum Form {
     ///   composing character, prepend a single space (x20); convert the
     ///   resulting string to normalization form NFC.”
     ///   spec:fn-40#func-normalize-unicode — XPath and XQuery Functions and
-    ///   Operators 4.0 (QT4 CG editor's draft), §5.3.14 fn:normalize-unicode:
+    ///   Operators 4.0 (QT4 CG editor's draft), fn:normalize-unicode:
     ///   “Conforming implementations must support normalization form NFC
     ///   and may support normalization forms NFD, NFKC, NFKD, and
     ///   FULLY-NORMALIZED.” and the same conversion, word for word.

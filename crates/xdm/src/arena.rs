@@ -47,6 +47,8 @@ use crate::tree::Document;
 /// }                                                               // `arena` dropped here
 /// let _ = escaped.kind(); // error[E0597]: `arena` does not live long enough
 /// ```
+///
+/// The technique: spec:doc-rust-document-tree#one-owner (implements) “The document is the unit of ownership”.
 #[derive(Default)]
 pub struct TreeArena {
     docs: RefCell<Vec<Rc<Document>>>,

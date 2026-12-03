@@ -517,7 +517,7 @@ pub const AXES_40: &[&str] = &["following-or-self", "following-sibling-or-self",
 /// ForwardAxis has `namespace::', which XQuery 3.1 does not; under 4.0 the
 /// draft's Axis (spec:xpath-40#axes “Axes”; notes.lisp
 /// INSTALL-DRAFT-ALTERNATIVE "ForwardAxis" "Axis") has [`AXES_40`] too in
-/// both modes, and `namespace::' in XQuery as well (spec:xquery-40#axes:
+/// both modes, and `namespace::' in XQuery as well (spec:xquery-40#axes “Axes”:
 /// `XQuery supports the namespace axis'). Until cl plan-0347 this reader
 /// had the 3.1 names alone in every generation.
 fn forward_axis(peg: &mut Peg<'_>, prod: u16, pos: usize, out: &mut Vec<Kid>) -> Option<usize> {

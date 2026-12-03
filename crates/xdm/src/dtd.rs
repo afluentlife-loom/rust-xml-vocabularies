@@ -6,17 +6,17 @@
 //!
 //! - reads the internal subset, then the external one (XML 1.0 §2.8: the
 //!   internal subset is "considered to occur before" it), so the first
-//!   declaration of a name binds (§4.2, §3.3) across both;
+//!   declaration of a name binds (XML 1.0 §4.2, §3.3) across both;
 //! - expands parameter entities between declarations and inside them,
 //!   padded with a space each side (§4.4.8), and includes them in entity
-//!   values (§4.4.5); resolves INCLUDE / IGNORE sections (§3.4);
+//!   values (§4.4.5); resolves INCLUDE / IGNORE sections (XML 1.0 §3.4);
 //! - collects the general entities: an internal one's replacement text
 //!   (character references resolved, general references bypassed), an
 //!   external parsed one's text, read from beside the DTD that declared it;
 //! - removes the DOCTYPE from the text, leaving its line ends so every
 //!   later line keeps its number, and expands the declared general-entity
 //!   references in what follows (not in comments, PIs or CDATA) — the
-//!   replacement text is parsed as though written there (§4.4.2), which is
+//!   replacement text is parsed as though written there (XML 1.0 §4.4.2), which is
 //!   what a textual substitution before parsing gives;
 //! - answers the ATTLIST defaults and the element types declared with
 //!   ELEMENT-ONLY content, whose whitespace text is no node (XSLT 3.0 §4.3;

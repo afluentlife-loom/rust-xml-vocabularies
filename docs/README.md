@@ -22,6 +22,8 @@
   feature area.
 - [xslt-err-codes.tsv](xslt-err-codes.tsv) — the cases where the port and the
   engine both raise an error, with different codes.
+- [citations.tsv](citations.tsv) — every section and quotation the sources
+  cite, with a link to it ([the check](testing.md#the-citations)).
 - [frozen-inputs.tsv](frozen-inputs.tsv),
   [export-manifest.json](export-manifest.json) — every file that came from
   somewhere else, with its SHA-256.

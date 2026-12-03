@@ -34,7 +34,7 @@ fn a_sort_key_record_is_matched_field_by_field() {
     assert!(!item_matches(&t, &map(vec![("order", rt::string("up"))])));
     assert!(!item_matches(&t, &map(vec![("key", rt::string("name"))])));
     assert!(!item_matches(&t, &map(vec![("collation", [rt::string("a"), rt::string("b")].concat())])));
-    // and the door says so (XPath 4.0 §3.4.2; XPTY0004)
+    // and the door says so (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”; XPTY0004)
     let keys = SequenceType { item: t, occurrence: Occurrence::ZeroOrMore };
     assert!(coerce_seq(vec![map(vec![("order", rt::string("ascending"))])], &keys, 1, true).is_ok());
     assert_eq!(coerce_seq(vec![map(vec![("keys", key)])], &keys, 1, true).unwrap_err().code, "XPTY0004");

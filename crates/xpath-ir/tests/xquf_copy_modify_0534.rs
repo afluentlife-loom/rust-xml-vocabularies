@@ -138,7 +138,7 @@ fn the_xqueryx_of_each_form() {
 
 #[test]
 fn fn_identity_in_4_0_alone() {
-    // F&O 4.0 §2.1.5: `The function returns $input.'
+    // spec:fn-40#func-identity “fn:identity”: `The function returns $input.'
     assert_eq!(evaluate_text_40("fn:identity((1, 'a', <b/>)) => count()"), Ok("3".into()));
     assert_eq!(evaluate_text_40("fn:identity(())"), Ok("".into()));
     assert_eq!(evaluate_text("fn:identity(1)"), Err("XPST0017".into()));

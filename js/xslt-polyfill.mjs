@@ -6,7 +6,7 @@
 // no binding generator, no package.
 //
 // TEXT IN, AS BLINK AND WEBKIT HAND LIBXSLT TEXT: the source and stylesheet
-// nodes serialized (cl plan-0619 s1-surface.txt §3), compiled and run under
+// nodes serialized (cl plan-0619 s1-surface.txt, part 3), compiled and run under
 // route A's browser profile (cl plan-0628). THE RESULT COMES BACK AS COLUMNS
 // (the browser embassy): the module lays the result tree out in its own
 // memory as the CL engine's piece document does — one record per node in

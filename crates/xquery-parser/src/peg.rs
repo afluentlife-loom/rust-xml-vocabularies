@@ -177,6 +177,7 @@ pub enum Mode {
 /// the vector and answers the end.
 pub type Override = fn(&mut Peg<'_>, u16, usize, &mut Vec<Kid>) -> Option<usize>;
 
+/// The technique: spec:doc-rust-grammar#memoised-descent (implements) “Each production is tried once at each place”.
 type Memo = HashMap<(u16, usize), Option<(usize, Rc<Node>)>, BuildHasherDefault<Fx>>;
 
 /// The parser state of one parse (peg.lisp's specials).

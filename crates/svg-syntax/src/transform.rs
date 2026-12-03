@@ -40,7 +40,7 @@
 //! grammar — §8.5 defines the attribute "as defined in [css-transforms-1]",
 //! whose §7.2 writes ""translate" wsp* "(" wsp* number ( comma-wsp? number
 //! )? wsp* ")"" and the like for scale, rotate and matrix; between two
-//! transforms it is only the browsers', since that §7.2 keeps "transform |
+//! transforms it is only the browsers', since that CSS Transforms 1 §7.2 keeps "transform |
 //! transform comma-wsp transforms". Each is reported; with `strict_readings`
 //! each is refused, as above.
 //!

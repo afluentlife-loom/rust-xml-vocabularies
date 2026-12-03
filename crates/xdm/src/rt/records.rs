@@ -2,7 +2,7 @@
 //! meets them (cl plan-0234, David's decision 350): a map matches a record
 //! type when every key is a declared field's name and every field's value —
 //! the empty sequence for an absent one — is an instance of the field's
-//! declared type (XPath 4.0 §3.2.8.3: "A map containing an entry whose key
+//! declared type (spec:xpath-40#id-record-test “Record Types”: "A map containing an entry whose key
 //! is not the name of a declared field cannot be coerced to the record type";
 //! "a field that is absent from the map supplied on construction is filled
 //! with the empty sequence"). Until then a labeled record matched any map by

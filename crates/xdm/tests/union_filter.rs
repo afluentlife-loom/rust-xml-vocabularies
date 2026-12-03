@@ -1,5 +1,5 @@
 //! `A | B` over nodes (XPath 3.1 §3.4.2) and a filter over a whole
-//! sequence (§3.3.3). The engine's answers and SaxonJ-HE 13.0's over
+//! sequence (§3.2.1). The engine's answers and SaxonJ-HE 13.0's over
 //! `<r><a id="a1" k="x">1</a><b id="b1">2</b><a id="a2">3</a><c><a id="a3">4</a></c></r>`,
 //! 2026-09-19: `//b | //a` is a1 b1 a2 a3; `//a | //a` a1 a2 a3; `@k | //a`
 //! puts a1 before its attribute; `1 | //a` is XPTY0004; `(1,2,3)[2.0]` 2,

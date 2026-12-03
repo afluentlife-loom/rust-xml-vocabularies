@@ -1,11 +1,16 @@
 [package]
 name = "weft-xslt-runner"
-description = "The host side of a compiled stylesheet: read the source, run the generated transform, serialize. Hand-written; the only host I/O in the workspace besides examples."
+description = "The host side of an XSLT stylesheet compiled ahead of time to Rust by weft: read the source document, run the transform, serialize the result."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xslt", "xml"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
 
 [dependencies]
 xdm = { workspace = true }

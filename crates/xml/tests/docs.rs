@@ -217,3 +217,39 @@ fn every_technique_names_code_that_exists() {
     assert!(sections >= 19, "{sections} sections");
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// The scheme of a citation, kept apart from what follows it: this file's
+/// planted citations are not the port's (tools/citations.sh reads it too).
+const SPEC: &str = "spec";
+
+/// What is wrong between a techniques page and the code it describes, with
+/// CODE the text of a file of the port (cl plan-0716): every section cited,
+/// by the key doc-rust-PAGE, the id and the heading, from a file its `Where it
+/// is' names.
+fn citation_problems(path: &str, page: &str, code: impl Fn(&str) -> String) -> Vec<String> {
+    let name = path.rsplit('/').next().unwrap().trim_end_matches(".md");
+    let mut out = Vec::new();
+    for section in prose(page).join("\n").split("\n<a id=\"").skip(1) {
+        let id = section.split('"').next().unwrap();
+        let heading = section.lines().nth(1).unwrap_or("").trim_start_matches('#').trim();
+        let cited = format!("{SPEC}:doc-rust-{name}#{id} (implements) “{heading}”");
+        let place = section.split("\n### Where it is\n").nth(1).unwrap_or("").split("\n### ").next().unwrap();
+        let files: Vec<&str> = place.lines().filter_map(|l| l.strip_prefix("- `")).filter_map(|l| l.split('`').next()).collect();
+        if !files.iter().any(|f| code(f).contains(&cited)) {
+            out.push(format!("{path}#{id}: none of its files has {cited}"));
+        }
+    }
+    out
+}
+
+#[test]
+fn every_technique_is_cited_by_its_code() {
+    let page = "# T\n\n<a id=\"a\"></a>\n## A b\n\n### Where it is\n\n- `x.rs`: `f`\n";
+    assert!(citation_problems("docs/p.md", page, |_| format!("/// {SPEC}:doc-rust-p#a (implements) “A b”.")).is_empty());
+    for code in ["", "doc-rust-p#a (implements) “A c”.", "doc-rust-p#b (implements) “A b”."] {
+        assert_eq!(citation_problems("docs/p.md", page, |_| format!("/// {SPEC}:{code}")).len(), 1, "{code}");
+    }
+    let code = |f: &str| std::fs::read_to_string(root().join(f)).unwrap_or_default();
+    let bad: Vec<String> = pages("docs/techniques").iter().filter(|p| !p.ends_with("/README.md")).flat_map(|p| citation_problems(p, &text(p), code)).collect();
+    assert!(bad.is_empty(), "{bad:#?}");
+}

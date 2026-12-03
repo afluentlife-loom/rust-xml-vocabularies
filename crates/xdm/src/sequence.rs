@@ -60,7 +60,7 @@ impl Sequence {
                 AtomicValue::Decimal(d) => !d.is_zero(),
                 AtomicValue::Double(x) => !(x.is_nan() || *x == 0.0),
                 AtomicValue::Float(x) => !(x.is_nan() || *x == 0.0),
-                // No effective boolean value (F&O §2.4.3).
+                // No effective boolean value (XPath 3.1 §2.4.3).
                 AtomicValue::AnyUri(s) => !s.is_empty(),
                 AtomicValue::Date(_) | AtomicValue::Time(_) | AtomicValue::DateTime(_) | AtomicValue::QName(_) | AtomicValue::Duration(_)
                 | AtomicValue::HexBinary(_) | AtomicValue::Base64Binary(_) | AtomicValue::G(..) => {

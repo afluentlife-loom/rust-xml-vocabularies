@@ -267,7 +267,7 @@ fn one(stylesheet: &str, source: &str, inline: bool, template: Option<&str>, par
     let mut out = ran?;
     // the oracle's answers are serialized by the declared method (the
     // unnamed xsl:output's, else xml): tools/xslt-engine-answers.lisp sets
-    // the output definition's method declared, so §26's default for an
+    // the output definition's method declared, so XSLT 3.0 §26's default for an
     // html root is not the engine's answer here (cl plan-0628)
     if out.output_method_by_default {
         out.params.method = sheet.output.method.clone();

@@ -24,7 +24,7 @@ default one:
 
 | tier | what it runs | needs |
 |---|---|---|
-| `tools/green.sh` | every crate but the parked ones, with the default features, with none, and with `xslt`; the command; the README's numbers | cargo with the crates already fetched (`cargo fetch`), `python3` |
+| `tools/green.sh` | every crate but the parked ones, with the default features, with none, and with `xslt`; the command; the README's numbers; the citations, when `CL_XML_VOCABULARIES` names an engine ([below](#the-citations)) | cargo with the crates already fetched (`cargo fetch`), `python3` |
 | `tools/green.sh wasm` | the library crates' tests **run** on `wasm32-wasip1` | that rustup target, node |
 | `tools/green.sh js` | the same tests run on `wasm32-unknown-unknown`, on node's main thread with its default stack, as a page would; the browser prototype's cells | that target, node |
 
@@ -48,6 +48,34 @@ and the W3C test suites; nobody outside the project has done so yet.
 - **XSLT 3.0**: `tools/xslt-ratchet.sh` runs the port over the W3C XSLT 3.0
   suite and compares each answer with the engine's, and with the Swift
   port's. Its floors are in [xslt-ratchet.tsv](xslt-ratchet.tsv).
+
+## The citations
+
+The comments say which section of which specification a piece of code
+answers. `tools/citations.sh` asks whether those sections are there:
+
+```text
+CL_XML_VOCABULARIES=../cl-xml-vocabularies tools/citations.sh
+```
+
+It reads the port's sources as text and judges every `XSLT 3.0 §9.3` and every
+`spec:` key with an anchor and a quoted heading, using the Common Lisp
+engine's own judge and its copies of the specifications. It fails, with the
+file and line, on a section or an anchor that the document does not have, on
+a heading that is not there, on a 4.0 draft cited by a number, and on a number
+that names no document; and when [citations.tsv](citations.tsv), its table of
+everything cited, with a link to each, is not what the sources cite now.
+`tools/citations.sh write` writes the table and refuses to add such a fault
+to it.
+
+What it cannot see is a number that exists and is the wrong one.
+
+Like the generators, it is a development step. Nothing that builds or tests
+the port needs it. It needs SBCL, Quicklisp and a git checkout of the engine
+that has the commit [`tools/citations.tsv`](../tools/citations.tsv) names; that
+commit is in the engine's development repository, not in its published one.
+`tools/green.sh` runs it when `CL_XML_VOCABULARIES` names a checkout, and says
+when it did not.
 
 ## What the XSLT numbers mean
 
@@ -93,3 +121,18 @@ disagreement, so the floors do not move for them.
 - Where the port and the engine disagree, the specification decides; a case
   where the port is right is kept as one
   (`crates/xpath-ir/tests/outside_0374.rs`).
+
+## Before a release
+
+- `tools/package-check.sh` packages every published crate as crates.io
+  would receive it, without publishing: it refuses a warning, a packaged
+  file outside `src/`, `examples/` and the licence files (so no test data or
+  exported answers ship), a home path or a host name in a packaged file, and
+  a `.crate` that does not build from its own contents with only the other
+  `.crate` files beside it. `crates/xml/tests/names.rs` holds each published
+  crate's metadata in every tier.
+- `python3 -I tools/api-diff.py OLD NEW` lists the public API's changes
+  between two commits, crate by crate, from rustdoc's JSON (read on the
+  stable toolchain through `RUSTC_BOOTSTRAP=1`; nothing is fetched). Under
+  0.x a minor version may break anything; the list is what a release's notes
+  say it broke ([Stability](../README.md#stability)).

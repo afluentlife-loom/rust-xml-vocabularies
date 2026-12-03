@@ -1,5 +1,5 @@
 //! Kind tests as path steps (XPath 3.1 §3.3.2.1) and `instance of`
-//! (§3.13.1). Every expectation is the engine's answer and SaxonJ-HE
+//! (XPath 3.1 §3.14.1). Every expectation is the engine's answer and SaxonJ-HE
 //! 13.0's over `<r id="r1"><!--c1--><?x d1?><?y d2?>t1<a k="1">ta<!--c2--><b/></a><x/></r>`,
 //! measured 2026-09-19 (probe ki/, 50 cells, identical).
 

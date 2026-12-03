@@ -1,0 +1,38 @@
+# tools/citations.tsv — what this port's comments mean by a section number
+# (cl plan-0716, decision 1226). tools/citations.sh reads it; the rules of
+# reading are the engine's own (its tools/port-citations.lisp).
+#
+# A comment names its document (`XSLT 3.0 §9.3'). A number with no name is the
+# document the comment it stands in names, else the one the file's first
+# comment names, else the one a row here gives. Tab-separated:
+#   port   NAME              this port's name: its docs/techniques/ pages are
+#                            cited as spec:doc-NAME-PAGE#ID
+#   engine COMMIT            the engine commit whose judge, and whose copies of
+#                            the specifications, answer
+#   scope  PATH-PREFIX  KEY  the document a bare number means under a path
+#                            (the longest prefix wins)
+#   name   WRITTEN-AS   KEY  a document's name as this port writes it, beside
+#                            the engine's own table of names
+#   unread PATH-PREFIX  WHY  not read for citations
+# KEY is the engine's key for a document (xslt-30, fn-31), or the name of one
+# of this port's docs/ pages with numbered headings.
+#
+# crates/xdm-generated/src/ir_vocabulary.rs has no row: the engine wrote it, and
+# its twelve bare numbers are the engine's to name (five are an older draft's:
+# xsl:try is XSLT 3.0's section 8.3, not 6.4). docs/citations.tsv books them.
+port	rust	this repository
+engine	e6cd496bfee57c25a494ca8849a56af3ef505cca	cl plan-0716
+scope	crates/svg-syntax/	svg-11
+scope	crates/xforms/	xforms-11
+scope	crates/xpath-ir/src/xslt/	xslt-30
+scope	crates/xdm/src/dtd.rs	xml-10
+scope	crates/xpointer/	xpointer-framework
+name	Namespaces in XML 1.0	xml-names
+name	Namespaces	xml-names
+name	CSS2	css-2
+name	css-transforms-1	css-transforms-1
+name	xml:id 1.0	xml-id
+name	XML Namespaces	xml-names
+name	Unicode	unicode
+name	Unicode Collation Algorithm	uts-10
+unread	docs/investigations/	records of the day they were made, not claims kept true

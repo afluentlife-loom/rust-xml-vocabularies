@@ -42,6 +42,7 @@ enum TopItem {
 /// sequence mode, last-atomic).
 type Saved = (Document, Vec<usize>, bool, bool);
 
+/// The technique: spec:doc-rust-document-tree#destination-passing (implements) “Results are written into a builder”.
 pub struct Builder {
     doc: Document,
     open: Vec<usize>,
@@ -59,7 +60,7 @@ pub struct Builder {
     /// made at the top level, and what `atomic` / `existing_node` add.
     top_items: Vec<TopItem>,
     /// The last thing written was an atomic value's text: the next atomic
-    /// is joined with a single space (§5.7.1 — adjacent atomic values in
+    /// is joined with a single space (XSLT 3.0 §5.7.1 — adjacent atomic values in
     /// the content sequence, across instructions, as the engine's
     /// APPEND-ATOMIC-TEXT joins them).
     last_atomic: bool,

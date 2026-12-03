@@ -1,0 +1,36 @@
+CELL	shorthand resolves via xml:id	B1	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+CELL	shorthand that matches nothing is an error	nosuchid	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-UNRESOLVED
+CELL	shorthand may start with a modifier letter	˂id	<r><x xml:id="˂id">modifier-letter</x></r>	seq:/1/1 name:x
+CELL	a non-NameStartChar that ALPHA-CHAR-P likes is rejected	µid	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+CELL	element() scheme resolves	element(/1/2)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+CELL	an unsupported scheme is skipped and a later part wins	nosuch(whatever)element(/1/2)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+CELL	the first part that identifies anything wins	element(/1/2)element(/1/1)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+CELL	a part identifying nothing falls through to the next	element(/1/9)element(/1/1)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/1 name:a
+CELL	no part identifying anything is an error	element(/1/9)element(/1/8)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-UNRESOLVED
+CELL	xmlns() binds a prefix for the xpointer() body that follows	xmlns(h=http://www.w3.org/1999/xhtml)xpointer(//h:b)	<r xmlns="http://www.w3.org/1999/xhtml"><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+CELL	an unbound prefix in an xpointer() body is an error	xpointer(//h:b)	<r xmlns="http://www.w3.org/1999/xhtml"><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+CELL	xmlns() bindings survive a part that identifies nothing	xmlns(a=urn:a)xmlns(b=urn:b)xpointer(//a:none)xpointer(//a:x)	<r xmlns:a="urn:a"><a:x/></r>	seq:/1/1 name:x
+CELL	an unbalanced scheme body is a syntax error	element(/1/2	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+CELL	an empty pointer is a syntax error		<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+PROBE	bindings survive a failed xpointer() part	xmlns(a=urn:a)xmlns(b=urn:b)xpointer(//a:none)xpointer(//a:x)	<r xmlns:a="urn:a"><a:x/></r>	seq:/1/1 name:x
+PROBE	an xpointer() of an atomic value	xpointer(1+1)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	value:2
+PROBE	an xpointer() of two elements	xpointer(/r/*)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	nodes:2 seq:/1/1 name:a seq:/1/2 name:b
+PROBE	element() from an ID with a child sequence	element(S/2)	<r><s xml:id="S"><t/><u/></s></r>	seq:/1/1/2 name:u
+PROBE	an XHTML id is a shorthand's ID	P	<html xmlns="http://www.w3.org/1999/xhtml"><p id="P"/></html>	seq:/1/1 name:p
+PROBE	a no-namespace id is no ID	P	<r><p id="P"/></r>	error:XPOINTER-UNRESOLVED
+PROBE	a prefixed unknown scheme is skipped	foo:bar(x)element(/1/1)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/1 name:a
+PROBE	balanced parentheses in a body	xpointer(//*[.='x(y)'])	<r><a>x(y)</a></r>	nodes:2 seq:/1 name:r seq:/1/1 name:a
+PROBE	caret escapes in a body	xpointer(//*[.='x^(y'])	<r><a>x(y</a></r>	nodes:2 seq:/1 name:r seq:/1/1 name:a
+PROBE	element() whose first step is not 1	element(/2)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-UNRESOLVED
+PROBE	white space between parts	element(/1/9) element(/1/1)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/1 name:a
+PROBE	leading white space before a shorthand	  B1	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+PROBE	trailing white space after a shorthand	B1 	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+PROBE	an xpointer() that selects nothing	xpointer(//nomatch)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-UNRESOLVED
+PROBE	an xpointer() of a text node	xpointer(//b/text())	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	node:text
+PROBE	an xpointer() of an attribute	xpointer(//a/@xml:id)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	node:attribute
+PROBE	an element() position with junk after its digits	element(/1/2x)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	seq:/1/2 name:b
+PROBE	an xmlns() with no prefix	xmlns(=urn:u)element(/1/1)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+PROBE	an element() position of 0	element(/1/0)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+PROBE	a scheme name ending in a colon	a:(x)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+PROBE	a dangling caret	xpointer(^	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR
+PROBE	an illegal caret escape	xpointer(^x)	<r><a xml:id="A1">alpha</a><b xml:id="B1">beta</b></r>	error:XPOINTER-SYNTAX-ERROR

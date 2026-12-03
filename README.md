@@ -10,7 +10,7 @@ and is measured against that engine's answers. Use it to run XPath, XQuery or
 your own XSLT stylesheets (1.0, 2.0 or 3.0) from a shell or a Rust program
 without a JVM or a C library; to read XML into your own types, a plain parser
 is simpler. Building it needs a Rust toolchain, and the library crates also
-build for WebAssembly. It is version 0.2.0, had from this repository only.
+build for WebAssembly. It is version 0.2.1, had from this repository only.
 
 <!-- headline -->
 Measured on the W3C test cases that engine passes, weft passes 22,511 of 22,511 for
@@ -38,6 +38,7 @@ weft xpath '(1 to 3) ! (. * 2)'     # => 2 4 6
 - [Performance, measured](#performance-measured)
 - [How it is made](#how-it-is-made)
 - [Not supported](#not-supported)
+- [Stability](#stability)
 - [Documentation](#documentation)
 - [Maintainers](#maintainers)
 - [Contributing](#contributing)
@@ -261,7 +262,42 @@ failed.
   library host decides what may be read, and can set limits
   ([`docs/usage.md`](docs/usage.md#limits)).
 - **Windows.** The checks run on macOS and Linux only.
-- **A stable API.** The version is 0.2.0 and any of it may change.
+- **A stable API.** The version is 0.2.1 and any of it may change
+  ([Stability](#stability)).
+
+## Stability
+
+None of the Rust API is stable yet. While the version is 0.x, cargo's rule
+holds: releases 0.2.x are compatible with each other, and a minor version
+(0.3) may change or remove anything public, in any crate. From 1.0 the crates
+follow semantic versioning. What must settle before 1.0:
+
+- **What `weft-xpath-ir` exposes.** Its intermediate representation (`ir`,
+  `plan::Expr`, `types`) and the evaluator's own modules (`eval`, `funcs`,
+  `xqeval`, `pul` and others) are public so the port's tests and tools can
+  reach them, and the test helpers (`judge`, `parse::parity`, `bench_doc`)
+  with them. 1.0 narrows the crate to compiling, evaluating and transforming
+  with their options, and hides the representation.
+- **The host traits.** `weft_xdm::host::Host` and `Writer`,
+  `weft_xdm::reader::Events`, `weft_xpath_ir::ctx::DocSource` and
+  `Transformer`, `weft_xpath_ir::plan::Ext`, `weft_xpath_ir::xslt::Resources`
+  (with `xslt`) and `xpath_ffi::HostFunction` may gain methods as hosts ask
+  for more (resources read as streams, limits).
+- **The errors.** `XdmError` is a struct with public fields (a W3C code, a
+  message, a name), and the parsers, the compiler, the FFI and XPointer each
+  have their own type (`ParseError`, `ReadError`, `CompileError`,
+  `XPathError`, `XPointerError`). 1.0 settles one error shape, extensible
+  without a breaking change.
+- **The generated tables.** `weft-xdm-generated` and `weft-xquery-parser`'s
+  grammar tables are generated from the reference engine and change with each
+  regeneration; their constants are not for direct use.
+
+The features `parked` and `xquf` build tests of parked work and are not part
+of the API. The `weft` command's subcommands, its error lines (a W3C code,
+then the message) and its exit statuses (1 for an error, 2 for a usage
+error) are meant to stay. `python3 -I tools/api-diff.py OLD NEW` lists the
+public items added, removed or changed between two commits, so a release can
+say what it breaks.
 
 ## Documentation
 

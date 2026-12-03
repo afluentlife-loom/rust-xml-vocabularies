@@ -241,7 +241,7 @@ fn colours() {
     assert_eq!(weft_svg_syntax::parse_color("red ").map(|c| c.warnings), Ok(vec![w(3, Reading::WhiteSpaceAroundValue)]));
 }
 
-/// Decision 428: the CSS2 system colour keywords §4.2 admits stay refused, in
+/// Decision 428: the CSS2 system colour keywords SVG 1.1 §4.2 admits stay refused, in
 /// both modes — the scene has no user environment to take them from.
 #[test]
 fn system_colours_refused_in_both_modes() {

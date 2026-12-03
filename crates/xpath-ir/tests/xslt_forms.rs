@@ -17,7 +17,7 @@ fn run(body: &str, source: &str) -> Result<String, String> {
 }
 
 // A literal result element copies every namespace in scope on it in the
-// stylesheet but the XSLT namespace and the excluded ones (§11.1.3): xmlns:f
+// stylesheet but the XSLT namespace and the excluded ones (XSLT 3.0 §11.1.3): xmlns:f
 // and xmlns:err below travel.
 
 #[test]

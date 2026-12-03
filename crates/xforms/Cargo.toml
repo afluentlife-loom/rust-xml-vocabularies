@@ -1,11 +1,20 @@
 [package]
 name = "weft-xforms"
-description = "The XForms processing model over the compiled-form IR: the CL oracle's FormModel in Rust (cl plan-0240, decision 402 stage 1), and the scene frames (decision 405)"
+description = "The XForms processing model over a compiled form, on weft's XPath, and the frames of an SVG scene."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xforms", "xml", "xpath", "svg"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
+
+# docs.rs documents the XSLT compiler too (the feature in no default)
+[package.metadata.docs.rs]
+features = ["xslt"]
 
 [dependencies]
 xdm = { workspace = true }

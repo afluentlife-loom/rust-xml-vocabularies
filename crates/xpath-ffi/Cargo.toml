@@ -1,11 +1,20 @@
 [package]
 name = "weft-xpath-ffi"
-description = "The host's XPath (plan-0213): compile an XPath 3.1 expression once, evaluate it from any thread over parsed documents to typed results, W3C error codes, host functions — xpath-parse's front end over xpath-ir's evaluator."
+description = "XPath 3.1 for Swift and Kotlin through uniffi: compile an expression once, evaluate it from any thread over parsed documents to typed results, W3C error codes and host functions."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xpath", "ffi", "uniffi", "swift", "kotlin"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
+
+# docs.rs documents the XSLT compiler too (the feature in no default)
+[package.metadata.docs.rs]
+features = ["xslt"]
 
 [lib]
 # The library keeps the name its hosts link whatever the package is called

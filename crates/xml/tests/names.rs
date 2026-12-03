@@ -26,6 +26,7 @@ const BASES: &[(&str, &str)] = &[
     ("svg-syntax", "crates/svg-syntax"),
     ("xforms", "crates/xforms"),
     ("xml", "crates/xml"),
+    ("xpointer", "crates/xpointer"),
 ];
 
 #[test]
@@ -45,4 +46,52 @@ fn every_package_name_is_the_prefix_s() {
     assert_eq!(env!("CARGO_PKG_NAME"), format!("{p}-xml"));
     let bin = text("crates/xml/Cargo.toml");
     assert!(bin.contains(&format!("[[bin]]\nname = \"{p}\"")), "decision 1109: the binary is the prefix");
+}
+
+/// What crates.io receives (cl plan-0724, decision 1243): every crate of
+/// BASES publishable — the public repository from the workspace's one
+/// setting, a description for a stranger (no record or decision number),
+/// keywords, an include list that ships src/ (no tests, their data or the
+/// tooling), the licence files beside it — and every other member not.
+/// tools/package-check.sh packages, scans and builds the .crate files.
+#[test]
+fn every_published_crate_carries_what_crates_io_shows() {
+    let ws = text("Cargo.toml");
+    assert!(
+        ws.contains("\nrepository = \"https://github.com/afluentlife-loom/rust-xml-vocabularies\"\n"),
+        "[workspace.package] repository: the public repository, set once"
+    );
+    for (_, dir) in BASES {
+        let manifest = text(&format!("{dir}/Cargo.toml"));
+        let package = &manifest[..manifest.find("\n[dependencies]").unwrap_or(manifest.len())];
+        for key in ["version", "edition", "license", "readme", "repository"] {
+            let want = format!("\n{key}.workspace = true\n");
+            assert!(package.contains(&want), "{dir}/Cargo.toml: no {key}.workspace = true");
+        }
+        assert!(!package.contains("publish = false"), "{dir}: published");
+        let description = package.lines().find_map(|l| l.strip_prefix("description = \"")).expect("a description");
+        for internal in ["plan-", "decision", "CL tree", "cl tree", ".lisp", "hand-edit"] {
+            assert!(!description.contains(internal), "{dir}: the description names {internal:?}");
+        }
+        assert!(package.lines().any(|l| l.starts_with("keywords = [\"")), "{dir}: no keywords");
+        let include = package.lines().find_map(|l| l.strip_prefix("include = [")).unwrap_or_else(|| panic!("{dir}: no include"));
+        assert!(include.starts_with("\"src/**\""), "{dir}: the include list ships src/ first");
+        for file in ["\"LICENSE\"", "\"NOTICE\""] {
+            assert!(include.contains(file), "{dir}: {file} not included");
+        }
+        for file in ["LICENSE", "NOTICE"] {
+            assert!(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(dir).join(file).exists(), "{dir}/{file}");
+        }
+        if manifest.contains("\nxslt = [") || manifest.contains("\nxslt = []") {
+            assert!(manifest.contains("[package.metadata.docs.rs]\nfeatures = [\"xslt\"]"), "{dir}: docs.rs documents xslt");
+        }
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut others = vec!["crates/uniffi-bindgen".to_string()];
+    for entry in std::fs::read_dir(root.join("crates/stylesheets")).expect("crates/stylesheets") {
+        others.push(format!("crates/stylesheets/{}", entry.unwrap().file_name().to_str().unwrap()));
+    }
+    for dir in others {
+        assert!(text(&format!("{dir}/Cargo.toml")).contains("\npublish = false\n"), "{dir}: publish = false");
+    }
 }

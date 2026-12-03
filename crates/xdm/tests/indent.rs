@@ -1,4 +1,4 @@
-//! `indent="yes"` (Serialization 3.1 §4.6.1): whitespace between the
+//! `indent="yes"` (Serialization 3.1 §5.1.4): whitespace between the
 //! children of an element that has NO text child — adding it around text
 //! would change the data. Two spaces per level and a newline after the XML
 //! declaration are the ENGINE's choices, measured 2026-09-20; SaxonJ-HE

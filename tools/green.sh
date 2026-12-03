@@ -17,7 +17,7 @@
 # THE WASM TIER (cl plan-0234, David's decision 386): `cargo test --target
 # wasm32-wasip1' over the kernel crates (xdm-generated, xdm, xquery-parser,
 # xpath-ir, xpath-parse, xpath-ffi, xslt-runner, svg-syntax since cl
-# plan-0239, and xforms since cl plan-0240), in both feature sets, each
+# plan-0239, xforms since cl plan-0240, and xpointer since cl plan-0709), in both feature sets, each
 # test binary RUN under node's WASI preview 1 as cargo's runner
 # (tools/wasi-run.mjs; node on PATH, no wasmtime). A build is not enough:
 # with NS_BASE fitted every kernel crate built for wasm32-wasip1, yet document
@@ -132,6 +132,15 @@ echo "the command (-p weft-xml): $(echo "$out" | grep -E '^test result' | awk '{
 [ $rc = 0 ] || { echo "the command: cargo test exited $rc"; fail=1; }
 # README.md's numbers are the floors' (cl plan-0710)
 python3 -I tools/readme-numbers.py check || fail=1
+# The citations (cl plan-0716, decision 1226): every section the sources cite
+# is there, by the engine's judge at the commit tools/citations.tsv pins. A
+# development step, as the generators are: run when an engine checkout is
+# named, and said when not; no build or test of the port needs it.
+if [ -n "${CL_XML_VOCABULARIES:-}" ]; then
+  tools/citations.sh check || fail=1
+else
+  echo "citations: NOT RUN, CL_XML_VOCABULARIES names no engine checkout (tools/citations.sh)"
+fi
 # after the workspace, back to back: built alone, the crates' dependencies
 # resolve their features differently from the workspace run, so it has a
 # build of its own (kept in target/ once made)
@@ -148,7 +157,7 @@ if [ $tier = wasm ]; then
   if [ -z "$node" ]; then
     echo "wasm: no node on PATH (the tier's WASI runner, tools/wasi-run.mjs)" >&2; fail=1
   else
-    kernel="-p weft-xdm-generated -p weft-xdm -p weft-xquery-parser -p weft-xpath-ir -p weft-xpath-parse -p weft-xpath-ffi -p weft-xslt-runner -p weft-svg-syntax -p weft-xforms"
+    kernel="-p weft-xdm-generated -p weft-xdm -p weft-xquery-parser -p weft-xpath-ir -p weft-xpath-parse -p weft-xpath-ffi -p weft-xslt-runner -p weft-svg-syntax -p weft-xforms -p weft-xpointer"
     for f in "" "--no-default-features" "--features xslt"; do
       out=$(CARGO_TARGET_WASM32_WASIP1_RUNNER="$node $PWD/tools/wasi-run.mjs" $C test -q --target wasm32-wasip1 $kernel $f --no-fail-fast 2>&1); rc=$?
       echo "$out" | grep -E 'FAILED|panicked|^error|RuntimeError|RangeError' | sed "s/^ *//; s/^/wasm${f:+ $f}: /"
@@ -168,7 +177,7 @@ if [ $tier = js ]; then
   else
     flags="-C link-arg=-zstack-size=16777216 -C link-arg=--allow-undefined"
     for w in $writers; do flags="$flags -C link-arg=--wrap=$w"; done
-    kernel="-p weft-xdm-generated -p weft-xdm -p weft-xquery-parser -p weft-xpath-ir -p weft-xpath-parse -p weft-xpath-ffi -p weft-xslt-runner -p weft-svg-syntax -p weft-xforms"
+    kernel="-p weft-xdm-generated -p weft-xdm -p weft-xquery-parser -p weft-xpath-ir -p weft-xpath-parse -p weft-xpath-ffi -p weft-xslt-runner -p weft-svg-syntax -p weft-xforms -p weft-xpointer"
     for f in "" "--no-default-features" "--features xslt"; do
       out=$(CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="$flags" CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="$node $PWD/tools/js-run.mjs" $C test -q --profile js --target wasm32-unknown-unknown $kernel $f --no-fail-fast 2>&1 </dev/null); rc=$?
       echo "$out" | grep -E 'FAILED|panicked|^error|TRAPPED|import this host' | sed "s/^ *//; s/^/js${f:+ $f}: /"
@@ -187,6 +196,18 @@ if [ $tier = js ]; then
       echo "$out" | grep -E '^FAIL' | sed "s/^/js polyfill: /"
       echo "js polyfill: $(echo "$out" | tail -1)"
       [ $rc = 0 ] || { echo "js polyfill: node js/test.mjs exited $rc"; fail=1; }
+    fi
+    # XPOINTER IN A PAGE (cl plan-0709, decision 1208): the glue and the htmx
+    # extension, js/xpointer-test.mjs, over the module the runs above built
+    # from crates/xpointer/examples/xpointer_page.rs (no htmx loaded)
+    xpm=target/wasm32-unknown-unknown/js/examples/xpointer_page.wasm
+    if [ ! -f $xpm ]; then
+      echo "js xpointer: $xpm not built"; fail=1
+    else
+      out=$($node js/xpointer-test.mjs $xpm 2>&1); rc=$?
+      echo "$out" | grep -E '^FAIL' | sed "s/^/js xpointer: /"
+      echo "js xpointer: $(echo "$out" | tail -1)"
+      [ $rc = 0 ] || { echo "js xpointer: node js/xpointer-test.mjs exited $rc"; fail=1; }
     fi
   fi
 fi

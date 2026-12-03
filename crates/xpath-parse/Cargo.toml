@@ -1,11 +1,21 @@
 [package]
 name = "weft-xpath-parse"
-description = "XPath 3.1 text read by a hand-written parser into the CL engine's IR (plan-0213): src/parser's lexer and grammar ported, no generated tables, no external crates."
+description = "XPath 3.1 read into weft's expression IR by a hand-written parser."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xpath", "parser"]
+categories = ["parser-implementations"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
+
+# docs.rs documents the XSLT compiler too (the feature in no default)
+[package.metadata.docs.rs]
+features = ["xslt"]
 
 [dependencies]
 xquery-parser = { workspace = true }

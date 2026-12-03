@@ -100,7 +100,7 @@ fn divrem_small(a: &[u32], d: u32) -> (Vec<u32>, u32) {
 }
 
 /// (A / B, A % B) for B non-zero: Knuth's algorithm D (TAOCP vol. 2
-/// §4.3.1), base 2^32.
+/// 4.3.1), base 2^32.
 fn divrem_mag(a: &[u32], b: &[u32]) -> (Vec<u32>, Vec<u32>) {
     if cmp_mag(a, b) == Ordering::Less {
         return (Vec::new(), a.to_vec());

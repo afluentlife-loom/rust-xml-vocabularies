@@ -1,7 +1,7 @@
 //! The scene target's generic scene and its canonical frames
 //! (form-scene.lisp; docs/backlog/xforms-scene.xhtml §4 in the cl tree).
 //! Every rule here is a rule of the frame form, compared BYTE FOR BYTE with
-//! the CL producer's (decision 405): change one only with the note's §4.
+//! the CL producer's (decision 405): change one only with docs/backlog/xforms-scene.xhtml §4.
 //!
 //! IDENTITY. A repeat item's id is minted once, in ui-objects document
 //! order, from one counter per form ("i1", "i2", …), never reused. A scene

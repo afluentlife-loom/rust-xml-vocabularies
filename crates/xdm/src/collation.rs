@@ -2,11 +2,11 @@
 //! (src/collation/compare.lisp): the codepoint collation, the HTML ASCII
 //! case-insensitive one, the two test suites' case-blind ones, and the UCA
 //! family over CLDR root's elements ([`crate::ucatable`], generated from the
-//! CL engine's tables) with §5.3.3's parameters — strength, alternate,
+//! CL engine's tables) with F&O 3.1 §5.3.3's parameters — strength, alternate,
 //! maxVariable, caseFirst, caseLevel, numeric, backwards, normalization,
 //! fallback; `lang' and `reorder' accepted and not applied (no tailoring is
 //! carried). A comparison is the codepoint order of two UTS #10 §7 sort
-//! keys; substring matching (§5.3.6) is over collation units, a match on
+//! keys; substring matching (F&O 3.1 §5.3.6) is over collation units, a match on
 //! character boundaries.
 
 use crate::{XdmError, XdmResult};
@@ -244,7 +244,7 @@ fn variable(c: char, e: &[u32; 4], u: &Uca) -> bool {
     }
 }
 
-/// (weights p s t q, upper?, char index, ordinal, count): §4's alternate
+/// (weights p s t q, upper?, char index, ordinal, count): UTS #10 §4's alternate
 /// handling applied.
 type Weighted = ([u32; 4], bool, usize, usize, usize);
 
@@ -377,7 +377,7 @@ fn key_octets_in(s: &str, c: Option<&Collation>, m: bool) -> XdmResult<Vec<u8>> 
     Ok(key.iter().flat_map(|w| [(w >> 16) as u8, (w >> 8) as u8, *w as u8]).collect())
 }
 
-// ---- substring matching (§5.3.6) ------------------------------------------
+// ---- substring matching (F&O 3.1 §5.3.6) ------------------------------------------
 
 /// (unit key, char index, ordinal, count): the weights to the strength's
 /// levels, units ignorable at that strength dropped.

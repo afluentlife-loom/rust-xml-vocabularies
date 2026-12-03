@@ -75,7 +75,7 @@ pub struct StaticContext {
     /// The prolog's copy-namespaces mode: (preserve, inherit).
     pub copy_namespaces: (bool, bool),
     /// An XQuery module, not an XPath expression: where the two languages
-    /// name a static error differently (a cast target: XQuery 3.1 §3.18.2
+    /// name a static error differently (a cast target: XQuery 3.1 §3.18.3
     /// XQST0052 where XPath 3.1 §3.14.2 says XPST0051).
     pub xquery: bool,
     /// XML 1.1's names (the case's xml-version dependency): a direct
@@ -115,7 +115,7 @@ pub struct StaticContext {
     /// 3.1's default collation declaration, XSLT 3.0 §3.7.1's [xsl:]default-collation, a
     /// case's environment), None for the codepoint collation: what a
     /// comparison folded at compile time compares two strings in (XPath 3.1
-    /// §3.7.1, §3.7.2).
+    /// §3.7.1, XPath 3.1 §3.7.2).
     pub default_collation: Option<String>,
 }
 
@@ -329,7 +329,7 @@ pub enum Expr {
     /// comparison with a range on exactly one side, outside XPath 1.0
     /// compatibility mode. When V is one xs:integer and A, B are integers
     /// with A <= B, the range's bounds decide without materialising it —
-    /// the CL engine's %RANGE-GENERAL-COMPARE (§3.7.2 is existential, so
+    /// the CL engine's %RANGE-GENERAL-COMPARE (XPath 3.1 §3.7.2 is existential, so
     /// the extreme member decides): `1000000000000000020001 = 10^21 to
     /// 10^21+10^13+3' (RangeExpr-409c). Anything else is the general
     /// comparison of the materialised range.
@@ -353,7 +353,7 @@ pub enum Expr {
     /// “Selectors for XNodes”): E evaluated once with an absent focus,
     /// its atomized values the names selected (cl plan-0360).
     DynStep { axis: Axis, keys: Box<Expr>, preds: Vec<Expr> },
-    /// An item-axis step (XPath 4.0 §4.7.5.1), whose origins in this port
+    /// An item-axis step (spec:xpath-40#axes “Axes”), whose origins in this port
     /// all refuse (cl plan-0356 group I): see [`Compiler::item_step`].
     ItemStep,
     Filter(Box<Expr>, Vec<Expr>),
@@ -539,6 +539,8 @@ pub struct ForOver {
 }
 
 /// A compiled expression.
+///
+/// The technique: spec:doc-rust-plans#pipeline (implements) “The pipeline”.
 #[derive(Clone, Debug)]
 pub struct Plan {
     pub(crate) root: Expr,
@@ -640,7 +642,7 @@ impl<'a> Compiler<'a> {
     }
 
     /// A call reading the focus where it is a pipeline's context VALUE
-    /// (cl plan-0341; XPath 4.0 §4.19: `the context value set to S', `the
+    /// (cl plan-0341; spec:xpath-40#id-pipeline-operator “Pipeline operator”: `the context value set to S', `the
     /// context position is 1 (one), and the context size is 1 (one)'):
     /// position() and last() are 1, and a function whose omitted argument
     /// is the context value (f() for f(.), lang(L) for lang(L, .)) is
@@ -890,7 +892,7 @@ impl<'a> Compiler<'a> {
                 None => Expr::ContextItem,
             },
             // `LEFT -> RIGHT' and a focus function's body (PARSE:PIPELINE,
-            // PARSE:FOCUS-FUNCTION; XPath 4.0 §4.19, cl plan-0341): RIGHT in
+            // PARSE:FOCUS-FUNCTION; spec:xpath-40#id-pipeline-operator “Pipeline operator”, cl plan-0341): RIGHT in
             // the focus LEFT's value provides, `.' that value
             "pipeline" => match n.args.as_slice() {
                 [value, body] => {
@@ -1075,7 +1077,7 @@ impl<'a> Compiler<'a> {
                 n.args
                     .iter()
                     .map(|e| match e.node() {
-                        // a keyless entry (XPath 4.0 §4.14.1.1), its key (:entries)
+                        // a keyless entry (spec:xpath-40#id-map-constructors “Map Constructors”), its key (:entries)
                         Some(m) if m.name() == "map-entry" && m.args.len() == 2 => {
                             let keyless = m.args[0].node().is_some_and(|k| k.name() == "entries");
                             Ok((if keyless { None } else { Some(self.expr(&m.args[0])?) }, self.expr(&m.args[1])?))
@@ -1234,7 +1236,7 @@ impl<'a> Compiler<'a> {
         Ok(Expr::Call(b.with_elision(&args, self.sc.xp40), args))
     }
 
-    /// A static call with keyword arguments (XPath 4.0 §4.5.1.1, the
+    /// A static call with keyword arguments (spec:xpath-40#id-function-calls “Static Function Call Syntax”, the
     /// engine's KEYWORD-CALL-POSITIONAL-ARGUMENTS; cl plan-0341): the
     /// parameters F&O 4.0 declares for the call's arity (P positional and K
     /// keyword arguments: arity P+K), from xdm-generated's
@@ -1312,7 +1314,7 @@ impl<'a> Compiler<'a> {
     }
 
     /// `#name' (:qname-literal QUALIFIER LOCAL), PARSE:QNAME-LITERAL (XPath
-    /// 4.0 §4.2.1.3, the engine's EVAL-QNAME-LITERAL; cl plan-0341): an
+    /// 4.0 spec:xpath-40#id-qname-literals “QName Literals”, the engine's EVAL-QNAME-LITERAL; cl plan-0341): an
     /// xs:QName, its prefix resolved as a node test's — the constructors'
     /// namespace declarations, then the static context; XPST0081 when none
     /// binds it — and kept on the value; an unprefixed literal in no
@@ -1478,7 +1480,7 @@ impl<'a> Compiler<'a> {
         })
     }
 
-    /// The item axis (XPath 4.0 §4.7.5.1): from a JNode G, `If G is a
+    /// The item axis (spec:xpath-40#axes “Axes”): from a JNode G, `If G is a
     /// Sequence JNode … the same JNodes as the child axis … In all other
     /// cases … a JNode J' whose jparent is G; from an XNode, `a type error
     /// [err:XPTY0004]' (the CL's TRAVERSE-AXIS :item). This port has no

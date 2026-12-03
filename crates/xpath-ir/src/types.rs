@@ -103,17 +103,17 @@ pub enum ItemT {
     Array(Option<Box<SeqType>>),
     /// `function(P1, …) as R`: a typed function test.
     Function(Box<FnSig>),
-    /// `enum('a', 'b', …)` (XPath 4.0 §3.2.6, cl plan-0341): an xs:string,
+    /// `enum('a', 'b', …)` (spec:xpath-40#id-enumeration-types “Enumeration Types”, cl plan-0341): an xs:string,
     /// or a value of a type derived from it, that is one of these — the
     /// engine's reading (xs:token('a') is one, xs:anyURI('a') is not).
     Enum(Vec<String>),
-    /// `record(F as T, …)` (XPath 4.0 §3.2.8.3, cl plan-0341): a map whose
+    /// `record(F as T, …)` (spec:xpath-40#id-record-test “Record Types”, cl plan-0341): a map whose
     /// keys are exactly the field names and each field's value of its type
     /// (the engine's grammar reads no optional field and no `, *'). None is
     /// `record(*)', which matches a LABELED record only (the engine's
     /// RECORD-TYPE-MATCHES-P) — none in this port, so no item.
     Record(Option<Vec<(String, SeqType)>>),
-    /// `(T1 | T2 | …)` (XPath 4.0 §3.2.5, cl plan-0341): an item matching
+    /// `(T1 | T2 | …)` (spec:xpath-40#id-choice-item-types “Choice Item Types”, cl plan-0341): an item matching
     /// any alternative; coercion tries them in order.
     Choice(Vec<ItemT>),
     /// A function test read while the XQuery Update Facility is on — its
@@ -319,7 +319,7 @@ fn array_sig(a: Option<&SeqType>) -> FnSig {
 
 // ---- substantive disjointness (cl plan-0089; plan-0099 S4) -------------
 
-/// Are A and B substantively disjoint (XPath 4.0 §3.4.3.1 Implausible
+/// Are A and B substantively disjoint (spec:xpath-40#id-implausible-coercions “Implausible Coercions” Implausible
 /// Coercions: `Two sequence types are deemed to be substantively disjoint
 /// if (a) neither is a subtype of the other … and (b) the only values that
 /// are instances of both types are one or more of the following: The empty
@@ -843,7 +843,7 @@ pub fn kind_test_node(t: &IrNode, sc: &StaticContext) -> Result<KindT, CompileEr
     Ok(match kind {
         "element" => KindT::Element(name),
         "attribute" => KindT::Attribute(name),
-        // XPath 3.1 §2.5.5.? (KindTest): `If the string literal is not an
+        // XPath 3.1 §2.5.5 (KindTest): `If the string literal is not an
         // NCName after whitespace normalization, a static error is raised
         // [err:XPTY0004]'
         "processing-instruction" => match t.field_str("target").map(|s| s.split_whitespace().collect::<Vec<_>>().join(" ")) {
@@ -863,7 +863,7 @@ pub fn kind_test_node(t: &IrNode, sc: &StaticContext) -> Result<KindT, CompileEr
 }
 
 /// `(:single-type (:enum-type V …) :optional?)`: an enumeration as a cast
-/// target (XPath 4.0 §3.2.6, cl plan-0341), its values and whether `?' was
+/// target (spec:xpath-40#id-enumeration-types “Enumeration Types”, cl plan-0341), its values and whether `?' was
 /// written; None for any other target.
 pub fn enum_single_type(ir: &Ir, sc: &StaticContext) -> Result<Option<(Vec<String>, bool)>, CompileError> {
     let n = node(ir)?;

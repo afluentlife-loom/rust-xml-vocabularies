@@ -20,6 +20,8 @@ use std::mem::MaybeUninit;
 pub const INLINE: usize = 256;
 
 /// A stack of frames, the first [`INLINE`] of them in place.
+///
+/// The technique: spec:doc-rust-deep-input#worklists (implements) “A tree walk keeps its own stack”.
 pub struct Pending<T> {
     inline: [MaybeUninit<T>; INLINE],
     /// The frames pushed: `inline[..len.min(INLINE)]` initialized, the rest

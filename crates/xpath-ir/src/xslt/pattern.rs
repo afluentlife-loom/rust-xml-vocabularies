@@ -52,6 +52,7 @@ pub enum Start {
     Head(Expr),
 }
 
+/// The technique: spec:doc-rust-template-rules#pattern-backwards (implements) “A pattern is matched from the node upwards”.
 #[derive(Debug)]
 pub struct PathPat {
     pub start: Start,
@@ -352,6 +353,8 @@ fn hold_alone<'d>(preds: &[Expr], n: NodeRef<'d>, cx: &Cx<'_, 'd>) -> XdmResult<
 /// transform's State::positions; N's place among them is its position,
 /// their number the size, predicate J evaluated in that focus and the later
 /// ones in N's own.
+///
+/// The technique: spec:doc-rust-template-rules#sibling-positions (implements) “Positions are counted once for each parent”.
 fn siblings_select<'d>(s: &PStep, j: usize, n: NodeRef<'d>, p: NodeRef<'d>, cx: &Cx<'_, 'd>) -> XdmResult<bool> {
     let key = (s.id, p.order_key());
     let known = cx.dynx().xsl.positions.borrow().get(&key).cloned();

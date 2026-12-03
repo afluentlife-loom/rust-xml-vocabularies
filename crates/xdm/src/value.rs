@@ -323,7 +323,7 @@ fn is_language(s: &str) -> bool {
 }
 
 /// The built-in types derived from xs:integer (XSD 1.1 Part 2 §3.4.14-
-/// §3.4.25), the annotation an `AtomicValue::DerivedInteger` carries.
+/// XSD 1.1 Part 2 §3.4.25), the annotation an `AtomicValue::DerivedInteger` carries.
 /// Their value space is xs:integer's, restricted; every operator and
 /// function reads one as the integer it is (XPath 3.1 §B.1's subtype
 /// substitution) — only a type test and a cast see the annotation.
@@ -415,7 +415,7 @@ pub enum AtomicValue {
     Date(DateTimeValue),
     Time(DateTimeValue),
     DateTime(DateTimeValue),
-    /// An expanded name with the prefix it was written with (XDM §2.5.1).
+    /// An expanded name with the prefix it was written with (XDM 3.1 §3.3.3).
     /// Its value is the expanded name; the prefix rides along for the
     /// lexical form, which is why two QNames with different prefixes and
     /// one expanded name are equal but print differently.
@@ -445,7 +445,7 @@ impl AtomicValue {
         AtomicValue::UntypedAtomic(Rc::from(s))
     }
 
-    /// `fn:string` of the value (F&O §2.4; the double form per §17.1.3
+    /// `fn:string` of the value (F&O 3.1 §2.3; the double form per §19.1.1
     /// with the XPath 3.1 abbreviations: integral values print without
     /// a fraction, magnitudes in [1e-6, 1e6) print plainly).
     pub fn string_value(&self) -> String {
@@ -667,7 +667,7 @@ pub fn parse_date_time(text: &str, with_date: bool, with_time: bool) -> Option<D
         if h > 24 || mi > 59 || sec > 59 || (h == 24 && (mi != 0 || sec != 0 || frac != 0.0)) {
             return None;
         }
-        // 24:00:00 is the next day's midnight (XSD §3.3.8 note); for a time
+        // 24:00:00 is the next day's midnight (XSD 1.1 Part 2 §3.3.8); for a time
         // alone the engine answers 00:00:00.
         if h == 24 {
             v.hour = 0;
@@ -722,7 +722,7 @@ pub(crate) fn civil_from_days(z: i64) -> (i64, u8, u8) {
     (if m <= 2 { y + 1 } else { y }, m as u8, d as u8)
 }
 
-/// The XPath string form of a double (F&O §17.1.3 as XPath 3.1 §2.4.6
+/// The XPath string form of a double (F&O 3.1 §19.1.1, as XPath 3.1's literals
 /// abbreviates it): NaN, INF, -INF; integral values in the plain
 /// range without a fraction; otherwise the shortest round-tripping
 /// digits, in exponent form outside [1e-6, 1e6).
@@ -784,7 +784,7 @@ pub fn format_float(x: f32) -> String {
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// The canonical base64 form (XSD 1.1 §3.3.17): padded, no line breaks.
+/// The canonical base64 form (XSD 1.1 §3.3.16): padded, no line breaks.
 pub fn base64_encode(b: &[u8]) -> String {
     let mut s = String::new();
     for chunk in b.chunks(3) {
@@ -800,7 +800,7 @@ pub fn base64_encode(b: &[u8]) -> String {
     s
 }
 
-/// xs:base64Binary's lexical space (XSD 1.1 §3.3.17), white space allowed
+/// xs:base64Binary's lexical space (XSD 1.1 §3.3.16), white space allowed
 /// between characters; None outside it.
 pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
     let chars: Vec<u8> = text.bytes().filter(|c| !matches!(c, b' ' | b'\t' | b'\n' | b'\r')).collect();
@@ -814,7 +814,7 @@ pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
         if pad > 2 || (pad > 0 && !last) || quad[..4 - pad].contains(&b'=') {
             return None;
         }
-        // XSD 1.1 §3.3.17's B04 / B16: before `==` only [AQgw], before
+        // XSD 1.1 §3.3.16's B04 / B16: before `==` only [AQgw], before
         // `=` only [AEIMQUYcgkosw048] — the unused bits zero (K-SeqExprCast-129)
         if (pad == 2 && !b"AQgw".contains(&quad[1])) || (pad == 1 && !b"AEIMQUYcgkosw048".contains(&quad[2])) {
             return None;

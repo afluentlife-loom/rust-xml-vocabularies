@@ -102,9 +102,9 @@ impl Plan {
 
 /// The code for a value that is no node where a node is required: XPath
 /// 3.1's CODE_31 (XPTY0019 for E1 of a path, XPTY0020 for an axis step's
-/// context item), and under 4.0 XPTY0004 — XPath 4.0 §4.7.3, `If any item
+/// context item), and under 4.0 XPTY0004 — spec:xpath-40#id-path-operator “Path Operator (/)”, `If any item
 /// in S1 is not a GNode, a type error is raised [err:XPTY0004]', and
-/// §4.7.5, `If, after this conversion, the sequence contains a value that
+/// spec:xpath-40#id-axis-steps “Axis Steps”, `If, after this conversion, the sequence contains a value that
 /// is not a GNode', each with its change note `Error code … is replaced by
 /// XPTY0004' (the CL's %REFUSE-NON-NODE-E1 and %GNODE-STEP-SELECTION; cl
 /// plan-0356 group X).
@@ -284,6 +284,8 @@ pub struct JoinIndex<'d> {
 }
 
 /// E's values over a join's input.
+///
+/// The technique: spec:doc-rust-joins#sorted-join (implements) “Order: a sorted side”.
 pub enum JoinTable {
     /// Each xs:untypedAtomic or xs:string value, the positions holding it
     /// (the hash join's table: an `=' probed by H's strings).
@@ -333,6 +335,8 @@ impl Joins<'_> {
 /// xs:untypedAtomic (cast to xs:double, as rt::cast_pair casts it) values,
 /// an ordered comparison holding against some value of H exactly when it
 /// holds against H's greatest (for < and <=) or least (for > and >=).
+///
+/// The technique: spec:doc-rust-joins#hash-join (implements) “Equality: a hash join”.
 #[allow(clippy::too_many_arguments)]
 fn join<'d>(p: &Expr, per_item: &Expr, op: rt::Cmp, fixed_left: bool, bc: bool, input: &[Item<'d>], h: &[Item<'d>], cx: &Cx<'_, 'd>) -> Option<Seq<'d>> {
     let d = cx.dynx();
@@ -571,6 +575,8 @@ fn apply_preds<'d>(input: Seq<'d>, preds: &[Expr], cx: &Cx<'_, 'd>) -> XdmResult
 /// ask: no such side; that side's value (atomized when it is nodes) and
 /// whether it is the left operand; or its evaluation failed (the per-item
 /// loop then raises what it raised).
+///
+/// The technique: spec:doc-rust-joins#hoisting (implements) “One side is evaluated once”.
 #[derive(Default)]
 struct Hoisted<'d>(std::cell::RefCell<Vec<(usize, Option<(Seq<'d>, bool)>)>>);
 
@@ -745,7 +751,7 @@ enum Selects {
     None,
 }
 
-/// XPath 3.1 §3.3.2 for a value that does not depend on the focus: a
+/// XPath 3.1 §3.3.3 for a value that does not depend on the focus: a
 /// numeric value keeps the one item whose position equals it — the
 /// candidate's position checked by [`rt::predicate_holds`] itself, so the
 /// rule is the loop's — and any other value its effective boolean value's
@@ -891,7 +897,7 @@ fn step_from<'d>(n: NodeRef<'d>, axis: Axis, test: &NodeTest, preds: &[Expr], cx
 /// [`step_from`] with HOISTED, the step's table of focus-free sides.
 fn step_from_in<'d>(n: NodeRef<'d>, axis: Axis, test: &NodeTest, preds: &[Expr], cx: &Cx<'_, 'd>, hoisted: &Hoisted<'d>) -> XdmResult<Seq<'d>> {
     // A constant integer first predicate keeps the K-th node the test
-    // passes, in axis order (XPath 3.1 §3.3.2): the axis walked only to it
+    // passes, in axis order (XPath 3.1 §3.3.3): the axis walked only to it
     // (cl plan-0630), never collected first — `following-sibling::row[4]'
     // from each of N rows was N²
     if let Some(Expr::Const(c)) = preds.first() {
@@ -1046,7 +1052,7 @@ fn path_input(input: &[Item<'_>], cx: &Cx<'_, '_>) -> XdmResult<()> {
 /// One path step applied to every item of INPUT.
 fn path_step<'d>(input: Seq<'d>, e: &Expr, cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
     // E1/E2: E1 is nodes (XPath 3.1 §3.3.1.1; K2-Axes-50 `1/3`); under 4.0
-    // a map or an array there is wrapped by fn:jtree (F&O 4.0 §16.1.1: `if
+    // a map or an array there is wrapped by fn:jtree (spec:fn-40#func-jtree “fn:jtree”: `if
     // the left-hand operand of the / operator … includes maps or arrays,
     // these are wrapped'), a JNode this kernel has not: not yet, not
     // XPTY0019 (cl plan-0234: with fn:jkey and fn:jvalue given bodies, the
@@ -1102,7 +1108,7 @@ impl Expr {
             }
             Expr::Root => {
                 // under 4.0 `/' from a map or an array is jtree(N)'s root
-                // (XPath 4.0 §4.7.1.1), a JNode this kernel has not: not
+                // (spec:xpath-40#id-absolute-single-slash “Absolute Path Expressions: Single Slash”), a JNode this kernel has not: not
                 // yet, as an axis step's; from any other non-node
                 // `Otherwise, a type error is raised [err:XPTY0004]' (cl
                 // plan-0356 group X; the CL engine says XPDY0002 here, its
@@ -1229,7 +1235,7 @@ impl Expr {
             Expr::Step { axis, test, preds } => {
                 let item = f.context_item()?;
                 // under 4.0 an axis step from a map or an array starts at
-                // its jtree (XPath 4.0 §4.7.5), a JNode this kernel has not:
+                // its jtree (spec:xpath-40#id-axis-steps “Axis Steps”), a JNode this kernel has not:
                 // not yet (cl plan-0234), as path_step's left side
                 if cx.dynx().xp40.get() && matches!(item, Item::Map(_) | Item::Array(_)) {
                     return Err(XdmError::new(crate::plan::NOT_YET, "JNode: an axis step from a map or an array (fn:jtree's JNodes, which this port has not)"));
@@ -1440,6 +1446,7 @@ impl Expr {
         Ok(())
     }
 
+    /// The technique: spec:doc-rust-plans#one-evaluation (implements) “Evaluate once what cannot change”.
     pub fn uses_focus(&self) -> bool {
         match self {
             Expr::ContextItem | Expr::Root | Expr::Step { .. } | Expr::DynStep { .. } | Expr::ItemStep => true,
@@ -1461,7 +1468,7 @@ impl Expr {
     }
 
     /// Can this predicate's outcome depend on the position or the size it
-    /// is evaluated at (XPath 3.1 §3.3.2)? Only through a numeric value,
+    /// is evaluated at (XPath 3.1 §3.3.3)? Only through a numeric value,
     /// which selects by position, or a call of fn:position or fn:last in
     /// its own focus (cl plan-0600). False is proved by shape: a value
     /// that is never numeric and reads neither; anything else may be.
@@ -1533,11 +1540,14 @@ impl Expr {
         }
     }
 
-    /// Its operands (cl plan-0699: super::xslt::streamed reads them).
+    /// Its operands (cl plan-0699: super::xslt::streamed reads them; only
+    /// under `xslt', so a build without it has no dead code — cl plan-0724).
+    #[cfg(feature = "xslt")]
     pub(crate) fn parts(&self) -> Vec<&Expr> {
         self.children()
     }
 
+    #[cfg(feature = "xslt")]
     pub(crate) fn parts_mut(&mut self) -> Vec<&mut Expr> {
         self.children_mut()
     }
@@ -1674,13 +1684,13 @@ pub fn fold_under(mut e: Expr, xp40: bool, collation: Option<&str>) -> Expr {
     e
 }
 
-/// A partial application (XPath 3.1 §3.1.5.3): the target and the fixed
+/// A partial application (XPath 3.1 §3.1.5.1): the target and the fixed
 /// arguments captured, the placeholders' positions in a closure; its arity
 /// the number of placeholders.
 /// A partial application of TARGET: its fixed arguments evaluated and
 /// CONVERTED to their parameters' types when it is made (XPath 3.1
 /// §3.1.5.1: `Each argument value is converted … The remainder depends on
-/// whether or not FC is a partial function application'; 4.0 §4.6.4:
+/// whether or not FC is a partial function application'; 4.0 spec:xpath-40#id-partial-function-application “Partial Function Application”:
 /// `Explicitly supplied parameters … are evaluated and converted to the
 /// required type using the rules for a static function call'), so a value
 /// the parameter refuses is refused here, called or not (plan-0134 S2).

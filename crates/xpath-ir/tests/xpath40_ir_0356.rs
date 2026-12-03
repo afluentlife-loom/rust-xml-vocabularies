@@ -26,8 +26,8 @@ fn outcome(text: &str, v40: bool) -> String {
 }
 
 /// Group X: a value that is no node where a node is required is XPTY0004
-/// under 4.0 (XPath 4.0 §4.7.3 for E1 of a path, §4.7.5 for an axis step's
-/// context item, §4.7.1 for `/'), XPath 3.1's XPTY0019 / XPTY0020 under 3.1;
+/// under 4.0 (spec:xpath-40#id-path-operator “Path Operator (/)” for E1 of a path, spec:xpath-40#id-axis-steps “Axis Steps” for an axis step's
+/// context item, spec:xpath-40#id-absolute-path-expressions “Absolute Path Expressions” for `/'), XPath 3.1's XPTY0019 / XPTY0020 under 3.1;
 /// a map or an array under 4.0 is a JNode, which this port has not.
 #[test]
 fn a_step_from_a_non_node_is_xpty0004_under_4_0() {
@@ -59,7 +59,7 @@ fn a_step_from_a_non_node_is_xpty0004_under_4_0() {
     assert_eq!(outcome("parse-xml('<a><b/></a>')/a/b ! name()", true), "= b");
 }
 
-/// Group I: the item axis (XPath 4.0 §4.7.5.1) from an XNode is XPTY0004
+/// Group I: the item axis (spec:xpath-40#axes “Axes”) from an XNode is XPTY0004
 /// (JAxes-394), from another non-node XPTY0004 under 4.0; from a map or an
 /// array it is a JNode's, which this port has not. Under 3.1 `item::' is
 /// no axis (XPST0003).

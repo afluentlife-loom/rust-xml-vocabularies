@@ -125,7 +125,7 @@ pub fn coerce_atomic(a: AtomicValue, t: &str, xp40: bool) -> XdmResult<AtomicVal
     if t == "string" && have == "anyURI" {
         return Ok(AtomicValue::string(&a.string_value()));
     }
-    // XPath 4.0's Implicit Casting (§3.4.3 Item Coercion Rules: `If there
+    // XPath 4.0's Implicit Casting (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”: `If there
     // is an entry (from, to) in the following table such that J is an
     // instance of from, and to is R, then J is cast to type R'), less the
     // entries 3.1's promotions above already make; cl's
@@ -222,7 +222,7 @@ pub fn cast_atomic_ns(a: AtomicValue, t: &str, ns: &StaticNs<'_>) -> XdmResult<A
             _ => Err(XdmError::new("FORG0001", format!("{} has no timezone, which xs:dateTimeStamp requires", Item::Atomic(v.clone()).string_value()?))),
         };
     }
-    // xs:error has no value to cast to (XSD 1.1 Part 2 §3.16.7.3)
+    // xs:error has no value to cast to (XSD 1.1 Part 1 §3.16.7.3)
     if t == "error" {
         return Err(XdmError::new("FORG0001", format!("{} cannot be cast to xs:error, which has no values", a.type_name())));
     }
@@ -259,7 +259,7 @@ use xdm_generated::function_table::{FunctionSignature, ItemType, NodeKindTest, O
 
 /// One parameter's declared type as the call door converts by it: a
 /// SequenceType an ItemType renders, or a CHOICE of item types (XPath 4.0
-/// §3.4.2), read alternative by alternative. (Until cl plan-0234 also a type
+/// spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”), read alternative by alternative. (Until cl plan-0234 also a type
 /// left unchecked, a JNode's, which only plan-0134's carried rows used.)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Param {
@@ -348,7 +348,7 @@ fn enum_member(a: &AtomicValue, values: &[&str]) -> bool {
     atomic_instance(a, "string") && Item::Atomic(a.clone()).string_value().is_ok_and(|s| values.contains(&s.as_str()))
 }
 
-/// A converted to an enumeration of VALUES (XPath 4.0 §3.4: an
+/// A converted to an enumeration of VALUES (spec:xpath-40#id-coercion-rules “Coercion Rules”: an
 /// enumeration is a subtype of xs:string): A coerced to xs:string, then
 /// one of the values or XPTY0004.
 fn coerce_enum(a: AtomicValue, values: &[&str], xp40: bool) -> XdmResult<AtomicValue> {
@@ -418,7 +418,7 @@ pub fn is_identity(seq: &[Item<'_>], expected: &SequenceType) -> bool {
 }
 
 /// SEQ converted to EXPECTED by the function conversion rules (XPath 3.1
-/// §3.1.5.2) or the coercion rules (XPath 4.0 §3.4, XP40), as the kernel
+/// §3.1.5.2) or the coercion rules (spec:xpath-40#id-coercion-rules “Coercion Rules”, XP40), as the kernel
 /// judges an item: an atomic type's atomization, [`coerce_atomic`] per
 /// item, then the cardinality; a node test's, a map's, an array's, a
 /// function's kind and the cardinality; XPTY0004 for argument POSITION
@@ -481,7 +481,7 @@ pub fn coerce_seq<'d>(seq: Seq<'d>, expected: &SequenceType, position: usize, xp
     }
 }
 
-/// SEQ converted to a CHOICE of item types and OCC (XPath 4.0 §3.4.2): each
+/// SEQ converted to a CHOICE of item types and OCC (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”): each
 /// item that matches an alternative is kept as it is (`coerced to the
 /// first alternative in R that J matches'); any other is coerced to each
 /// alternative in order until one does not raise a type error — an atomic

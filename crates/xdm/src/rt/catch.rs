@@ -27,7 +27,7 @@ pub fn catch_matches(e: &XdmError, patterns: &[CatchPattern]) -> bool {
     })
 }
 
-/// `$err:code` (XSLT 3.0 §6.4): the error's code as an xs:QName — the
+/// `$err:code` (XSLT 3.0 §8.3): the error's code as an xs:QName — the
 /// standard errors namespace with the prefix `err` for a code the kernel
 /// raised, `fn:error`'s own QName, prefix kept, otherwise.
 pub fn error_code<'d>(e: &XdmError) -> Seq<'d> {

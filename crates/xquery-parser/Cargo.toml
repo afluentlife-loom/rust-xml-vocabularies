@@ -1,11 +1,17 @@
 [package]
 name = "weft-xquery-parser"
-description = "XQuery 3.1 and XPath 3.1 text read by a parser generated from the CL engine's grammar JSON, into the CL engine's IR (plan-0030; its own crate since plan-0032)."
+description = "XQuery 3.1 and XPath 3.1 read into weft's expression IR by a parser generated from the specification's grammar."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
+repository.workspace = true
+keywords = ["xquery", "xpath", "parser"]
+categories = ["parser-implementations"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
 
 [dependencies]
 xdm = { workspace = true }

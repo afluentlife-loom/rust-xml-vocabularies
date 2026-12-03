@@ -1,6 +1,6 @@
 //! Dates and times — the Rust tier's step 46a. A child module of `rt`.
 //!
-//! The current instant (F&O 3.1 §9.7): one value per transformation, in the
+//! The current instant (F&O 3.1 §15.3): one value per transformation, in the
 //! implicit timezone. Both come from the host's clock (crate::host, cl
 //! plan-0559) and are PINNED together at the first reading of either, so
 //! fn:current-dateTime, fn:current-date, fn:current-time,
@@ -43,7 +43,7 @@ thread_local! {
 /// R1): the first live on its thread resets the pin, so each query reads a
 /// new instant — on a host with no threads as natively — and one made while
 /// another lives (a nested evaluation: fn:transform's, a compile-time fold)
-/// keeps its query's. F&O 3.1 §15.4 asks stability within a query only.
+/// keeps its query's. F&O 3.1 §15.3 asks stability within a query only.
 pub struct QueryClock(());
 
 impl QueryClock {
@@ -64,7 +64,7 @@ impl Drop for QueryClock {
     }
 }
 
-/// The implicit timezone in minutes east of UTC (F&O 3.1 §9.1.1's "the
+/// The implicit timezone in minutes east of UTC (F&O 3.1 §15.6's "the
 /// implicit timezone"): the host clock's, pinned at the first reading.
 pub fn implicit_timezone_minutes() -> i16 {
     IMPLICIT
@@ -125,7 +125,7 @@ fn now() -> DateTimeValue {
     })
 }
 
-/// fn:current-dateTime (F&O 3.1 §15.4.1).
+/// fn:current-dateTime (F&O 3.1 §15.3).
 pub fn fn_current_datetime<'d>() -> Seq<'d> {
     vec![Item::Atomic(AtomicValue::DateTime(now()))]
 }

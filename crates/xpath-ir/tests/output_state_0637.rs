@@ -3,7 +3,7 @@
 //!
 //! XSLT 3.0 §25.2 makes temporary output state the content of a variable,
 //! a parameter, a function and the like — not of xsl:where-populated
-//! (§8.4) or of xsl:on-empty and xsl:on-non-empty (§8.5). Until cl
+//! (§8.4.1) or of xsl:on-empty and xsl:on-non-empty (XSLT 3.0 §8.4.2, §8.4.3). Until cl
 //! plan-0637 route A built their content (and a whole sequence
 //! constructor holding xsl:on-empty) in temporary output state, so
 //! disable-output-escaping there was dropped (§26.2 ignores it only in

@@ -28,7 +28,7 @@
 //! source, its expectation the CL engine's answer — p a positional match
 //! pattern (XSLT 3.0 §5.5.3: positions counted as the equivalent expression
 //! counts them), s an axis step with a positional predicate in an
-//! expression (XPath 3.1 §3.3.2).
+//! expression (XPath 3.1 §3.3.3).
 #![cfg(feature = "xslt")]
 
 use xdm::arena::TreeArena;

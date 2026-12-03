@@ -401,6 +401,8 @@ const STAR_AFTER: &[&str] = &["@", "::", "(", "[", "{", ",", ":=", ":", "//", "/
 /// XPATH2-LEXER over the whole text: every token, or XPST0003 where no
 /// rule matches (the parser reads to the end, so a failure anywhere is
 /// the parse's). GEN decides whether a URIQualifiedName may have a prefix.
+///
+/// The technique: spec:doc-rust-grammar#two-readers (implements) “Two readers check each other”.
 pub fn base_tokens(s: &[char], gen: Generation) -> Result<Vec<Tok>, ParseError> {
     let mut out: Vec<Tok> = Vec::new();
     let mut i = 0;
@@ -647,7 +649,7 @@ pub const OR_SELF_AXES: &[(&str, &str, bool)] = &[
 
 /// AXIS-NAME-40-P: under 4.0 `item' (cl plan-0321) and the four -or-self
 /// axes are axis names, compared as written (cl plan-0351, 788b7e94: XPath
-/// 4.0 §2.1 Terminology, `XPath 4.0 is a case-sensitive language. Keywords
+/// 4.0 spec:xpath-40#id-terminology “Terminology”, `XPath 4.0 is a case-sensitive language. Keywords
 /// in XPath 4.0 use lower-case characters'), so `FOLLOWING-OR-SELF::a' is the
 /// CL-qualified name `ITEM::a' is (cl plan-0364).
 pub fn axis_name_40(name: &str, gen: Generation) -> bool {

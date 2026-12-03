@@ -108,7 +108,7 @@ fn translate_first_occurrence_decides() {
 
 /// $mapString and $transString are `xs:string`, not `xs:string?`. Under
 /// 1.0 compatibility V[1] of () is () and fn:string of that is "" — so the
-/// call is legal there. SaxonJ-HE 13.0 refuses it statically; §3.1.5.2
+/// call is legal there. SaxonJ-HE 13.0 refuses it statically; XPath 3.1 §3.1.5.2
 /// does not.
 #[test]
 fn translate_required_strings() {

@@ -136,7 +136,7 @@ pub struct Group<'d> {
     pub items: Seq<'d>,
 }
 
-/// A grouping key's value (§14.1): atomized, an untypedAtomic cast to
+/// A grouping key's value (XSLT 3.0 §14.1): atomized, an untypedAtomic cast to
 /// xs:string.
 fn grouping_value(item: &Item<'_>) -> XdmResult<AtomicValue> {
     Ok(match item.atomize()? {
@@ -145,7 +145,7 @@ fn grouping_value(item: &Item<'_>) -> XdmResult<AtomicValue> {
     })
 }
 
-/// Two grouping key values in one group (§14.1: `compared using the rules
+/// Two grouping key values in one group (XSLT 3.0 §14.1: `compared using the rules
 /// for the deep-equal function'): `eq` with numeric promotion, NaN equal
 /// to NaN, and values that cannot be compared are simply different.
 fn grouping_eq(a: &AtomicValue, b: &AtomicValue) -> bool {
@@ -193,7 +193,7 @@ pub fn same_grouping_key(a: &[AtomicValue], b: &[AtomicValue]) -> bool {
 }
 
 /// The key values of each item — KEY evaluated with the item as the focus,
-/// its position and the population's size (§14.1).
+/// its position and the population's size (XSLT 3.0 §14.1).
 fn grouping_keys<'d, F>(items: &[Item<'d>], key: &F) -> XdmResult<Vec<Vec<AtomicValue>>>
 where
     F: Fn(&Focus<'d>) -> XdmResult<Seq<'d>>,
@@ -213,7 +213,7 @@ fn key_seq<'d>(values: &[AtomicValue]) -> Seq<'d> {
     values.iter().cloned().map(Item::Atomic).collect()
 }
 
-/// `group-by` (§14.1): groups in order of their key's first appearance;
+/// `group-by` (XSLT 3.0 §14.1): groups in order of their key's first appearance;
 /// without COMPOSITE an item joins a group for each DISTINCT value its key
 /// yields (none for an empty key), with it the whole sequence is one key.
 pub fn group_by<'d, F>(items: Seq<'d>, key: F, composite: bool) -> XdmResult<Vec<Group<'d>>>
@@ -248,7 +248,7 @@ where
     Ok(groups.into_iter().map(|(k, items)| Group { key: key_seq(&k), items }).collect())
 }
 
-/// `group-adjacent` (§14.1): a new group wherever the key changes; without
+/// `group-adjacent` (XSLT 3.0 §14.1): a new group wherever the key changes; without
 /// COMPOSITE each item's key is exactly one value, else XTTE1100.
 pub fn group_adjacent<'d, F>(items: Seq<'d>, key: F, composite: bool) -> XdmResult<Vec<Group<'d>>>
 where
@@ -271,7 +271,7 @@ where
     Ok(groups.into_iter().map(|(k, items)| Group { key: key_seq(&k), items }).collect())
 }
 
-/// `group-starting-with` (§14.1): each item START matches begins a group;
+/// `group-starting-with` (XSLT 3.0 §14.1): each item START matches begins a group;
 /// items before the first such form a group of their own.
 pub fn group_starting_with<'d, F>(items: Seq<'d>, start: F) -> XdmResult<Vec<Group<'d>>>
 where
@@ -288,7 +288,7 @@ where
     Ok(groups.into_iter().map(|items| Group { key: Vec::new(), items }).collect())
 }
 
-/// `group-ending-with` (§14.1): each item END matches closes its group.
+/// `group-ending-with` (XSLT 3.0 §14.1): each item END matches closes its group.
 pub fn group_ending_with<'d, F>(items: Seq<'d>, end: F) -> XdmResult<Vec<Group<'d>>>
 where
     F: Fn(&Item<'d>) -> XdmResult<bool>,
@@ -314,7 +314,7 @@ pub fn param<'d>(params: &Params<'d>, name: &str) -> Option<Seq<'d>> {
 
 impl<'d> Item<'d> {
     /// fn:string of the item — FOTY0014 for a function item (F&O 3.1
-    /// §2.4), which has no string value.
+    /// §2.3), which has no string value.
     pub fn string_value(&self) -> XdmResult<String> {
         match self {
             Item::Atomic(a) => Ok(a.string_value()),
@@ -575,7 +575,7 @@ pub fn kind_step<'d>(input: &[Item<'d>], axis: Axis, test: KindTest) -> XdmResul
     Ok(out)
 }
 
-/// `E instance of TYPE` (XPath 3.1 §3.13.1): the cardinality holds and
+/// `E instance of TYPE` (XPath 3.1 §3.14.1): the cardinality holds and
 /// every item passes the item-type test — no conversion, no atomization.
 pub fn instance_of<'d, F>(seq: &[Item<'d>], card: AsCard, item: F) -> bool
 where
@@ -791,7 +791,7 @@ pub fn axis_nodes<'d>(n: NodeRef<'d>, axis: Axis) -> Vec<NodeRef<'d>> {
 
 /// `AXIS::TEST` on a reverse or sibling axis: every input node's axis
 /// nodes passing TEST. A name test selects ELEMENTS (their principal node
-/// kind, §3.3.2.1); a kind test, whatever it names. The result is in
+/// kind, XPath 3.1 §3.3.2.1); a kind test, whatever it names. The result is in
 /// document order without duplicates — or, with AXIS_ORDER, one input
 /// node's nodes in AXIS order, which is what a PREDICATE on the step counts
 /// positions in (`ancestor::*[1]` is the parent; the printer asks for it
@@ -872,7 +872,7 @@ fn node_of<'d>(item: &Item<'d>) -> XdmResult<NodeRef<'d>> {
 
 /// A predicate over INPUT: PRED sees each item as the focus, with its
 /// position and the input's size; a numeric predicate value selects by
-/// position, anything else by effective boolean value (XPath 3.1 §3.3.2).
+/// position, anything else by effective boolean value (XPath 3.1 §3.3.3).
 pub fn filter<'d, F>(input: Seq<'d>, pred: F) -> XdmResult<Seq<'d>>
 where
     F: Fn(&Focus<'d>) -> XdmResult<Seq<'d>>,
@@ -919,7 +919,7 @@ pub fn ebv(seq: &[Item<'_>]) -> XdmResult<bool> {
             AtomicValue::Double(x) => !(x.is_nan() || *x == 0.0),
             AtomicValue::Float(x) => !(x.is_nan() || *x == 0.0),
             // A date, a time or a dateTime has no effective boolean value
-            // (F&O §2.4.3 lists the types that do).
+            // (XPath 3.1 §2.4.3 lists the types that do).
             AtomicValue::AnyUri(s) => !s.is_empty(),
             AtomicValue::Date(_) | AtomicValue::Time(_) | AtomicValue::DateTime(_) | AtomicValue::QName(_) | AtomicValue::Duration(_)
             | AtomicValue::HexBinary(_) | AtomicValue::Base64Binary(_) | AtomicValue::G(..) => {
@@ -1107,23 +1107,23 @@ fn compare_atomic_in(a: &AtomicValue, b: &AtomicValue, op: Cmp, coll: Option<&cr
             }))
         }
         // One timeline, the implicit timezone (UTC) applied to a value that
-        // carries none (F&O §8.3): `13:45:00` equals `13:45:00Z`. Only LIKE
+        // carries none (F&O 3.1 §9.4): `13:45:00` equals `13:45:00Z`. Only LIKE
         // types compare — a date against a time is XPTY0004 below, as the
         // engine answers.
         (Date(x), Date(y)) => Ok(op.holds(cmp_f64(x.timeline_seconds(true), y.timeline_seconds(true)))),
         (Time(x), Time(y)) => Ok(op.holds(cmp_f64(x.timeline_seconds(false), y.timeline_seconds(false)))),
         (DateTime(x), DateTime(y)) => Ok(op.holds(cmp_f64(x.timeline_seconds(true), y.timeline_seconds(true)))),
-        // A QName has EQUALITY but no ORDER (F&O §8.1; the engine answers
+        // A QName has EQUALITY but no ORDER (F&O 3.1 §10.2; the engine answers
         // XPTY0004 for `xs:QName('a') lt xs:QName('b')`), and equality is of
         // the EXPANDED name — the prefix is not part of the value.
         // The Gregorian fragments: equality of one kind, no order (F&O 3.1
-        // §9.4.21-25).
+        // §9.4.10-14).
         (G(k, x), G(l, y)) if k == l => match op {
             Cmp::Eq => Ok(crate::gregorian::equal(x, y)),
             Cmp::Ne => Ok(!crate::gregorian::equal(x, y)),
             _ => Err(XdmError::new("XPTY0004", format!("no order is defined on {}", k.type_name()))),
         },
-        // Octets, of one binary type (F&O 3.1 §8.4.9 op:binary-equal and
+        // Octets, of one binary type (F&O 3.1 §11.1, op:hexBinary-equal and
         // -less-than).
         (HexBinary(x), HexBinary(y)) | (Base64Binary(x), Base64Binary(y)) => Ok(op.holds(x.as_ref().cmp(y.as_ref()))),
         // Durations (F&O 3.1 §8.2): equality across the subtypes, order
@@ -1146,7 +1146,7 @@ fn compare_atomic_in(a: &AtomicValue, b: &AtomicValue, op: Cmp, coll: Option<&cr
 }
 
 /// Value comparison of two atomic values under XPath 4.0 (XPath 4.0
-/// §4.10.1, the engine's CK:COMPARE-OPERANDS under :4.0; cl plan-0341,
+/// spec:xpath-40#id-value-comparisons “Value Comparisons”, the engine's CK:COMPARE-OPERANDS under :4.0; cl plan-0341,
 /// decision 549): a decimal or integer against a float or double compares
 /// EXACTLY — `the double is converted to a decimal without loss of
 /// precision', not the decimal widened — so comparison is transitive and
@@ -1187,7 +1187,7 @@ fn compare_atomic_40_in(a: &AtomicValue, b: &AtomicValue, op: Cmp, coll: Option<
 /// `xs:double('1.2')` are two values): the equality of F&O 4.0's
 /// fn:all-equal, fn:all-different and fn:duplicate-values (cl plan-0346 G6),
 /// and of fn:distinct-values under 4.0 (cl plan-0505). An xs:hexBinary and an
-/// xs:base64Binary compare by their octets: F&O 4.0 §2.2.5 makes the two
+/// xs:base64Binary compare by their octets: spec:fn-40#func-distinct-values “fn:distinct-values” makes the two
 /// types `mutually comparable', where 3.1's eq compares neither with the
 /// other (decision 823).
 pub fn distinct_equal_40(a: &AtomicValue, b: &AtomicValue) -> bool {
@@ -1210,7 +1210,7 @@ pub fn distinct_equal_40(a: &AtomicValue, b: &AtomicValue) -> bool {
 /// lexical QName against (F&O 3.1 §18.2). A compiled transform has no
 /// static context at run time, so the printer emits one `static` per
 /// distinct set and passes it wherever such a cast can happen: general
-/// comparison (§3.7.2 casts an untyped operand to the other operand's
+/// comparison (XPath 3.1 §3.7.2 casts an untyped operand to the other operand's
 /// type) and the xs:QName constructor. The three xsl:when of XSLT30TS
 /// choose-0106 each bind `my` differently, so `$u = $q` has three answers
 /// in one stylesheet — why the context is per EXPRESSION, not per crate.
@@ -1401,7 +1401,7 @@ fn by_extremes(a: &[Item<'_>], b: &[Item<'_>], op: Cmp) -> Option<bool> {
     Some(holds(cmp(alo, bhi), cmp(ahi, blo)))
 }
 
-/// General comparison under XPath 4.0 (XPath 4.0 §4.10.2; cl plan-0341):
+/// General comparison under XPath 4.0 (spec:xpath-40#id-general-comparisons “General Comparisons”; cl plan-0341):
 /// [`general_compare`] with 4.0's two changes — an untypedAtomic against a
 /// numeric is cast to that numeric's primitive base type
 /// ([`untyped_for_numeric_40`]), and each pair compares as
@@ -1432,7 +1432,7 @@ pub fn general_compare_40_in(a: &[Item<'_>], b: &[Item<'_>], op: Cmp, ns: &Stati
 }
 
 /// An untypedAtomic S compared with the numeric OTHER under XPath 4.0
-/// (XPath 4.0 §4.10.2, the engine's UNTYPED-CAST-FOR-NUMERIC-PARTNER): `If
+/// (spec:xpath-40#id-general-comparisons “General Comparisons”, the engine's UNTYPED-CAST-FOR-NUMERIC-PARTNER): `If
 /// T is a numeric type or is derived from a numeric type, then V is cast
 /// first to the primitive base type of T (one of xs:decimal, xs:double, or
 /// xs:float); or if that fails, to xs:double' — and when that fails too,
@@ -1538,7 +1538,7 @@ fn value_compare_by<'d>(a: &[Item<'_>], b: &[Item<'_>], op: Cmp, compare: impl F
     }
 }
 
-/// Value comparison under XPath 4.0 (XPath 4.0 §4.10.1; cl plan-0341):
+/// Value comparison under XPath 4.0 (spec:xpath-40#id-value-comparisons “Value Comparisons”; cl plan-0341):
 /// [`value_compare`] with each pair compared as [`compare_atomic_40`] — an
 /// untypedAtomic still cast to xs:string, which 4.0 did not change.
 pub fn value_compare_40<'d>(a: &[Item<'_>], b: &[Item<'_>], op: Cmp) -> XdmResult<Seq<'d>> {
@@ -1551,7 +1551,7 @@ pub fn value_compare_40_in<'d>(a: &[Item<'_>], b: &[Item<'_>], op: Cmp, coll: Op
     value_compare_by(a, b, op, |x, y, op| compare_atomic_40_in(x, y, op, coll))
 }
 
-/// An untypedAtomic beside a number is CAST to xs:double (§3.7.2), and a
+/// An untypedAtomic beside a number is CAST to xs:double (XPath 3.1 §3.7.2), and a
 /// form that is not a double's is that cast failing: FORG0001, the engine's
 /// answer and SaxonJ-HE 13.0's (math-0106: `$doc = 3` over empty elements).
 /// Until 2026-09-19 it became NaN and the comparison answered false.
@@ -1756,7 +1756,7 @@ pub fn fn_contains_body<'d>(haystack: &[Item<'_>], needle: &[Item<'_>], compat: 
 /// `xs:string?`: fn:translate's map and translation strings, fn:string-join's
 /// separator. The empty sequence is XPTY0004 outside XPath 1.0
 /// compatibility; inside it, V[1] of an empty V is empty and fn:string of
-/// that is "" (§3.1.5.2) — so `translate('abc', (), 'b')` is "abc" there,
+/// that is "" (XPath 3.1 §3.1.5.2) — so `translate('abc', (), 'b')` is "abc" there,
 /// the spec's and the engine's answer (SaxonJ-HE 13.0 refuses it statically).
 pub fn string_arg_one(seq: &[Item<'_>], compat: bool, what: &str) -> XdmResult<Rc<str>> {
     if !compat && seq.is_empty() {
@@ -1765,7 +1765,7 @@ pub fn string_arg_one(seq: &[Item<'_>], compat: bool, what: &str) -> XdmResult<R
     string_arg(seq, compat, what)
 }
 
-/// An `xs:double` argument by the function conversion rules (§3.1.5.2):
+/// An `xs:double` argument by the function conversion rules (XPath 3.1 §3.1.5.2):
 /// atomized, exactly one item, a number promoted, an untypedAtomic CAST
 /// (FORG0001 when it is not a double's form), anything else XPTY0004. Under
 /// XPath 1.0 compatibility, fn:number of the first item — NaN for none, and
@@ -2005,7 +2005,7 @@ pub fn fn_string_join_body<'d>(items: &[Item<'_>], sep: Option<&[Item<'_>]>, com
     Ok(string(&parts.join(&sep)))
 }
 
-/// `E1 ! E2`, the simple map operator (XPath 3.1 §3.3.3): E2 once per item
+/// `E1 ! E2`, the simple map operator (XPath 3.1 §3.15): E2 once per item
 /// of E1, that item the context item, its position and E1's length the
 /// context position and size; the results CONCATENATED in E1's order —
 /// items of any kind, and no document-order sorting, which is what
@@ -2035,7 +2035,7 @@ pub fn fn_data<'d>(seq: &[Item<'_>]) -> XdmResult<Seq<'d>> {
 /// cast to xs:double, and where the cast would fail — a string that is not a
 /// double's lexical form, a date — NaN, never an error; the empty sequence
 /// is NaN too. More than one item is XPTY0004, except under XPath 1.0
-/// compatibility, where it is the first item's (§3.1.5.2's V[1]).
+/// compatibility, where it is the first item's (XPath 3.1 §3.1.5.2's V[1]).
 pub fn fn_number<'d>(seq: &[Item<'_>], compat: bool) -> XdmResult<Seq<'d>> {
     let sig = crate::entry_signature!("fn:number#1");
     let seq = coerce::entry_arg(sig, 0, seq, compat)?;
@@ -3113,7 +3113,7 @@ pub fn is_vacuous(item: &Item<'_>) -> bool {
     }
 }
 
-/// One ORDINARY instruction's contribution to §8.4.4's R, with the
+/// One ORDINARY instruction's contribution to XSLT 3.0 §8.4.4's R, with the
 /// algorithm's own words for what happens around it: "The results of the
 /// evaluation are appended to R, in order. When a non-vacuous item is
 /// about to be appended to R, and F is false, then before appending the
@@ -3159,7 +3159,7 @@ pub fn copy_of(out: &mut Builder, items: &[Item<'_>]) {
 }
 
 /// A node copied into content as `xsl:copy-of` copies it: a document node
-/// by its children, an element with EVERY namespace in scope on it (§11.9.1,
+/// by its children, an element with EVERY namespace in scope on it (XSLT 3.0 §11.9.1,
 /// copy-namespaces="yes" — not only the declarations written on it), and
 /// the rest as `copy_node` copies them.
 pub fn copy_content_node(out: &mut Builder, node: NodeRef<'_>) {
@@ -3320,7 +3320,7 @@ pub fn element_name(
         },
         (None, None) => default.map(|d| d.to_string()),
     };
-    // A prefix with NO namespace is dropped (§11.2's fixup rule, the
+    // A prefix with NO namespace is dropped (XSLT 3.0 §11.2's fixup rule, the
     // engine's EXEC-XSL-ELEMENT): `name="p:e" namespace=""` is `e` in no
     // namespace. The prefix was kept until step 43 (XSLT30TS
     // namespace-0802, reached once xsl:attribute namespace= opened).
@@ -3398,7 +3398,7 @@ pub fn load_document<'d>(path: &str, arena: &'d crate::arena::TreeArena) -> XdmR
 
 /// The documents one transformation has retrieved, by the RESOLVED location
 /// they were read from (the same relative URI asked from two bases is two
-/// documents): F&O 3.1 §9.1.1, "Two calls on this function return the same
+/// documents): F&O 3.1 §14.6.1, "Two calls on this function return the same
 /// document node if the same URI Reference … is supplied to both calls".
 pub type DocumentPool<'d> = std::cell::RefCell<Vec<(String, &'d Document)>>;
 
@@ -3406,11 +3406,11 @@ pub type DocumentPool<'d> = std::cell::RefCell<Vec<(String, &'d Document)>>;
 /// BASE (the static base — the stylesheet's directory); a NODE's "against
 /// the base URI of the node that contained it", so `<a/>` — the empty
 /// relative reference — is that node's own document (RFC 3986 §5.2, and
-/// the same URI is the same document, F&O 3.1 §9.1.1; XSLT30TS
+/// the same URI is the same document, F&O 3.1 §14.6.1; XSLT30TS
 /// document-1102). A node whose document has no base URI (a tree built by
 /// the transformation) falls back to BASE. Each document is retrieved once
 /// per transformation and handed to STRIP — every source tree gets the
-/// stylesheet's whitespace stripping (§4.3), not only the principal one.
+/// stylesheet's whitespace stripping (XSLT 3.0 §4.3), not only the principal one.
 /// An empty sequence answers empty; a URI that cannot be read is FODC0002.
 pub fn document<'d>(
     arena: &'d crate::arena::TreeArena,
@@ -3651,7 +3651,7 @@ where
                 Ok(())
             }
         }
-        // The built-in copies are xsl:copy-of / xsl:copy (§6.7.2/§6.7.3):
+        // The built-in copies are xsl:copy-of / xsl:copy (XSLT 3.0 §6.7.2/§6.7.3):
         // an element carries EVERY namespace in scope on it, not only the
         // declarations written on it.
         OnNoMatch::DeepCopy => {
@@ -3874,7 +3874,7 @@ impl AsItem {
                 (AsItem::Boolean, AtomicValue::Boolean(_)) => true,
                 (AsItem::Integer, AtomicValue::Integer(_)) => true,
                 // xs:integer is a subtype of xs:decimal, and both are
-                // instances of xs:decimal (XDM §2.5.1).
+                // instances of xs:decimal (XDM 3.1 §2.7.4).
                 (AsItem::Decimal, AtomicValue::Decimal(_) | AtomicValue::Integer(_)) => true,
                 (AsItem::Double, AtomicValue::Double(_)) => true,
                 (AsItem::Date, AtomicValue::Date(_)) => true,
@@ -3961,8 +3961,8 @@ pub fn as_convert<'d>(seq: Seq<'d>, item: AsItem, card: AsCard, code: &'static s
 }
 
 /// `xs:NMTOKENS(value)`, `xs:IDREFS`, `xs:ENTITIES` — the constructor of a
-/// built-in LIST type (XPath 3.1 §3.12.3; XSD 1.1 Part 2 §3.4.5, §3.4.10,
-/// §3.4.12), whose items are ITEM: the operand atomized, empty staying
+/// built-in LIST type (F&O 3.1 §18.3; XSD 1.1 Part 2 §3.4.5, §3.4.10,
+/// XSD 1.1 Part 2 §3.4.12), whose items are ITEM: the operand atomized, empty staying
 /// empty, more than one item XPTY0004; the value must be an xs:string (or
 /// a type derived from it) or an xs:untypedAtomic — anything else is
 /// XPTY0004, as xs:NMTOKENS(3) is; its white space collapsed and split,
@@ -3995,7 +3995,7 @@ pub fn cast_list<'d>(seq: Seq<'d>, item: StrType, list: &str) -> XdmResult<Seq<'
         .collect()
 }
 
-/// `xs:TYPE(value)` — a CONSTRUCTOR function (XPath 3.1 §19.1): the
+/// `xs:TYPE(value)` — a CONSTRUCTOR function (XPath 3.1 §3.14.4): the
 /// operand atomized, an empty sequence staying empty, more than one item
 /// XPTY0004, and the single value CAST by the target type's lexical rules
 /// (FORG0001 when it does not fit). Unlike the function conversion rules,
@@ -4037,7 +4037,7 @@ pub fn cast<'d>(seq: Seq<'d>, item: AsItem) -> XdmResult<Seq<'d>> {
             _ => return Err(XdmError::new("XPTY0004", format!("cannot cast {} to xs:anyURI", value.type_name()))),
         },
         // the binary types from strings by their lexical rules, from each
-        // other by their octets (F&O 3.1 §19.1.5)
+        // other by their octets (F&O 3.1 §19.1.6)
         AsItem::HexBinary | AsItem::Base64Binary => {
             let octets: Rc<[u8]> = match value {
                 AtomicValue::HexBinary(b) | AtomicValue::Base64Binary(b) => b,
@@ -4226,7 +4226,7 @@ fn convert_atomic(a: AtomicValue, item: AsItem, _code: &str) -> AtomicValue {
             Some(v) => AtomicValue::DateTime(v),
             None => a,
         },
-        // Numeric promotion (XPath 3.1 §3.1.5.3): integer and decimal to
+        // Numeric promotion (XPath 3.1 §3.1.5.2): integer and decimal to
         // double where a double is expected.
         (AsItem::Double, AtomicValue::Integer(_) | AtomicValue::Decimal(_)) => AtomicValue::Double(number(&a)),
         _ => a,
@@ -4514,7 +4514,7 @@ fn sort_key_value(seq: Seq<'_>, first_item: bool, data_type: SortDataType) -> Xd
         Some(Item::Atomic(a)) => Some(a),
         Some(Item::Function(_) | Item::Map(_) | Item::Array(_)) => return Err(XdmError::new("FOTY0013", "xsl:sort: a function item cannot be a sort key")),
     };
-    // §13.1.2: data-type converts EVERY key, the empty one included —
+    // XSLT 3.0 §13.1.2: data-type converts EVERY key, the empty one included —
     // fn:number(()) is NaN and fn:string(()) is "", both ordinary values.
     Ok(match data_type {
         SortDataType::ByType => atom,
@@ -4523,7 +4523,7 @@ fn sort_key_value(seq: Seq<'_>, first_item: bool, data_type: SortDataType) -> Xd
     })
 }
 
-/// §13.1.2: the empty key precedes every other; NaN values are equal to
+/// XSLT 3.0 §13.1.2: the empty key precedes every other; NaN values are equal to
 /// each other and precede every other number; any other pair is ordered by
 /// the XPath `lt` operator, whose refusal is XTDE1030.
 fn sort_key_compare(a: &Option<AtomicValue>, b: &Option<AtomicValue>) -> XdmResult<std::cmp::Ordering> {
@@ -4750,13 +4750,13 @@ pub enum Marker {
     /// An integer beyond u64 — `value="1e100"` is exact under
     /// xs:integer(round(.)) — as little-endian base-10⁹ limbs.
     Big(Vec<u32>),
-    /// A number re-based below zero by start-at (§12.1), printed as a
+    /// A number re-based below zero by start-at (XSLT 3.0 §12.1), printed as a
     /// signed decimal whatever the token (SaxonJ-HE 13.0).
     Neg(i64),
     NaN,
 }
 
-/// xsl:number's §12.1 / §12.4 options once evaluated and checked.
+/// xsl:number's XSLT 3.0 §12.1 / §12.4 options once evaluated and checked.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NumberOptions {
     /// (separator, size): only when BOTH attributes are present, the
@@ -4832,7 +4832,7 @@ pub fn number_options(
     })
 }
 
-/// §12.1: the Ith marker re-based by the Ith start-at integer (the last
+/// XSLT 3.0 §12.1: the Ith marker re-based by the Ith start-at integer (the last
 /// one past the end): `$V[$i] + $S[$i] - 1`.
 pub fn number_rebase(markers: Vec<Marker>, start_at: &[i64]) -> Vec<Marker> {
     if start_at.is_empty() {
@@ -4854,7 +4854,7 @@ pub fn number_rebase(markers: Vec<Marker>, start_at: &[i64]) -> Vec<Marker> {
         .collect()
 }
 
-/// §12.2: `xsl:number/@value` — atomized, each item through
+/// XSLT 3.0 §12.2: `xsl:number/@value` — atomized, each item through
 /// `xs:integer(round(number(.)))`, XTDE0980 for one that is not a
 /// non-negative integer. With XSLT 1.0 behavior (COMPAT) only the first
 /// item counts, an empty value is NaN, and NaN is formatted rather than
@@ -4886,7 +4886,7 @@ pub fn number_value_markers(seq: &[Item<'_>], compat: bool) -> XdmResult<Vec<Mar
     Ok(out)
 }
 
-/// The default count pattern (§12.3): a node of NODE's kind and, where the
+/// The default count pattern (XSLT 3.0 §12.3): a node of NODE's kind and, where the
 /// kind has a name, NODE's expanded name.
 pub fn same_kind_and_name(node: NodeRef<'_>, like: NodeRef<'_>) -> bool {
     if node.kind() != like.kind() {
@@ -4901,7 +4901,7 @@ pub fn same_kind_and_name(node: NodeRef<'_>, like: NodeRef<'_>) -> bool {
 
 pub type NodeTest<'a, 'd> = &'a dyn Fn(NodeRef<'d>) -> XdmResult<bool>;
 
-/// `matches-from`: the from pattern, or the root of a tree (§12.3).
+/// `matches-from`: the from pattern, or the root of a tree (XSLT 3.0 §12.3).
 fn matches_from<'d>(node: NodeRef<'d>, from: Option<NodeTest<'_, 'd>>) -> XdmResult<bool> {
     Ok(node.parent().is_none() || matches!(from, Some(f) if f(node)?))
 }
@@ -4933,7 +4933,7 @@ fn sibling_number<'d>(node: NodeRef<'d>, count: NodeTest<'_, 'd>) -> XdmResult<u
     Ok(k)
 }
 
-/// §12.3 level="single": the innermost ancestor-or-self that matches COUNT,
+/// XSLT 3.0 §12.3 level="single": the innermost ancestor-or-self that matches COUNT,
 /// if it lies within the innermost ancestor-or-self that matches FROM (or
 /// the root), numbered by its preceding siblings that match COUNT.
 pub fn number_single<'d>(node: NodeRef<'d>, count: NodeTest<'_, 'd>, from: Option<NodeTest<'_, 'd>>) -> XdmResult<Vec<Marker>> {
@@ -4958,7 +4958,7 @@ pub fn number_single<'d>(node: NodeRef<'d>, count: NodeTest<'_, 'd>, from: Optio
     }
 }
 
-/// §12.3 level="multiple": every ancestor-or-self that matches COUNT within
+/// XSLT 3.0 §12.3 level="multiple": every ancestor-or-self that matches COUNT within
 /// the innermost FROM (or root), outermost first, each numbered as single.
 pub fn number_multiple<'d>(node: NodeRef<'d>, count: NodeTest<'_, 'd>, from: Option<NodeTest<'_, 'd>>) -> XdmResult<Vec<Marker>> {
     let chain = ancestors_or_self(node);
@@ -4983,7 +4983,7 @@ pub fn number_multiple<'d>(node: NodeRef<'d>, count: NodeTest<'_, 'd>, from: Opt
     Ok(out)
 }
 
-/// §12.3 level="any": the nodes that precede NODE or are its ancestors-or-
+/// XSLT 3.0 §12.3 level="any": the nodes that precede NODE or are its ancestors-or-
 /// self (attributes and namespaces are not preceding), matching COUNT, from
 /// the last such node that matches FROM (or the root) on, counted; empty
 /// when none.
@@ -5209,7 +5209,7 @@ fn format_token(n: u64, token: &str, opts: &NumberOptions) -> String {
     }
 }
 
-/// §12.4: MARKERS formatted by a picture already split into PREFIX, the
+/// XSLT 3.0 §12.4: MARKERS formatted by a picture already split into PREFIX, the
 /// (token, separator-after) SEGMENTS, and SUFFIX — the engine's
 /// FORMAT-XSL-NUMBERS: numbers beyond the tokens reuse the LAST token and
 /// the last separator written (`.` when there is none). A picture with no
@@ -5309,7 +5309,7 @@ fn decimal_value(d: &crate::value::Decimal) -> f64 {
     d.to_f64()
 }
 
-/// One arithmetic operand, atomized (§3.5). Strict: empty → None, more
+/// One arithmetic operand, atomized (XPath 3.1 §3.5). Strict: empty → None, more
 /// than one item XPTY0004, untyped cast to xs:double, a string or a
 /// boolean XPTY0004. XPath 1.0 compatibility: empty → NaN, the first item,
 /// and EVERY value through fn:number to xs:double.
@@ -5549,7 +5549,7 @@ fn date_part(v: crate::value::DateTimeValue) -> crate::value::DateTimeValue {
     crate::value::DateTimeValue { hour: 0, minute: 0, second: 0, fraction: 0.0, ..v }
 }
 
-/// Unary minus / plus (§3.5): the operand as for a binary operator; minus
+/// Unary minus / plus (XPath 3.1 §3.5): the operand as for a binary operator; minus
 /// negates it in its own type (a double's zero keeps its sign: -0).
 pub fn unary<'d>(a: &[Item<'_>], negate: bool, compat: bool) -> XdmResult<Seq<'d>> {
     let x = match arith_operand(a, compat)? {

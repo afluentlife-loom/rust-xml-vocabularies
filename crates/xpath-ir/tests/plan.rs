@@ -1409,7 +1409,7 @@ fn call_boundary_conversion_is_unconditional() {
 }
 
 /// cl plan-0234: under 4.0 a map or an array on the left of `/', or the
-/// context item of an axis step, is fn:jtree's JNodes (F&O 4.0 §16.1.1),
+/// context item of an axis step, is fn:jtree's JNodes (spec:fn-40#func-jtree “fn:jtree”),
 /// which this kernel has not — not yet, by name; under 3.1 it is still the
 /// type error it was (XPTY0019, XPTY0020). With fn:jkey and fn:jvalue given
 /// bodies (decision 351) the qt4 cases that reach them through such a path

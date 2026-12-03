@@ -47,7 +47,7 @@ pub(super) struct Sheet<'a, 'x> {
 #[derive(Clone)]
 struct At<'e> {
     cx: Ctx<'e>,
-    /// A child of xsl:fork (XSLT 3.0 §19.8.4.19 permits group-by there).
+    /// A child of xsl:fork (XSLT 3.0 §19.8.4.20 permits group-by there).
     in_fork: bool,
     /// The enclosing xsl:iterate's parameters and their types.
     iterate: Rc<Vec<(String, Option<Ty>)>>,

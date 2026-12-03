@@ -1,7 +1,7 @@
 //! The Gregorian fragments: xs:gYear, xs:gYearMonth, xs:gMonth,
 //! xs:gMonthDay, xs:gDay (XSD 1.1 Part 2 §3.3.11-15). Each is a
 //! [`DateTimeValue`] with only its own fields meaningful and an optional
-//! timezone; equality is F&O 3.1 §9.4.21-25's (the starting instants of
+//! timezone; equality is F&O 3.1 §9.4.10-14's (the starting instants of
 //! the two values, in their timezones or the implicit one), and there is
 //! no order.
 
@@ -186,7 +186,7 @@ pub fn canonical(v: &DateTimeValue, kind: GKind) -> String {
     s
 }
 
-/// op:gYear-equal and its kin (F&O 3.1 §9.4.21-25): the starting instants,
+/// op:gYear-equal and its kin (F&O 3.1 §9.4.10-14): the starting instants,
 /// each in its timezone or the implicit one (UTC).
 pub fn equal(a: &DateTimeValue, b: &DateTimeValue) -> bool {
     crate::duration::timeline_nanos(a) == crate::duration::timeline_nanos(b)

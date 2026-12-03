@@ -1,7 +1,7 @@
 //! Durations, and the arithmetic of dates and times with them.
 //!
 //! xs:duration and its two totally ordered subtypes (XSD 1.1 Part 2
-//! §3.3.6, §3.4.26, §3.4.27): a value is a count of MONTHS and a count of
+//! §3.3.6, XSD 1.1 Part 2 §3.4.26, §3.4.27): a value is a count of MONTHS and a count of
 //! SECONDS, kept apart because a month has no fixed length. Seconds are
 //! held as nanoseconds in an `i128` — exact to the ninth decimal place,
 //! which is past what the QT3 corpus writes; the Lisp engine keeps a
@@ -288,7 +288,7 @@ fn add_nanos(v: &DateTimeValue, nanos: i128, what: &str) -> XdmResult<DateTimeVa
     })
 }
 
-/// V plus MONTHS (F&O 3.1 §9.6.5, XSD Appendix E): the year and month
+/// V plus MONTHS (F&O 3.1 §9.7.5, XSD Appendix E): the year and month
 /// moved, the day pinned to the new month's last when past it.
 fn add_months(v: &DateTimeValue, months: i64, what: &str) -> XdmResult<DateTimeValue> {
     let total = (v.year as i128) * 12 + (v.month as i128 - 1) + months as i128;

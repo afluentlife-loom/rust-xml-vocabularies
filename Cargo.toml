@@ -26,6 +26,9 @@ members = [
     # The command-line tool over the library crates: xpath, xquery and xslt
     # over files (cl plan-0655, decisions 1105 and 1109; its binary `weft')
     "crates/xml",
+    # XPointer (cl plan-0709, decision 1208): the framework, element(),
+    # xmlns() and the xpointer() scheme on route A's XPath 3.1
+    "crates/xpointer",
 ]
 # What a plain `cargo build' or `cargo test' at the root builds: the crates a
 # user of the port gets, not the 66 generated stylesheet crates (PARKED
@@ -43,17 +46,19 @@ default-members = [
     "crates/svg-syntax",
     "crates/xforms",
     "crates/xml",
+    "crates/xpointer",
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 authors = ["David Hart"]
 readme = "README.md"
-# No `repository' or `homepage' yet (decision 1111): the public repository is
-# a fresh snapshot David creates (cl docs/release/rust-publishing-runbook.md,
-# its first step).
+# The public repository, set here once and inherited by each published crate
+# (`repository.workspace = true'; cl plan-0724, decision 1243): it exists
+# since 0.2.0, so decision 1111's hold is lifted.
+repository = "https://github.com/afluentlife-loom/rust-xml-vocabularies"
 
 # THE CRATE-NAME PREFIX — the one setting (cl plan-0655; decisions 1106, 1108:
 # "weft"). Every crate's package is PREFIX-NAME (weft-xdm, weft-xpath-ir, ...)
@@ -72,15 +77,16 @@ prefix = "weft"
 # The workspace's own crates, each a path and the version it publishes at
 # (cargo package refuses a path dependency without one: plan-0648's R-B2).
 [workspace.dependencies]
-xdm-generated = { package = "weft-xdm-generated", path = "crates/xdm-generated", version = "0.2.0" }
-xdm = { package = "weft-xdm", path = "crates/xdm", version = "0.2.0" }
-xquery-parser = { package = "weft-xquery-parser", path = "crates/xquery-parser", version = "0.2.0" }
-xpath-ir = { package = "weft-xpath-ir", path = "crates/xpath-ir", version = "0.2.0", default-features = false }
-xpath-parse = { package = "weft-xpath-parse", path = "crates/xpath-parse", version = "0.2.0", default-features = false }
-xpath-ffi = { package = "weft-xpath-ffi", path = "crates/xpath-ffi", version = "0.2.0", default-features = false }
-xslt-runner = { package = "weft-xslt-runner", path = "crates/xslt-runner", version = "0.2.0" }
-svg-syntax = { package = "weft-svg-syntax", path = "crates/svg-syntax", version = "0.2.0" }
-xforms = { package = "weft-xforms", path = "crates/xforms", version = "0.2.0", default-features = false }
+xdm-generated = { package = "weft-xdm-generated", path = "crates/xdm-generated", version = "0.2.1" }
+xdm = { package = "weft-xdm", path = "crates/xdm", version = "0.2.1" }
+xquery-parser = { package = "weft-xquery-parser", path = "crates/xquery-parser", version = "0.2.1" }
+xpath-ir = { package = "weft-xpath-ir", path = "crates/xpath-ir", version = "0.2.1", default-features = false }
+xpath-parse = { package = "weft-xpath-parse", path = "crates/xpath-parse", version = "0.2.1", default-features = false }
+xpath-ffi = { package = "weft-xpath-ffi", path = "crates/xpath-ffi", version = "0.2.1", default-features = false }
+xslt-runner = { package = "weft-xslt-runner", path = "crates/xslt-runner", version = "0.2.1" }
+svg-syntax = { package = "weft-svg-syntax", path = "crates/svg-syntax", version = "0.2.1" }
+xforms = { package = "weft-xforms", path = "crates/xforms", version = "0.2.1", default-features = false }
+xpointer = { package = "weft-xpointer", path = "crates/xpointer", version = "0.2.1", default-features = false }
 
 [profile.release]
 lto = true

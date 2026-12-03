@@ -245,7 +245,7 @@ fn the_or_self_axes_under_4_0() {
 
 /// X': an -or-self axis name in another case is no axis under either
 /// generation (cl plan-0351's class B, repaired in the engine at 788b7e94;
-/// cl plan-0364): XPath 4.0 §2.1 Terminology, `XPath 4.0 is a case-sensitive
+/// cl plan-0364): spec:xpath-40#id-terminology “Terminology”, `XPath 4.0 is a case-sensitive
 /// language. Keywords in XPath 4.0 use lower-case characters', so the name
 /// before `::' is src/parser's CL-qualified name, as `ITEM::a' is.
 #[test]

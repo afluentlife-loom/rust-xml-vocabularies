@@ -150,7 +150,7 @@ pub fn parse_coordinates_with(value: &str, strict_readings: bool) -> Result<Read
 }
 
 /// Whether a style sheet's length needs a unit when non-zero: CSS2's own
-/// properties do, SVG's do not (§4.2).
+/// properties do, SVG's do not (SVG 1.1 §4.2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UnitRule {
     Css2Property,

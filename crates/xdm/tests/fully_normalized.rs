@@ -1,5 +1,5 @@
 //! fn:normalize-unicode's FULLY-NORMALIZED (plan-0064 S1, cl plan-0057):
-//! optional in F&O 3.1 §5.4.6 and in 4.0 §5.3.14, supported by the CL
+//! optional in F&O 3.1 §5.4.6 and in 4.0 spec:fn-40#func-normalize-unicode “fn:normalize-unicode”, supported by the CL
 //! engine in both, and by the kernel since this plan (citations at
 //! weft_xdm::unicode::Form::FullyNormalized).
 //!

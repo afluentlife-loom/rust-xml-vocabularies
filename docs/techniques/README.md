@@ -20,7 +20,10 @@ nothing here changes an answer.
 Every section has a stable id, written above its heading, so a comment or an
 issue can name it: `docs/techniques/joins.md#hash-join`. An id is never
 reused or renamed; a section that is replaced keeps its id and says what
-replaced it.
+replaced it. The code cites a section as it cites a specification, by a key,
+the id and the heading: `spec:doc-rust-joins#hash-join` names this page's
+section in any of the three sibling repositories, and
+[the citations check](../testing.md#the-citations) holds both ends together.
 
 - **Prior art** names the source by author, year and a permanent address.
   Listing it means the technique is of that kind, not that the authors'

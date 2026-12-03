@@ -33,6 +33,8 @@ use xdm::{Document, XdmError, XdmResult};
 
 /// Ids at or above this name a closure of the dynamic context, not a
 /// generated table row.
+///
+/// The technique: spec:doc-rust-plans#defunctionalized (implements) “Function items are numbers”.
 pub const CLOSURE_BASE: u32 = 1 << 24;
 
 /// What a closure id stands for.
@@ -389,7 +391,7 @@ fn sbcl_float(bits: u64, mant: u32, exp: u32, fixed: &str, expo: &str) -> String
     format!("{sign}{body}")
 }
 
-/// fn:random-number-generator's map from STATE (F&O 3.1 §16.6.?): its
+/// fn:random-number-generator's map from STATE (F&O 3.1 §4.9.1): its
 /// number in [0, 1), and `next' and `permute' as function items of the
 /// evaluation's closures; under 4.0 `take' too (F&O 4.0's
 /// random-number-generator-record; 3.1's has three entries and no more,
@@ -531,7 +533,7 @@ fn read_record_field(record: &str, field: &str) -> Option<Vec<SeqType>> {
 /// function conversion rules ([`coerce`], call_inline's conversion):
 /// XPTY0004 for a value outside the type, an untyped value cast. A dynamic
 /// call converts `each argument value … to the corresponding parameter type
-/// in FI's signature' (XPath 4.0 §4.5.3.1), and function coercion does not
+/// in FI's signature' (spec:xpath-40#id-eval-dynamic-function-call “Evaluating Dynamic Function Calls”), and function coercion does not
 /// wrap an item here ([`coerce`] answers the item itself), so every route —
 /// a direct call, fn:apply, a callback, a partial application — reaches the
 /// field's body through call_fn, which calls this first (cl plan-0112's
@@ -820,6 +822,8 @@ pub const RECURSION_DEPTH: &str = "recursion-depth";
 /// or an xsl:function (xqeval::call_body), a function item (call_inline).
 /// Until cl plan-0627 none was, and a 10,000-deep template recursion
 /// (xsltmark dbtail) aborted the process on an 8 MB thread.
+///
+/// The technique: spec:doc-rust-deep-input#recursion-bound (implements) “A recursion that will not end is an error”.
 #[derive(Default)]
 pub struct Recursion {
     depth: Cell<usize>,
@@ -1095,12 +1099,12 @@ pub struct Dyn<'d> {
     /// what the case's xml-version dependency chose (plan-0021).
     pub xml11: Cell<bool>,
     /// The dynamic context's default language (fn:default-language, F&O
-    /// 3.1 §15.6), None the implementation's, `en': what the case's
+    /// 3.1 §15.8), None the implementation's, `en': what the case's
     /// default-language dependency chose (cl plan-0154, plan-0220; cl
     /// plan-0234).
     pub default_language: RefCell<Option<String>>,
     /// The dynamic context's environment variables (fn:environment-variable,
-    /// fn:available-environment-variables, F&O 3.1 §15.5), name and value in
+    /// fn:available-environment-variables, F&O 3.1 §14.6.9), name and value in
     /// the order given: the run's, which the CL driver binds for every case
     /// and the export's header carries (cl plan-0231, decision 375; read
     /// since cl plan-0249). Empty, none exposed.
@@ -1188,7 +1192,7 @@ pub fn default_transformer() -> Option<&'static dyn Transformer> {
 }
 
 /// An XSLT processor fn:transform hands its options map to (F&O 3.1
-/// §16.4.1): the runtime compiler behind the `xslt' feature (plan-0039),
+/// §16.3.2): the runtime compiler behind the `xslt' feature (plan-0039),
 /// or any host's.
 pub trait Transformer: Sync {
     /// fn:transform($options) in the caller's context CX: the result map.
@@ -1199,7 +1203,7 @@ pub trait Transformer: Sync {
 /// module's (F&O 3.1 §16.3.1: `The static and dynamic context of the
 /// library module are established according to the rules in Section C
 /// Context Components'), or a stylesheet's fn:transform runs (F&O 3.1
-/// §16.4.1, plan-0039): its declared functions and variables, its context
+/// §16.3.2, plan-0039): its declared functions and variables, its context
 /// item, namespaces, decimal formats, default collation, base URI.
 /// Swapped with the [`Dyn`]'s own fields while its code runs (plan-0039
 /// S2 generalized plan-0034's ModuleState to any package).
@@ -1514,6 +1518,8 @@ pub fn decode_text(b: &[u8]) -> Option<String> {
 
 /// One function body's variables: the bindings open in it, innermost last,
 /// and the values its function item captured.
+///
+/// The technique: spec:doc-rust-plans#slots (implements) “Variables are slots”.
 pub struct Frame<'a, 'd> {
     pub locals: RefCell<Vec<Seq<'d>>>,
     pub captured: &'a [Seq<'d>],
@@ -1938,7 +1944,7 @@ pub fn coerce<'d>(v: Seq<'d>, t: &SeqType, what: impl std::fmt::Display, d: &Dyn
             }
             v
         }
-        // a choice (XPath 4.0 §3.4.1, cl plan-0341): a value that matches is
+        // a choice (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”, cl plan-0341): a value that matches is
         // taken as it is; else each alternative's coercion in order, the
         // first that succeeds
         Some(crate::types::ItemT::Choice(alts)) if !t.matches_in(&v, Some(d)) => {
@@ -1950,7 +1956,7 @@ pub fn coerce<'d>(v: Seq<'d>, t: &SeqType, what: impl std::fmt::Display, d: &Dyn
             }
             v
         }
-        // an enumeration type is xs:string restricted (XPath 4.0 §3.2.6; cl
+        // an enumeration type is xs:string restricted (spec:xpath-40#id-enumeration-types “Enumeration Types”; cl
         // plan-0341): atomized, an untypedAtomic cast to xs:string and an
         // xs:anyURI promoted to it, as the engine's coercion does
         Some(crate::types::ItemT::Enum(_)) => crate::funcs::atomize(v)?
@@ -1961,7 +1967,7 @@ pub fn coerce<'d>(v: Seq<'d>, t: &SeqType, what: impl std::fmt::Display, d: &Dyn
             })
             .collect(),
         // a record's fields coerced each to its type, and a field it lacks
-        // whose type admits () added as () (XPath 4.0 §3.4, the engine's:
+        // whose type admits () added as () (spec:xpath-40#id-coercion-rules “Coercion Rules”, the engine's:
         // record(x as xs:double) given {'x': 1} holds a double, and
         // record(a, c as xs:int?) given {'a': 0} has two keys)
         Some(crate::types::ItemT::Record(Some(fields))) => {
@@ -1997,7 +2003,7 @@ pub fn coerce<'d>(v: Seq<'d>, t: &SeqType, what: impl std::fmt::Display, d: &Dyn
     }
 }
 
-/// XPath 4.0's refusal at function coercion (§3.4.4: `A type error is
+/// XPath 4.0's refusal at function coercion (spec:xpath-40#id-function-coercion “Function Coercion”: `A type error is
 /// raised [err:XPTY0004] if, for any parameter type, or for the result
 /// type, the relevant type in the signature of the supplied function and
 /// the relevant type in the expected function type are substantively

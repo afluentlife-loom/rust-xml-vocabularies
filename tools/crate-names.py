@@ -57,6 +57,8 @@ BASES = [
     ("svg-syntax", "crates/svg-syntax"),
     ("xforms", "crates/xforms"),
     ("xml", "crates/xml"),
+    # cl plan-0709's crate, listed by cl plan-0724
+    ("xpointer", "crates/xpointer"),
 ]
 # a library whose name is a host artefact's, not the package's
 PINNED_LIB = {"xpath-ffi": "xpath_ffi"}

@@ -2,7 +2,7 @@
 
 ## The crates a user gets
 
-`cargo build` at the root builds these ten. A name inside the workspace is
+`cargo build` at the root builds these eleven. A name inside the workspace is
 the last part (`use xdm::Document`); another project names the package, or
 renames it as the [README](../README.md#steps) does.
 
@@ -18,6 +18,7 @@ renames it as the [README](../README.md#steps) does.
 | `weft-xforms` | `crates/xforms` | the XForms processing model over a compiled form, and the frames of an SVG scene |
 | `weft-svg-syntax` | `crates/svg-syntax` | SVG 1.1's small syntaxes: paths, transforms, lengths, colours |
 | `weft-xslt-runner` | `crates/xslt-runner` | the host side of a stylesheet compiled ahead of time |
+| `weft-xpointer` | `crates/xpointer` | XPointer: the framework, element(), xmlns() and xpointer() on XPath 3.1; a page module and its glue in `js/` |
 
 ## What cargo fetches
 

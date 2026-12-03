@@ -46,7 +46,7 @@ pub struct SerializationParams {
     /// URI attribute value. `no` leaves the value alone, which is what
     /// output-0103 asks for.
     pub escape_uri_attributes: bool,
-    /// `standalone` (Serialization 3.1 §5.1.1): written in the XML
+    /// `standalone` (Serialization 3.1 §5.1.6): written in the XML
     /// declaration when present, omitted when None.
     pub standalone: Option<bool>,
     /// `include-content-type` (§6.1.14 / §7.4.13), default yes: the html
@@ -67,7 +67,7 @@ pub struct SerializationParams {
     /// `cdata-section-elements` (§5.1.5): (namespace URI, local name) of
     /// the elements whose text children are written as CDATA sections.
     pub cdata_section_elements: &'static [(&'static str, &'static str)],
-    /// `suppress-indentation` (§5.1.6): (namespace URI, local name) of the
+    /// `suppress-indentation` (§5.1.4): (namespace URI, local name) of the
     /// elements inside which no whitespace is added, as for a formatted
     /// element.
     pub suppress_indentation: &'static [(&'static str, &'static str)],

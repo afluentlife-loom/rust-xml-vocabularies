@@ -8,7 +8,7 @@
 //! include a unit (for non-zero values)." §6.7: declarations "in a ‘style’
 //! attribute must only conform to CSS rules, which are generally more
 //! lenient with regard to case sensitivity". So the values here are the
-//! style-sheet forms of §4.2 (no exponent; units and keywords in any case).
+//! style-sheet forms of SVG 1.1 §4.2 (no exponent; units and keywords in any case).
 //!
 //! THE ERROR RULE is CSS's, which §6.12 defers to (CSS2 §4.2, "Rules for
 //! handling parsing errors", not in the tracked copy): a declaration with an
@@ -25,7 +25,7 @@
 //! THE PROPERTIES: the scene's frames carry `class' and `visibility'
 //! (docs/backlog/xforms-scene.xhtml §4.1) and its template `text-anchor'; the
 //! substrate styles classes with fill, stroke, stroke-width, the opacities,
-//! font-size and font-family, display and the colours (§3.2: "the class
+//! font-size and font-family, display and the colours (docs/backlog/xforms-scene.xhtml §3.2: "the class
 //! attribute (styled by the substrate, never inline truth)").
 
 use crate::color::{color, paint, Color, Paint};

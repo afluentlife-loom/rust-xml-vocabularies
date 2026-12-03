@@ -31,7 +31,7 @@ fn is_ancestor(a: NodeRef<'_>, d: NodeRef<'_>) -> bool {
     false
 }
 
-/// fn:innermost (F&O 3.1 §14.5.4): the nodes no other is a descendant of.
+/// fn:innermost (F&O 3.1 §13.8): the nodes no other is a descendant of.
 pub fn innermost<'d>(seq: &[Item<'d>]) -> XdmResult<Seq<'d>> {
     let ns = nodes(seq, "fn:innermost")?;
     let mut keep: Seq<'d> = Vec::new();
@@ -46,7 +46,7 @@ pub fn innermost<'d>(seq: &[Item<'d>]) -> XdmResult<Seq<'d>> {
     Ok(doc_order(keep))
 }
 
-/// fn:outermost (F&O 3.1 §14.5.5): the nodes no other is an ancestor of.
+/// fn:outermost (F&O 3.1 §13.9): the nodes no other is an ancestor of.
 pub fn outermost<'d>(seq: &[Item<'d>]) -> XdmResult<Seq<'d>> {
     let ns = nodes(seq, "fn:outermost")?;
     let mut keep: Seq<'d> = Vec::new();
@@ -61,7 +61,7 @@ pub fn outermost<'d>(seq: &[Item<'d>]) -> XdmResult<Seq<'d>> {
 
 const XML_NS: &str = "http://www.w3.org/XML/1998/namespace";
 
-/// fn:lang (F&O 3.1 §14.5.8): the nearest xml:lang, equal to TESTLANG or
+/// fn:lang (F&O 3.1 §13.4): the nearest xml:lang, equal to TESTLANG or
 /// beginning with it and a hyphen, case ignored.
 pub fn lang<'d>(test: &[Item<'d>], node: NodeRef<'d>) -> XdmResult<Seq<'d>> {
     let t = match test {
@@ -127,7 +127,7 @@ pub fn id<'d>(idrefs: &[Item<'d>], node: NodeRef<'d>, what: &str) -> XdmResult<S
     Ok(doc_order(out))
 }
 
-/// fn:idref (F&O 3.1 §14.5.4): the IDREF and IDREFS attributes in the tree
+/// fn:idref (F&O 3.1 §14.5.3): the IDREF and IDREFS attributes in the tree
 /// of NODE that refer to one of the IDS.
 pub fn idref<'d>(ids: &[Item<'d>], node: NodeRef<'d>) -> XdmResult<Seq<'d>> {
     let root = root_document(node, "fn:idref")?;
@@ -184,7 +184,7 @@ pub fn namespace_uri_for_prefix<'d>(prefix: &[Item<'d>], e: &[Item<'d>]) -> XdmR
     Ok(in_scope(n).into_iter().find(|(q, _)| *q == p).map(|(_, u)| vec![Item::Atomic(AtomicValue::AnyUri(u.into()))]).unwrap_or_default())
 }
 
-/// fn:resolve-QName (F&O 3.1 §10.2.1): a lexical QName read in the
+/// fn:resolve-QName (F&O 3.1 §10.1.1): a lexical QName read in the
 /// element's in-scope namespaces; FOCA0002 for no lexical QName, FONS0004
 /// for a prefix the element does not bind.
 pub fn resolve_qname<'d>(qname: &[Item<'d>], e: &[Item<'d>]) -> XdmResult<Seq<'d>> {

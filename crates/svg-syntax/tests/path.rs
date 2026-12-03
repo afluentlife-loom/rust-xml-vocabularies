@@ -153,7 +153,7 @@ fn non_finite_numbers_are_path_data_errors() {
 
 /// Decision 426: a radius of 0 is read (what it draws, F.6.2's and SVG 2
 /// §9.5.1's straight line, is the renderer's); a negative one is a path-data
-/// error at its command (§8.3.9: nonnegative-number).
+/// error at its command (SVG 1.1 §8.3.9: nonnegative-number).
 #[test]
 fn a_zero_radius_is_read_a_negative_one_is_not() {
     let p = parse_path("M0 0a0 1 0 0 1 2 2");

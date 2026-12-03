@@ -336,6 +336,8 @@ pub struct Mode {
 /// order ranked once at compile time; the first that matches is the rule.
 /// A filing is a superset (super::pattern::Filing): a rule filed
 /// elsewhere cannot match the node, and is never tried.
+///
+/// The technique: spec:doc-rust-template-rules#rule-index (implements) “Rules are filed by what they can match”.
 #[derive(Debug, Default)]
 pub struct RuleIndex {
     pub elements: HashMap<String, Vec<u32>>,

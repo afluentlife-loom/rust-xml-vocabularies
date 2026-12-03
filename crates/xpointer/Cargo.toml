@@ -1,0 +1,36 @@
+[package]
+name = "weft-xpointer"
+description = "XPointer: the framework's shorthand and scheme-based pointers, the element() and xmlns() schemes, and the xpointer() scheme on weft's XPath 3.1."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords = ["xpointer", "xml", "xpath"]
+categories = ["parser-implementations"]
+# What a consumer builds and no more (cl plan-0724): the tests, their data
+# (W3C cases, the CL engine's answers) and the tooling stay in the repository.
+include = ["src/**", "LICENSE", "NOTICE"]
+
+# docs.rs documents the XSLT compiler too (the feature in no default)
+[package.metadata.docs.rs]
+features = ["xslt"]
+
+[dependencies]
+xdm = { workspace = true }
+xpath-ir = { workspace = true, default-features = false }
+xpath-parse = { workspace = true, default-features = false }
+
+[features]
+# fn:transform inside an xpointer() body through the run-time XSLT compiler;
+# in no default, as for xforms (every green tier runs `--features xslt')
+default = []
+xslt = ["xpath-ir/xslt", "xpath-parse/xslt"]
+
+# cl plan-0709: the module a page loads (wasm32-unknown-unknown, a cdylib)
+# behind js/xpointer.mjs, hand-written glue over raw exports, as the XSLT
+# polyfill's (cl plan-0635)
+[[example]]
+name = "xpointer_page"
+crate-type = ["cdylib"]

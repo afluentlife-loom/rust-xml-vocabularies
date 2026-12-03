@@ -1,7 +1,7 @@
 //! cl plan-0649 (decision 1091): XPath 4.0's computed element constructor
 //! (xpath-parse's COMPUTED-CONSTRUCTOR, cl PARSER::COMPUTED-CONSTRUCTOR):
 //! its content's element is an enclosed expression's, so a COPY that
-//! inherits its new parent's bindings (XQuery 4.0 §4.12.3.1, as XQuery 3.1
+//! inherits its new parent's bindings (spec:xquery-40#id-computedElements “Computed Element Constructors”, as XQuery 3.1
 //! §3.9.3.1 Computed Element Constructors) — CL's answers (cl plan-0631:
 //! X40-Z-IN-Y in an XSLT 4.0 stylesheet; the others its 3.1 cells' answers,
 //! the same constructors). ENCLOSED_0649_CELLS set prints every cell and

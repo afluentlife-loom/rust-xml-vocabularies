@@ -1,4 +1,4 @@
-//! `!` (XPath 3.1 §3.3.3), fn:data (F&O 3.1 §2.4) and fn:number (§4.5.1).
+//! `!` (XPath 3.1 §3.15), fn:data (F&O 3.1 §2.4) and fn:number (§4.5.1).
 //!
 //! Every expectation is the ENGINE's answer and SaxonJ-HE 13.0's, arbitrated
 //! 2026-09-23 case by case (scratchpad/p35). fn:number parted from Saxon

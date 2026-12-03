@@ -1,0 +1,753 @@
+# docs/citations.tsv — what this port's sources cite, and that it is there
+# (cl plan-0716, decision 1226). One row a cited section or quotation, judged by
+# the Common Lisp engine's own judge over its copies of the specifications.
+# tools/citations.sh writes it and checks it; tools/citations.tsv says what a
+# bare number means and which engine commit judges. Tab-separated:
+#   verdict   resolved; document, a project document cited by name; untabled,
+#             the engine has no copy with sections, so the number is not judged;
+#             any other is a finding, its files with how often each cites it
+#   document  the engine's key (xslt-30, fn-31), or a docs/ page of this port
+#   cited     the section number, or the #anchor
+#   text      the section's heading, or the quotation as the document spells it
+#   link      the published page, at the section or the quotation
+#   digest, xpath, hash   a quotation's durable key: the copy's SHA-256 (first 16
+#             hex digits), the element that holds it, the quotation's SHA-256
+#   files     the files that cite it
+undeclared		§10.3.1						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§10.4						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§14.1						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§15						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§16.1						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§18.1						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§23.1						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§25						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§26.2						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§3.10						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§5.5.3						crates/xdm-generated/src/ir_vocabulary.rs x1
+undeclared		§6.4						crates/xdm-generated/src/ir_vocabulary.rs x1
+untabled	css-2	§18.2						crates/svg-syntax/src/color.rs
+untabled	css-2	§4.2						crates/svg-syntax/src/style.rs
+untabled	css-2	§4.3.1						crates/svg-syntax/src/lexical.rs
+resolved	css-transforms-1	§7.2	Syntax of the SVG transform attribute	https://www.w3.org/TR/2019/CR-css-transforms-1-20190214/#svg-syntax				crates/svg-syntax/src/lib.rs crates/svg-syntax/src/transform.rs crates/svg-syntax/tests/micro.rs
+resolved	doc-rust-deep-input	#recursion-bound	A recursion that will not end is an error	docs/techniques/deep-input.md#recursion-bound:~:text=A%20recursion%20that%20will%20not%20end%20is%20an%20error	191edd2be23666ba	//*[@id='recursion-bound']/*:h2[1]	045a38929d8f1c26	crates/xpath-ir/src/ctx.rs
+resolved	doc-rust-deep-input	#worklists	A tree walk keeps its own stack	docs/techniques/deep-input.md#worklists:~:text=A%20tree%20walk%20keeps%20its%20own%20stack	191edd2be23666ba	//*[@id='worklists']/*:h2[1]	0544b0ec67ef144d	crates/xdm/src/pending.rs
+resolved	doc-rust-document-tree	#arena	A document is one array	docs/techniques/document-tree.md#arena:~:text=A%20document%20is%20one%20array	50c2282e8bca1c52	//*[@id='arena']/*:h2[1]	9505cd19bb71b484	crates/xdm/src/tree.rs
+resolved	doc-rust-document-tree	#destination-passing	Results are written into a builder	docs/techniques/document-tree.md#destination-passing:~:text=Results%20are%20written%20into%20a%20builder	50c2282e8bca1c52	//*[@id='destination-passing']/*:h2[1]	d47de0bcc5e36c05	crates/xdm/src/builder.rs
+resolved	doc-rust-document-tree	#one-owner	The document is the unit of ownership	docs/techniques/document-tree.md#one-owner:~:text=The%20document%20is%20the%20unit%20of%20ownership	50c2282e8bca1c52	//*[@id='one-owner']/*:h2[1]	e21beef8d9ea7e21	crates/xdm/src/arena.rs
+resolved	doc-rust-grammar	#generated-grammar	The grammar is the specification's	docs/techniques/grammar.md#generated-grammar:~:text=The%20grammar%20is%20the%20specification%27s	701c2ed9914218ad	//*[@id='generated-grammar']/*:h2[1]	f436d07eaf5f2349	crates/xquery-parser/src/gen.rs
+resolved	doc-rust-grammar	#memoised-descent	Each production is tried once at each place	docs/techniques/grammar.md#memoised-descent:~:text=Each%20production%20is%20tried%20once%20at%20each%20place	701c2ed9914218ad	//*[@id='memoised-descent']/*:h2[1]	85e1a1357a1cbc20	crates/xquery-parser/src/peg.rs
+resolved	doc-rust-grammar	#two-readers	Two readers check each other	docs/techniques/grammar.md#two-readers:~:text=Two%20readers%20check%20each%20other	701c2ed9914218ad	//*[@id='two-readers']/*:h2[1]	a9f7066a15984844	crates/xpath-parse/src/lex.rs
+resolved	doc-rust-joins	#hash-join		docs/techniques/joins.md#hash-join				docs/techniques/README.md
+resolved	doc-rust-joins	#hash-join	Equality: a hash join	docs/techniques/joins.md#hash-join:~:text=Equality%3A%20a%20hash%20join	eca4ae638fc1f62a	//*[@id='hash-join']/*:h2[1]	b00e2b1f8c748d00	crates/xpath-ir/src/eval.rs
+resolved	doc-rust-joins	#hoisting	One side is evaluated once	docs/techniques/joins.md#hoisting:~:text=One%20side%20is%20evaluated%20once	eca4ae638fc1f62a	//*[@id='hoisting']/*:h2[1]	f004c66120ea6338	crates/xpath-ir/src/eval.rs
+resolved	doc-rust-joins	#sorted-join	Order: a sorted side	docs/techniques/joins.md#sorted-join:~:text=Order%3A%20a%20sorted%20side	eca4ae638fc1f62a	//*[@id='sorted-join']/*:h2[1]	68317bc50f71b641	crates/xpath-ir/src/eval.rs
+resolved	doc-rust-plans	#defunctionalized	Function items are numbers	docs/techniques/plans.md#defunctionalized:~:text=Function%20items%20are%20numbers	4d76f2b391c42177	//*[@id='defunctionalized']/*:h2[1]	bbe0ab5fffc56517	crates/xpath-ir/src/ctx.rs
+resolved	doc-rust-plans	#one-evaluation	Evaluate once what cannot change	docs/techniques/plans.md#one-evaluation:~:text=Evaluate%20once%20what%20cannot%20change	4d76f2b391c42177	//*[@id='one-evaluation']/*:h2[1]	0f00ec109b2aeb30	crates/xpath-ir/src/eval.rs
+resolved	doc-rust-plans	#pipeline	The pipeline	docs/techniques/plans.md#pipeline:~:text=The%20pipeline	4d76f2b391c42177	//*[@id='pipeline']/*:h2[1]	940e5ca338cc92bb	crates/xpath-ir/src/plan.rs
+resolved	doc-rust-plans	#slots	Variables are slots	docs/techniques/plans.md#slots:~:text=Variables%20are%20slots	4d76f2b391c42177	//*[@id='slots']/*:h2[1]	021698832772fc15	crates/xpath-ir/src/ctx.rs
+resolved	doc-rust-regular-expressions	#automaton	Matching in linear time where possible	docs/techniques/regular-expressions.md#automaton:~:text=Matching%20in%20linear%20time%20where%20possible	aab8ad2b9615b557	//*[@id='automaton']/*:h2[1]	478e0ec0dfe5fb34	crates/xdm/src/regex.rs
+resolved	doc-rust-regular-expressions	#translation	XPath's dialect is translated	docs/techniques/regular-expressions.md#translation:~:text=XPath%27s%20dialect%20is%20translated	aab8ad2b9615b557	//*[@id='translation']/*:h2[1]	5080191cf3c35b61	crates/xdm/src/regex.rs
+resolved	doc-rust-template-rules	#pattern-backwards	A pattern is matched from the node upwards	docs/techniques/template-rules.md#pattern-backwards:~:text=A%20pattern%20is%20matched%20from%20the%20node%20upwards	9d7b658fda366591	//*[@id='pattern-backwards']/*:h2[1]	e39943115dff0962	crates/xpath-ir/src/xslt/pattern.rs
+resolved	doc-rust-template-rules	#rule-index	Rules are filed by what they can match	docs/techniques/template-rules.md#rule-index:~:text=Rules%20are%20filed%20by%20what%20they%20can%20match	9d7b658fda366591	//*[@id='rule-index']/*:h2[1]	757ddfec9e56bab8	crates/xpath-ir/src/xslt/ir.rs
+resolved	doc-rust-template-rules	#sibling-positions	Positions are counted once for each parent	docs/techniques/template-rules.md#sibling-positions:~:text=Positions%20are%20counted%20once%20for%20each%20parent	9d7b658fda366591	//*[@id='sibling-positions']/*:h2[1]	305ccd518abdbfb4	crates/xpath-ir/src/xslt/pattern.rs
+resolved	fn-31	#func-normalize-unicode		https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/#func-normalize-unicode				crates/xdm/src/unicode.rs
+resolved	fn-31	§1.5	Options	https://www.w3.org/TR/xpath-functions-31/#options				crates/xpath-ir/src/options.rs crates/xpath-ir/src/xquery.rs
+resolved	fn-31	§10.1.1	fn:resolve-QName	https://www.w3.org/TR/xpath-functions-31/#func-resolve-QName				crates/xdm/src/duration.rs crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§10.1.2	fn:QName	https://www.w3.org/TR/xpath-functions-31/#func-QName				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§10.2	Functions and operators related to QNames	https://www.w3.org/TR/xpath-functions-31/#QName-functions				crates/xdm/src/rt.rs crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§10.2.5	fn:namespace-uri-for-prefix	https://www.w3.org/TR/xpath-functions-31/#func-namespace-uri-for-prefix				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§11.1	Comparisons of base64Binary and hexBinary values	https://www.w3.org/TR/xpath-functions-31/#binary-value-comparisons				crates/xdm/src/rt.rs
+resolved	fn-31	§13.3	fn:namespace-uri	https://www.w3.org/TR/xpath-functions-31/#func-namespace-uri				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§13.4	fn:lang	https://www.w3.org/TR/xpath-functions-31/#func-lang				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§13.8	fn:innermost	https://www.w3.org/TR/xpath-functions-31/#func-innermost				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§13.9	fn:outermost	https://www.w3.org/TR/xpath-functions-31/#func-outermost				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§14.2	Functions that compare values in sequences	https://www.w3.org/TR/xpath-functions-31/#comparing-sequences				crates/xpath-ir/src/hof.rs
+resolved	fn-31	§14.2.1	fn:distinct-values	https://www.w3.org/TR/xpath-functions-31/#func-distinct-values				crates/xdm/src/rt/small.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/collations_31_0536.rs
+resolved	fn-31	§14.2.2	fn:index-of	https://www.w3.org/TR/xpath-functions-31/#func-index-of				crates/xdm/src/rt/small.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/collations_31_0536.rs
+resolved	fn-31	§14.2.3	fn:deep-equal	https://www.w3.org/TR/xpath-functions-31/#func-deep-equal				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§14.4.1	fn:count	https://www.w3.org/TR/xpath-functions-31/#func-count				crates/xdm/src/rt/small.rs
+resolved	fn-31	§14.4.3	fn:max	https://www.w3.org/TR/xpath-functions-31/#func-max				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§14.4.4	fn:min	https://www.w3.org/TR/xpath-functions-31/#func-min				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§14.4.5	fn:sum	https://www.w3.org/TR/xpath-functions-31/#func-sum				crates/xdm/src/rt.rs crates/xdm/tests/decimal.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/plan.rs crates/xpath-ir/tests/positional_access_0645.rs
+resolved	fn-31	§14.5	Functions on node identifiers	https://www.w3.org/TR/xpath-functions-31/#fns-on-identifiers				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§14.5.2	fn:element-with-id	https://www.w3.org/TR/xpath-functions-31/#func-element-with-id				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§14.5.3	fn:idref	https://www.w3.org/TR/xpath-functions-31/#func-idref				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§14.6	Functions giving access to external information	https://www.w3.org/TR/xpath-functions-31/#fns-on-docs				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§14.6.1	fn:doc	https://www.w3.org/TR/xpath-functions-31/#func-doc				crates/xdm/src/rt.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/docs.rs
+resolved	fn-31	§14.6.2	fn:doc-available	https://www.w3.org/TR/xpath-functions-31/#func-doc-available				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§14.6.5	fn:unparsed-text	https://www.w3.org/TR/xpath-functions-31/#func-unparsed-text				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§14.6.7	fn:unparsed-text-available	https://www.w3.org/TR/xpath-functions-31/#func-unparsed-text-available				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§14.6.8	fn:environment-variable	https://www.w3.org/TR/xpath-functions-31/#func-environment-variable				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§14.6.9	fn:available-environment-variables	https://www.w3.org/TR/xpath-functions-31/#func-available-environment-variables				crates/xpath-ir/src/ctx.rs
+resolved	fn-31	§14.7.1	fn:parse-xml	https://www.w3.org/TR/xpath-functions-31/#func-parse-xml				crates/xpath-ir/src/xmlfn.rs
+resolved	fn-31	§14.7.3	fn:serialize	https://www.w3.org/TR/xpath-functions-31/#func-serialize				crates/xpath-ir/src/serfn.rs
+resolved	fn-31	§15.3	fn:current-dateTime	https://www.w3.org/TR/xpath-functions-31/#func-current-dateTime				crates/xdm/src/host.rs crates/xdm/src/rt/dates.rs crates/xpath-ir/tests/host_0559.rs
+resolved	fn-31	§15.4	fn:current-date	https://www.w3.org/TR/xpath-functions-31/#func-current-date				crates/xdm/src/rt/dates.rs crates/xdm/tests/host_0559.rs crates/xpath-ir/tests/clock_0536.rs
+resolved	fn-31	§15.6	fn:implicit-timezone	https://www.w3.org/TR/xpath-functions-31/#func-implicit-timezone				crates/xdm/src/host.rs crates/xdm/src/rt/dates.rs crates/xpath-ir/tests/host_0559.rs
+resolved	fn-31	§15.8	fn:default-language	https://www.w3.org/TR/xpath-functions-31/#func-default-language				crates/xpath-ir/src/ctx.rs
+resolved	fn-31	§16.1.1	fn:function-lookup	https://www.w3.org/TR/xpath-functions-31/#func-function-lookup				crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/plan.rs
+resolved	fn-31	§16.1.2	fn:function-name	https://www.w3.org/TR/xpath-functions-31/#func-function-name				crates/xdm/src/rt/fnitem.rs
+resolved	fn-31	§16.1.3	fn:function-arity	https://www.w3.org/TR/xpath-functions-31/#func-function-arity				crates/xdm/src/rt/fnitem.rs
+resolved	fn-31	§16.2	Basic higher-order functions	https://www.w3.org/TR/xpath-functions-31/#basic-hofs				crates/xpath-ir/src/hof.rs
+resolved	fn-31	§16.2.2	fn:filter	https://www.w3.org/TR/xpath-functions-31/#func-filter				crates/xdm/src/rt/fnitem.rs
+resolved	fn-31	§16.2.7	fn:apply	https://www.w3.org/TR/xpath-functions-31/#func-apply				crates/xpath-ir/src/hof.rs
+resolved	fn-31	§16.3.1	fn:load-xquery-module	https://www.w3.org/TR/xpath-functions-31/#func-load-xquery-module				crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/xquery.rs
+resolved	fn-31	§16.3.2	fn:transform	https://www.w3.org/TR/xpath-functions-31/#func-transform				crates/xdm-generated/src/spec_codes.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/xslt/transform.rs
+resolved	fn-31	§17	Maps and Arrays	https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays				crates/xdm/src/rt/maps.rs
+resolved	fn-31	§17.1.1	op:same-key	https://www.w3.org/TR/xpath-functions-31/#func-same-key				crates/xdm/src/rt/maps.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	fn-31	§17.1.2	map:merge	https://www.w3.org/TR/xpath-functions-31/#func-map-merge				crates/xdm/src/rt/maps.rs
+resolved	fn-31	§17.1.4	map:keys	https://www.w3.org/TR/xpath-functions-31/#func-map-keys				crates/xdm/src/value.rs
+resolved	fn-31	§17.1.6	map:get	https://www.w3.org/TR/xpath-functions-31/#func-map-get				crates/xpath-ir/src/hof.rs
+resolved	fn-31	§17.1.7	map:find	https://www.w3.org/TR/xpath-functions-31/#func-map-find				crates/xpath-ir/src/hof.rs
+resolved	fn-31	§17.3.11	array:join	https://www.w3.org/TR/xpath-functions-31/#func-array-join				crates/xpath-ir/src/hof.rs
+resolved	fn-31	§17.3.18	array:flatten	https://www.w3.org/TR/xpath-functions-31/#func-array-flatten				crates/xdm/src/rt/maps.rs
+resolved	fn-31	§17.3.8	array:head	https://www.w3.org/TR/xpath-functions-31/#func-array-head				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§17.5	Functions on JSON Data	https://www.w3.org/TR/xpath-functions-31/#json-functions				crates/xpath-ir/src/jsonfn.rs
+resolved	fn-31	§17.5.1	fn:parse-json	https://www.w3.org/TR/xpath-functions-31/#func-parse-json				crates/xpath-ir/src/jsonfn.rs
+resolved	fn-31	§17.5.2	fn:json-doc	https://www.w3.org/TR/xpath-functions-31/#func-json-doc				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§17.5.3	fn:json-to-xml	https://www.w3.org/TR/xpath-functions-31/#func-json-to-xml				crates/xpath-ir/src/jsonfn.rs
+resolved	fn-31	§17.5.4	fn:xml-to-json	https://www.w3.org/TR/xpath-functions-31/#func-xml-to-json				crates/xdm-generated/src/spec_codes.rs crates/xpath-ir/src/jsonfn.rs
+resolved	fn-31	§18.2	Constructor functions for xs:QName and xs:NOTATION	https://www.w3.org/TR/xpath-functions-31/#constructor-qname-notation				crates/xdm/src/rt.rs crates/xdm/tests/date_time.rs
+resolved	fn-31	§18.3	Constructor functions for XML Schema built-in list types	https://www.w3.org/TR/xpath-functions-31/#constructor-functions-for-xsd-list-types				crates/xdm/src/rt.rs
+resolved	fn-31	§19	Casting	https://www.w3.org/TR/xpath-functions-31/#casting				crates/xdm/src/rt/coerce.rs
+resolved	fn-31	§19.1	Casting from primitive types to primitive types	https://www.w3.org/TR/xpath-functions-31/#casting-from-primitive-to-primitive				crates/xdm/src/rt.rs
+resolved	fn-31	§19.1.1	Casting to xs:string and xs:untypedAtomic	https://www.w3.org/TR/xpath-functions-31/#casting-to-string				crates/xdm/src/rt.rs crates/xdm/src/value.rs
+resolved	fn-31	§19.1.2.2	Casting to xs:double	https://www.w3.org/TR/xpath-functions-31/#casting-to-double				crates/xdm/src/rt.rs crates/xdm/src/value.rs crates/xdm/tests/decimal.rs
+resolved	fn-31	§19.1.2.3	Casting to xs:decimal	https://www.w3.org/TR/xpath-functions-31/#casting-to-decimal				crates/xdm/src/bigint.rs crates/xdm/src/rt.rs
+resolved	fn-31	§19.1.6	Casting to xs:base64Binary and xs:hexBinary	https://www.w3.org/TR/xpath-functions-31/#casting-to-binary				crates/xdm/src/rt.rs
+resolved	fn-31	§19.2	Casting from xs:string and xs:untypedAtomic	https://www.w3.org/TR/xpath-functions-31/#casting-from-strings				crates/xdm/src/rt.rs
+resolved	fn-31	§19.3	Casting involving non-primitive types	https://www.w3.org/TR/xpath-functions-31/#casting-non-primitive-types				crates/xdm/src/rt.rs crates/xdm/src/value.rs
+resolved	fn-31	§19.3.1	Casting to derived types	https://www.w3.org/TR/xpath-functions-31/#casting-to-derived-types				crates/xdm/src/gregorian.rs crates/xdm/src/rt.rs
+resolved	fn-31	§19.3.2	Casting from derived types to parent types	https://www.w3.org/TR/xpath-functions-31/#casting-from-derived-to-parent				crates/xdm/src/duration.rs crates/xdm/src/rt.rs
+resolved	fn-31	§2	Accessors	https://www.w3.org/TR/xpath-functions-31/#accessors				crates/xpath-ir/src/nodes.rs
+resolved	fn-31	§2.1	fn:node-name	https://www.w3.org/TR/xpath-functions-31/#func-node-name				crates/xdm/src/rt/small.rs
+resolved	fn-31	§2.3	fn:string	https://www.w3.org/TR/xpath-functions-31/#func-string				crates/xdm/src/rt.rs crates/xdm/src/value.rs
+resolved	fn-31	§2.4	fn:data	https://www.w3.org/TR/xpath-functions-31/#func-data				crates/xdm/src/rt.rs crates/xdm/tests/simple_map_data_number.rs
+resolved	fn-31	§2.5	fn:base-uri	https://www.w3.org/TR/xpath-functions-31/#func-base-uri				crates/xdm/src/rt.rs
+resolved	fn-31	§2.6	fn:document-uri	https://www.w3.org/TR/xpath-functions-31/#func-document-uri				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§3.1.1	fn:error	https://www.w3.org/TR/xpath-functions-31/#func-error				crates/xdm/src/rt/catch.rs crates/xml/src/main.rs
+resolved	fn-31	§4.2	Arithmetic operators on numeric values	https://www.w3.org/TR/xpath-functions-31/#op.numeric				crates/xdm/src/rt.rs crates/xdm/tests/arithmetic.rs crates/xpath-ir/src/plan.rs
+resolved	fn-31	§4.2.5	op:numeric-integer-divide	https://www.w3.org/TR/xpath-functions-31/#func-numeric-integer-divide				crates/xdm/src/bigint.rs
+resolved	fn-31	§4.2.6	op:numeric-mod	https://www.w3.org/TR/xpath-functions-31/#func-numeric-mod				crates/xdm/src/bigint.rs
+resolved	fn-31	§4.4.4	fn:round	https://www.w3.org/TR/xpath-functions-31/#func-round				crates/xdm/src/rt.rs
+resolved	fn-31	§4.5.1	fn:number	https://www.w3.org/TR/xpath-functions-31/#func-number				crates/xdm/src/rt.rs crates/xdm/tests/simple_map_data_number.rs
+resolved	fn-31	§4.6.1	fn:format-integer	https://www.w3.org/TR/xpath-functions-31/#func-format-integer				crates/xpath-ir/src/fmtdate.rs
+resolved	fn-31	§4.7	Formatting numbers	https://www.w3.org/TR/xpath-functions-31/#formatting-numbers				crates/xdm/tests/format_number.rs crates/xpath-ir/src/fmtnum.rs
+resolved	fn-31	§4.7.1	Defining a decimal format	https://www.w3.org/TR/xpath-functions-31/#defining-decimal-format				crates/xdm/src/rt.rs crates/xpath-ir/src/fmtnum.rs
+resolved	fn-31	§4.7.2	fn:format-number	https://www.w3.org/TR/xpath-functions-31/#func-format-number				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§4.7.3	Syntax of the picture string	https://www.w3.org/TR/xpath-functions-31/#syntax-of-picture-string				crates/xdm/src/rt.rs
+resolved	fn-31	§4.7.4	Analyzing the picture string	https://www.w3.org/TR/xpath-functions-31/#analyzing-picture-string				crates/xdm/src/rt.rs crates/xpath-ir/src/fmtnum.rs
+resolved	fn-31	§4.7.5	Formatting the number	https://www.w3.org/TR/xpath-functions-31/#formatting-the-number				crates/xdm/src/rt.rs
+resolved	fn-31	§4.8	Trigonometric and exponential functions	https://www.w3.org/TR/xpath-functions-31/#trigonometry				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§4.9.1	fn:random-number-generator	https://www.w3.org/TR/xpath-functions-31/#func-random-number-generator				crates/xpath-ir/src/ctx.rs
+resolved	fn-31	§5.2.1	fn:codepoints-to-string	https://www.w3.org/TR/xpath-functions-31/#func-codepoints-to-string				crates/xdm/src/rt/small.rs
+resolved	fn-31	§5.3	Comparison of strings	https://www.w3.org/TR/xpath-functions-31/#string-compare				crates/xdm/src/collation.rs
+resolved	fn-31	§5.3.3	The Unicode Collation Algorithm	https://www.w3.org/TR/xpath-functions-31/#uca-collations				crates/xdm/src/collation.rs
+resolved	fn-31	§5.3.4	The HTML ASCII Case-Insensitive Collation	https://www.w3.org/TR/xpath-functions-31/#html-ascii-case-insensitive-collation				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§5.3.5	Choosing a collation	https://www.w3.org/TR/xpath-functions-31/#choosing-a-collation				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§5.3.6	fn:compare	https://www.w3.org/TR/xpath-functions-31/#func-compare				crates/xdm/src/collation.rs
+resolved	fn-31	§5.4	Functions on string values	https://www.w3.org/TR/xpath-functions-31/#string-value-functions				crates/xdm/tests/string_functions.rs crates/xpath-ir/src/docs.rs
+resolved	fn-31	§5.4.2	fn:string-join	https://www.w3.org/TR/xpath-functions-31/#func-string-join				crates/xdm/src/rt.rs
+resolved	fn-31	§5.4.3	fn:substring	https://www.w3.org/TR/xpath-functions-31/#func-substring				crates/xdm/src/rt.rs
+resolved	fn-31	§5.4.4	fn:string-length	https://www.w3.org/TR/xpath-functions-31/#func-string-length				crates/xpath-ir/src/plan.rs
+resolved	fn-31	§5.4.5	fn:normalize-space	https://www.w3.org/TR/xpath-functions-31/#func-normalize-space				crates/xdm/src/rt.rs crates/xpath-ir/src/plan.rs
+resolved	fn-31	§5.4.6	fn:normalize-unicode	https://www.w3.org/TR/xpath-functions-31/#func-normalize-unicode				crates/xdm/src/unicode.rs crates/xdm/tests/fully_normalized.rs crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§5.4.7	fn:upper-case	https://www.w3.org/TR/xpath-functions-31/#func-upper-case				crates/xdm/src/rt.rs crates/xdm/src/unicode.rs crates/xdm/tests/case_mapping.rs
+resolved	fn-31	§5.4.8	fn:lower-case	https://www.w3.org/TR/xpath-functions-31/#func-lower-case				crates/xdm/src/rt.rs crates/xdm/src/unicode.rs
+resolved	fn-31	§5.4.9	fn:translate	https://www.w3.org/TR/xpath-functions-31/#func-translate				crates/xdm/src/rt.rs
+resolved	fn-31	§5.5	Functions based on substring matching	https://www.w3.org/TR/xpath-functions-31/#substring.functions				crates/xdm/tests/string_functions.rs
+resolved	fn-31	§5.5.1	fn:contains	https://www.w3.org/TR/xpath-functions-31/#func-contains				crates/xdm/src/rt.rs crates/xdm/tests/contains.rs
+resolved	fn-31	§5.5.2	fn:starts-with	https://www.w3.org/TR/xpath-functions-31/#func-starts-with				crates/xdm/src/rt.rs
+resolved	fn-31	§5.5.3	fn:ends-with	https://www.w3.org/TR/xpath-functions-31/#func-ends-with				crates/xdm/src/rt.rs
+resolved	fn-31	§5.5.4	fn:substring-before	https://www.w3.org/TR/xpath-functions-31/#func-substring-before				crates/xdm/src/rt.rs
+resolved	fn-31	§5.5.5	fn:substring-after	https://www.w3.org/TR/xpath-functions-31/#func-substring-after				crates/xdm/src/rt.rs
+resolved	fn-31	§5.6	String functions that use regular expressions	https://www.w3.org/TR/xpath-functions-31/#string.match				crates/xdm/src/regex.rs docs/techniques/regular-expressions.md
+resolved	fn-31	§5.6.1	Regular expression syntax	https://www.w3.org/TR/xpath-functions-31/#regex-syntax				crates/xdm/src/regex.rs crates/xpath-ir/tests/qt4_cl_passes_0666.rs
+resolved	fn-31	§5.6.2	Flags	https://www.w3.org/TR/xpath-functions-31/#flags				crates/xdm/src/regex.rs
+resolved	fn-31	§5.6.3	fn:matches	https://www.w3.org/TR/xpath-functions-31/#func-matches				crates/xdm/src/regex.rs
+resolved	fn-31	§5.6.4	fn:replace	https://www.w3.org/TR/xpath-functions-31/#func-replace				crates/xdm/src/regex.rs
+resolved	fn-31	§5.6.5	fn:tokenize	https://www.w3.org/TR/xpath-functions-31/#func-tokenize				crates/xdm/src/regex.rs
+resolved	fn-31	§5.6.6	fn:analyze-string	https://www.w3.org/TR/xpath-functions-31/#func-analyze-string				crates/xpath-ir/src/xmlfn.rs
+resolved	fn-31	§6	Functions that manipulate URIs	https://www.w3.org/TR/xpath-functions-31/#anyURI-functions				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§6.1	fn:resolve-uri	https://www.w3.org/TR/xpath-functions-31/#func-resolve-uri				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§6.2	fn:encode-for-uri	https://www.w3.org/TR/xpath-functions-31/#func-encode-for-uri				crates/xpath-ir/src/docs.rs
+resolved	fn-31	§8	Functions and operators on durations	https://www.w3.org/TR/xpath-functions-31/#durations				crates/xdm/src/duration.rs crates/xdm/src/value.rs
+resolved	fn-31	§8.1	Two totally ordered subtypes of duration	https://www.w3.org/TR/xpath-functions-31/#duration-subtypes				crates/xdm/src/duration.rs
+resolved	fn-31	§8.2	Comparison operators on durations	https://www.w3.org/TR/xpath-functions-31/#comp.duration				crates/xdm/src/rt.rs crates/xdm/src/rt/maps.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	fn-31	§8.2.1	op:yearMonthDuration-less-than	https://www.w3.org/TR/xpath-functions-31/#func-yearMonthDuration-less-than				crates/xdm/src/duration.rs
+resolved	fn-31	§8.2.2	op:yearMonthDuration-greater-than	https://www.w3.org/TR/xpath-functions-31/#func-yearMonthDuration-greater-than				crates/xdm/src/duration.rs
+resolved	fn-31	§8.4	Arithmetic operators on durations	https://www.w3.org/TR/xpath-functions-31/#duration-arithmetic				crates/xdm/src/rt.rs
+resolved	fn-31	§8.4.1	op:add-yearMonthDurations	https://www.w3.org/TR/xpath-functions-31/#func-add-yearMonthDurations				crates/xdm/src/duration.rs
+resolved	fn-31	§8.4.3	op:multiply-yearMonthDuration	https://www.w3.org/TR/xpath-functions-31/#func-multiply-yearMonthDuration				crates/xdm/src/duration.rs
+resolved	fn-31	§8.4.4	op:divide-yearMonthDuration	https://www.w3.org/TR/xpath-functions-31/#func-divide-yearMonthDuration				crates/xdm/src/duration.rs
+resolved	fn-31	§8.4.5	op:divide-yearMonthDuration-by-yearMonthDuration	https://www.w3.org/TR/xpath-functions-31/#func-divide-yearMonthDuration-by-yearMonthDuration				crates/xdm/src/duration.rs
+resolved	fn-31	§9.1	Date and time types	https://www.w3.org/TR/xpath-functions-31/#date-time-types				crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§9.3.1	fn:dateTime	https://www.w3.org/TR/xpath-functions-31/#func-dateTime				crates/xdm/src/rt/dates.rs
+resolved	fn-31	§9.4	Comparison operators on duration, date and time values	https://www.w3.org/TR/xpath-functions-31/#comp.datetime				crates/xdm/src/rt.rs
+resolved	fn-31	§9.4.10	op:gYearMonth-equal	https://www.w3.org/TR/xpath-functions-31/#func-gYearMonth-equal				crates/xdm/src/gregorian.rs crates/xdm/src/rt.rs
+resolved	fn-31	§9.4.7	op:time-equal	https://www.w3.org/TR/xpath-functions-31/#func-time-equal				crates/xpath-ir/tests/host_0559.rs
+resolved	fn-31	§9.5	Component extraction functions on dates and times	https://www.w3.org/TR/xpath-functions-31/#component-extraction-dateTime				crates/xdm/src/rt/dates.rs
+resolved	fn-31	§9.6	Timezone adjustment functions on dates and time values	https://www.w3.org/TR/xpath-functions-31/#timezone.functions				crates/xdm/src/duration.rs crates/xpath-ir/src/funcs.rs
+resolved	fn-31	§9.7	Arithmetic operators on durations, dates and times	https://www.w3.org/TR/xpath-functions-31/#dateTime-arithmetic				crates/xdm/src/rt.rs
+resolved	fn-31	§9.7.12	op:subtract-dayTimeDuration-from-date	https://www.w3.org/TR/xpath-functions-31/#func-subtract-dayTimeDuration-from-date				crates/xdm/src/duration.rs
+resolved	fn-31	§9.7.2	op:subtract-dateTimes	https://www.w3.org/TR/xpath-functions-31/#func-subtract-dateTimes				crates/xdm/src/duration.rs
+resolved	fn-31	§9.7.5	op:add-yearMonthDuration-to-dateTime	https://www.w3.org/TR/xpath-functions-31/#func-add-yearMonthDuration-to-dateTime				crates/xdm/src/duration.rs
+resolved	fn-31	§9.8.4	The date/time formatting functions	https://www.w3.org/TR/xpath-functions-31/#rules-for-datetime-formatting				crates/xpath-ir/src/fmtdate.rs
+resolved	fn-31	§9.9.1	fn:parse-ietf-date	https://www.w3.org/TR/xpath-functions-31/#func-parse-ietf-date				crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/ietf.rs
+resolved	fn-40	#casting-to-union	Casting to union types	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#casting-to-union:~:text=Casting%20to%20union%20types	f9e678460bfd9c1d	//*[@id='casting-to-union']/ancestor::*[1]/*:a[2]	66fc370b4c9dafdc	crates/xpath-ir/src/types.rs
+resolved	fn-40	#constructor-functions-for-xsd-types	Constructor functions for XML Schema built-in atomic types	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#constructor-functions-for-xsd-types:~:text=Constructor%20functions%20for%20XML%20Schema%20built%2Din%20atomic%20types	f9e678460bfd9c1d	//*[@id='constructor-functions-for-xsd-types']/ancestor::*[1]/*:a[2]	a54205f0577b6edc	crates/xpath-ir/src/ctx.rs
+resolved	fn-40	#func-array-of-members	array:of-members	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-array-of-members:~:text=array%3Aof%2Dmembers	f9e678460bfd9c1d	//*[@id='func-array-of-members']/ancestor::*[1]/*:a[2]	9497a8bd3e07cd82	crates/xpath-ir/src/funcs.rs
+resolved	fn-40	#func-atomic-type-annotation	fn:atomic-type-annotation	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-atomic-type-annotation:~:text=fn%3Aatomic%2Dtype%2Dannotation	f9e678460bfd9c1d	//*[@id='func-atomic-type-annotation']/ancestor::*[1]/*:a[2]	43c367a778fce4ad	crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/type_names_0368.rs
+resolved	fn-40	#func-characters	fn:characters	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-characters:~:text=fn%3Acharacters	f9e678460bfd9c1d	//*[@id='func-characters']/ancestor::*[1]/*:a[2]	d287814b6193e6bb	crates/xpath-ir/src/funcs.rs
+resolved	fn-40	#func-distinct-values	fn:distinct-values	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-distinct-values:~:text=fn%3Adistinct%2Dvalues	f9e678460bfd9c1d	//*[@id='func-distinct-values']/ancestor::*[1]/*:a[2]	b7eeea0a4d8dda43	crates/xdm/src/rt.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/distinct_40_0505.rs
+resolved	fn-40	#func-foot	fn:foot	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-foot:~:text=fn%3Afoot	f9e678460bfd9c1d	//*[@id='func-foot']/ancestor::*[1]/*:a[2]	effcd5dc1f30bd11	crates/xpath-ir/src/funcs.rs
+resolved	fn-40	#func-identity	fn:identity	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-identity:~:text=fn%3Aidentity	f9e678460bfd9c1d	//*[@id='func-identity']/ancestor::*[1]/*:a[2]	5c08ad7973542878	crates/xpath-ir/src/funcs.rs crates/xpath-ir/tests/xquf_copy_modify_0534.rs
+resolved	fn-40	#func-is-NaN	fn:is-NaN	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-is-NaN:~:text=fn%3Ais%2DNaN	f9e678460bfd9c1d	//*[@id='func-is-NaN']/ancestor::*[1]/*:a[2]	8aed1c096a6b26de	crates/xpath-ir/src/funcs.rs
+resolved	fn-40	#func-jkey	fn:jkey	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-jkey:~:text=fn%3Ajkey	f9e678460bfd9c1d	//*[@id='func-jkey']/ancestor::*[1]/*:a[2]	5e75cfa44caecfba	crates/xpath-ir/src/funcs.rs
+resolved	fn-40	#func-jtree	fn:jtree	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-jtree:~:text=fn%3Ajtree	f9e678460bfd9c1d	//*[@id='func-jtree']/ancestor::*[1]/*:a[2]	692f096860606576	crates/xpath-ir/src/eval.rs crates/xpath-ir/tests/plan.rs
+resolved	fn-40	#func-jvalue	fn:jvalue	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-jvalue:~:text=fn%3Ajvalue	f9e678460bfd9c1d	//*[@id='func-jvalue']/ancestor::*[1]/*:a[2]	2ec6c779fee8df43	crates/xpath-ir/src/funcs.rs
+resolved	fn-40	#func-normalize-unicode		https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-normalize-unicode				crates/xdm/src/unicode.rs
+resolved	fn-40	#func-normalize-unicode	fn:normalize-unicode	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-normalize-unicode:~:text=fn%3Anormalize%2Dunicode	f9e678460bfd9c1d	//*[@id='func-normalize-unicode']/ancestor::*[1]/*:a[2]	3e332d466943f6f6	crates/xdm/tests/fully_normalized.rs
+resolved	fn-40	#func-parse-xml	fn:parse-xml	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-parse-xml:~:text=fn%3Aparse%2Dxml	f9e678460bfd9c1d	//*[@id='func-parse-xml']/ancestor::*[1]/*:a[2]	b431ff1fbd422441	crates/xpath-ffi/tests/unbased_refusal_0472.rs crates/xpath-ir/tests/unbased_refusal_0472.rs
+resolved	fn-40	#func-round	fn:round	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#func-round:~:text=fn%3Around	f9e678460bfd9c1d	//*[@id='func-round']/ancestor::*[1]/*:a[2]	94db33c15fd6ba47	crates/xdm/src/rt.rs crates/xpath-ffi/tests/xpath40_eval.rs
+resolved	fn-40	#regex-positive-lookbehind	Positive Lookbehind Assertions	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#regex-positive-lookbehind:~:text=Positive%20Lookbehind%20Assertions	f9e678460bfd9c1d	//*[@id='regex-positive-lookbehind']/ancestor::*[1]/*:a[2]	cc7060ebab48af98	crates/xdm/src/regex.rs
+resolved	fn-40	#schema-type-record	Record fn:schema-type-record	https://qt4cg.org/specifications/xpath-functions-40/Overview.html#schema-type-record:~:text=Record%20fn%3Aschema%2Dtype%2Drecord	f9e678460bfd9c1d	//*[@id='schema-type-record']/ancestor::*[1]/*:a[2]	1eaf6da5a0542123	crates/xpath-ir/src/ctx.rs
+untabled	html-living	§14.2						crates/xdm/src/dtd.rs crates/xpath-ffi/tests/unbased_refusal_0472.rs crates/xpath-ir/tests/unbased_refusal_0472.rs
+resolved	rfc-3986	§4.2	Relative Reference	https://www.rfc-editor.org/rfc/rfc3986#section-4.2				crates/xpath-ir/src/docs.rs
+resolved	rfc-3986	§5.2	Relative Resolution	https://www.rfc-editor.org/rfc/rfc3986#section-5.2				crates/xdm/src/rt.rs
+resolved	rfc-3986	§5.2.2	Transform References	https://www.rfc-editor.org/rfc/rfc3986#section-5.2.2				crates/xdm/src/rt.rs
+resolved	rfc-3986	§5.2.4	Remove Dot Segments	https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4				crates/xdm/src/rt.rs
+resolved	ser-31	§10	Adaptive Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#adaptive-output				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§11	Character Maps	https://www.w3.org/TR/xslt-xquery-serialization-31/#character-maps				crates/xdm/src/serialize.rs
+resolved	ser-31	§2	Sequence Normalization	https://www.w3.org/TR/xslt-xquery-serialization-31/#serdm				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§3.1	Setting Serialization Parameters by Means of a Data Model Instance	https://www.w3.org/TR/xslt-xquery-serialization-31/#serparams-in-xdm-instance				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§4	Phases of Serialization	https://www.w3.org/TR/xslt-xquery-serialization-31/#serphases				crates/xdm/src/serialize.rs
+resolved	ser-31	§5	XML Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#xml-output				crates/xdm/src/serialize.rs
+resolved	ser-31	§5.1	The Influence of Serialization Parameters upon the XML Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_PARAMS				crates/xdm/src/serialize.rs crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§5.1.1	XML Output Method: the version Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_VERSION				crates/xdm/src/serialize.rs
+resolved	ser-31	§5.1.12	XML Output Method: the byte-order-mark Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_BYTE-ORDER-MARK				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§5.1.2	XML Output Method: the html-version Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_HTML_VERSION				crates/xdm/src/serialize.rs
+resolved	ser-31	§5.1.3	XML Output Method: the encoding Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_ENCODING				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§5.1.4	XML Output Method: the indent and suppress-indentation Parameters	https://www.w3.org/TR/xslt-xquery-serialization-31/#xml-indent				crates/xdm/src/serialize.rs crates/xdm/tests/indent.rs
+resolved	ser-31	§5.1.5	XML Output Method: the cdata-section-elements Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_CDATA-SECTION-ELEMENTS				crates/xdm/src/serialize.rs
+resolved	ser-31	§5.1.6	XML Output Method: the omit-xml-declaration and standalone Parameters	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_OMIT-XML-DECLARATION				crates/xdm/src/serialize.rs
+resolved	ser-31	§5.1.7	XML Output Method: the doctype-system and doctype-public Parameters	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_DOCTYPE				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§5.1.8	XML Output Method: the undeclare-prefixes Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#xml-undeclare-NS				crates/xdm/src/serialize.rs crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§5.1.9	XML Output Method: the normalization-form Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XML_NORMALIZATION-FORM				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§6	XHTML Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#xhtml-output				crates/xdm/src/serialize.rs crates/xdm/tests/xhtml.rs crates/xpath-ir/src/serfn.rs crates/xpath-ir/tests/xquery_forms.rs
+resolved	ser-31	§6.1.13	XHTML Output Method: the escape-uri-attributes Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XHTML_ESCAPE-URI-ATTRIBUTES				crates/xdm/src/serialize.rs crates/xdm/src/unicode.rs crates/xdm/tests/xhtml.rs
+resolved	ser-31	§6.1.14	XHTML Output Method: the include-content-type Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#XHTML_INCLUDE-CONTENT-TYPE				crates/xdm/src/serialize.rs
+resolved	ser-31	§6.1.4	XHTML Output Method: the indent and suppress-indentation Parameters	https://www.w3.org/TR/xslt-xquery-serialization-31/#XHTML_INDENT				crates/xdm/src/serialize.rs crates/xdm/tests/xhtml.rs
+resolved	ser-31	§7	HTML Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#html-output				crates/xdm/src/serialize.rs crates/xdm/tests/html_method.rs crates/xpath-ir/src/pul.rs crates/xpointer/examples/xpointer_page.rs js/htmx-xpointer.mjs
+resolved	ser-31	§7.1	Markup for Elements	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_MARKUP				crates/xdm/src/serialize.rs crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§7.2	Writing Attributes	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_ATTRIBS				crates/xdm/src/serialize.rs
+resolved	ser-31	§7.3	Writing Character Data	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_CHARDATA				crates/xdm/src/serialize.rs crates/xdm/tests/html_method.rs
+resolved	ser-31	§7.4	The Influence of Serialization Parameters upon the HTML Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_PARAMS				crates/xdm/src/serialize.rs
+resolved	ser-31	§7.4.12	HTML Output Method: the escape-uri-attributes Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_ESCAPE-URI-ATTRIBUTES				crates/xdm/src/serialize.rs crates/xdm/src/unicode.rs
+resolved	ser-31	§7.4.13	HTML Output Method: the include-content-type Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_INCLUDE-CONTENT-TYPE				crates/xdm/src/serialize.rs
+resolved	ser-31	§7.4.2	HTML Output Method: the encoding Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_ENCODING				crates/xdm/src/serialize.rs crates/xdm/tests/html_method.rs
+resolved	ser-31	§7.4.9	HTML Output Method: the media-type Parameter	https://www.w3.org/TR/xslt-xquery-serialization-31/#HTML_MEDIA-TYPE				crates/xpath-ir/src/serfn.rs
+resolved	ser-31	§8	Text Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#text-output				crates/xdm/src/serialize.rs
+resolved	ser-31	§9	JSON Output Method	https://www.w3.org/TR/xslt-xquery-serialization-31/#json-output				crates/xdm/src/serialize.rs crates/xpath-ir/src/serfn.rs
+resolved	svg-11	§11.2	Specifying paint	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#painting-SpecifyingPaint				crates/svg-syntax/src/color.rs crates/svg-syntax/src/lib.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§4.1	Syntax	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#types-syntax				crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§4.2	Basic data types	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#types-BasicDataTypes				crates/svg-syntax/src/color.rs crates/svg-syntax/src/length.rs crates/svg-syntax/src/lexical.rs crates/svg-syntax/src/lib.rs crates/svg-syntax/src/style.rs crates/svg-syntax/tests/examples.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§4.4	Recognized color keyword names	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#types-ColorKeywords				crates/svg-syntax/src/color.rs crates/svg-syntax/src/lib.rs crates/svg-syntax/tests/examples.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§6.11	The ‘class’ attribute	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#styling-ClassAttribute				crates/svg-syntax/src/lib.rs crates/svg-syntax/src/style.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§6.12	The ‘style’ attribute	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#styling-StyleAttribute				crates/svg-syntax/src/lib.rs crates/svg-syntax/src/style.rs crates/svg-syntax/tests/examples.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§6.4	Specifying properties using the presentation attributes	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#styling-UsingPresentationAttributes				crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§6.7	Case sensitivity of property names and values	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#styling-CaseSensitivity				crates/svg-syntax/src/color.rs crates/svg-syntax/src/style.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§7.4	Coordinate system transformations	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#coords-EstablishingANewUserSpace				crates/svg-syntax/src/transform.rs
+resolved	svg-11	§7.6	The ‘transform’ attribute	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#coords-TransformAttribute				crates/svg-syntax/src/lexical.rs crates/svg-syntax/src/lib.rs crates/svg-syntax/src/transform.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-11	§8.3	Path data	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#paths-PathData				crates/svg-syntax/src/lib.rs crates/svg-syntax/src/path.rs
+resolved	svg-11	§8.3.2	The "moveto" commands	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#paths-PathDataMovetoCommands				crates/svg-syntax/src/path.rs crates/svg-syntax/tests/path.rs
+resolved	svg-11	§8.3.3	The "closepath" command	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#paths-PathDataClosePathCommand				crates/svg-syntax/src/path.rs
+resolved	svg-11	§8.3.4	The "lineto" commands	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#paths-PathDataLinetoCommands				crates/svg-syntax/src/path.rs
+resolved	svg-11	§8.3.9	The grammar for path data	https://www.w3.org/TR/2011/REC-SVG11-20110816/single-page.html#paths-PathDataBNF				crates/svg-syntax/src/cst.rs crates/svg-syntax/src/lexical.rs crates/svg-syntax/src/lib.rs crates/svg-syntax/src/path.rs crates/svg-syntax/src/path_grammar.rs crates/svg-syntax/src/transform.rs crates/svg-syntax/tests/micro.rs crates/svg-syntax/tests/path.rs
+resolved	svg-2	§4.2	Attribute syntax	https://www.w3.org/TR/2026/CR-SVG2-20261006/single-page.html#types-syntax				crates/svg-syntax/src/color.rs crates/svg-syntax/src/lexical.rs crates/svg-syntax/src/lib.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-2	§6.7	Required properties	https://www.w3.org/TR/2026/CR-SVG2-20261006/single-page.html#styling-RequiredProperties				crates/svg-syntax/src/lib.rs crates/svg-syntax/tests/micro.rs
+resolved	svg-2	§8.5	The ‘transform’ property	https://www.w3.org/TR/2026/CR-SVG2-20261006/single-page.html#coords-TransformProperty				crates/svg-syntax/src/lib.rs crates/svg-syntax/src/transform.rs
+resolved	svg-2	§9.3.9	The grammar for path data	https://www.w3.org/TR/2026/CR-SVG2-20261006/single-page.html#paths-PathDataBNF				crates/svg-syntax/src/lib.rs
+resolved	svg-2	§9.5.1	Out-of-range elliptical arc parameters	https://www.w3.org/TR/2026/CR-SVG2-20261006/single-page.html#paths-ArcOutOfRangeParameters				crates/svg-syntax/src/path.rs crates/svg-syntax/tests/path.rs
+untabled	unicode	§3.13						crates/xdm/src/unicode.rs
+untabled	uts-10	§10.1.3						crates/xdm/src/collation.rs
+untabled	uts-10	§4						crates/xdm/src/collation.rs
+untabled	uts-10	§7						crates/xdm/src/collation.rs
+untabled	uts-10	§7.3						docs/techniques/joins.md
+resolved	xdm-31	§2.4	Document Order	https://www.w3.org/TR/xpath-datamodel-31/#document-order				crates/xdm/src/tree.rs crates/xdm/tests/document_order.rs
+resolved	xdm-31	§2.7.4	Type System	https://www.w3.org/TR/xpath-datamodel-31/#types-hierarchy				crates/xdm/src/rt.rs
+resolved	xdm-31	§2.8.1	Functions	https://www.w3.org/TR/xpath-datamodel-31/#function-items				crates/xdm/src/rt.rs
+resolved	xdm-31	§2.8.2	Map Items	https://www.w3.org/TR/xpath-datamodel-31/#map-items				crates/xdm/src/rt.rs crates/xdm/src/rt/maps.rs
+resolved	xdm-31	§2.8.3	Array Items	https://www.w3.org/TR/xpath-datamodel-31/#array-items				crates/xdm/src/rt.rs
+resolved	xdm-31	§3.3.3	QNames and NOTATIONS	https://www.w3.org/TR/xpath-datamodel-31/#qnames-and-notations				crates/xdm/src/value.rs
+resolved	xdm-31	§5	Accessors	https://www.w3.org/TR/xpath-datamodel-31/#accessors				crates/xdm/src/tree.rs
+resolved	xdm-31	§5.2	base-uri Accessor	https://www.w3.org/TR/xpath-datamodel-31/#dm-base-uri				crates/xdm/src/dtd.rs crates/xdm/src/reader.rs crates/xdm/src/rt.rs crates/xdm/src/tree.rs
+resolved	xdm-31	§6.2	Element Nodes	https://www.w3.org/TR/xpath-datamodel-31/#ElementNode				crates/xdm/src/tree.rs crates/xdm/tests/ns_axis_0603.rs crates/xdm/tests/ns_table_0666.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/serfn.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/ns_updating_0603.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	xdm-31	§6.2.1	Overview	https://www.w3.org/TR/xpath-datamodel-31/#ElementNodeOverview				crates/xpath-ir/src/pul.rs
+resolved	xdm-31	§6.3.1	Overview	https://www.w3.org/TR/xpath-datamodel-31/#AttributeNodeOverview				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xdm-31	§6.4	Namespace Nodes	https://www.w3.org/TR/xpath-datamodel-31/#NamespaceNode				crates/xdm/src/tree.rs crates/xpath-ir/src/xslt/streamability.rs
+resolved	xdm-31	§6.4.4	Construction from a PSVI	https://www.w3.org/TR/xpath-datamodel-31/#const-psvi-namespace				crates/xdm/src/rt.rs
+resolved	xdm-31	§6.5.4	Construction from a PSVI	https://www.w3.org/TR/xpath-datamodel-31/#const-psvi-pi				crates/xdm/src/rt.rs
+resolved	xdm-31	§6.6.4	Construction from a PSVI	https://www.w3.org/TR/xpath-datamodel-31/#const-psvi-comment				crates/xdm/src/rt.rs
+resolved	xdm-31	§6.7.1	Overview	https://www.w3.org/TR/xpath-datamodel-31/#TextNodeOverview				crates/xdm/src/builder.rs
+resolved	xforms-11	§10	XForms Actions	https://www.w3.org/TR/2009/REC-xforms-20091020/#action				crates/xforms/src/actions.rs crates/xforms/src/events.rs
+resolved	xforms-11	§10.16	The message Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-message				crates/xforms/src/actions.rs
+resolved	xforms-11	§10.2	The setvalue Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-setvalue				crates/xforms/src/actions.rs crates/xforms/src/eval.rs crates/xforms/src/model.rs
+resolved	xforms-11	§10.3	The insert Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-insert				crates/xforms/src/actions.rs
+resolved	xforms-11	§10.4	The delete Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-delete				crates/xforms/src/actions.rs
+resolved	xforms-11	§10.5	The setindex Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-setindex				crates/xforms/src/actions.rs
+resolved	xforms-11	§10.6	The toggle Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-toggle				crates/xforms/src/actions.rs
+resolved	xforms-11	§10.8	The dispatch Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#action-dispatch				crates/xforms/src/actions.rs
+resolved	xforms-11	§3.3.2	The instance Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#structure-model-instance				crates/xforms/src/dom.rs
+resolved	xforms-11	§4	Processing Model	https://www.w3.org/TR/2009/REC-xforms-20091020/#rpm				crates/xforms/src/events.rs
+resolved	xforms-11	§4.2	Initialization Events	https://www.w3.org/TR/2009/REC-xforms-20091020/#rpm-init				crates/xforms/src/events.rs
+resolved	xforms-11	§4.3	Interaction Events	https://www.w3.org/TR/2009/REC-xforms-20091020/#rpm-interaction				crates/xforms/tests/order.rs
+resolved	xforms-11	§4.3.1	The xforms-rebuild Event	https://www.w3.org/TR/2009/REC-xforms-20091020/#evt-rebuild				crates/xforms/src/model.rs
+resolved	xforms-11	§4.3.2	The xforms-recalculate Event	https://www.w3.org/TR/2009/REC-xforms-20091020/#evt-recalculate				crates/xforms/src/model.rs
+resolved	xforms-11	§4.3.3	The xforms-revalidate Event	https://www.w3.org/TR/2009/REC-xforms-20091020/#evt-revalidate				crates/xforms/src/model.rs
+resolved	xforms-11	§4.3.4	The xforms-refresh Event	https://www.w3.org/TR/2009/REC-xforms-20091020/#evt-refresh				crates/xforms/src/events.rs
+resolved	xforms-11	§4.3.5	The xforms-reset Event	https://www.w3.org/TR/2009/REC-xforms-20091020/#evt-reset				crates/xforms/src/events.rs
+resolved	xforms-11	§4.3.7	The xforms-focus Event	https://www.w3.org/TR/2009/REC-xforms-20091020/#evt-focus				crates/xforms/src/events.rs
+resolved	xforms-11	§4.5	Error Indications	https://www.w3.org/TR/2009/REC-xforms-20091020/#rpm-errors				crates/xforms/src/events.rs
+resolved	xforms-11	§4.6.7	Sequence: Value Change	https://www.w3.org/TR/2009/REC-xforms-20091020/#rpm-event-seq-vc				crates/xforms/src/events.rs
+resolved	xforms-11	§4.7.1	References to Elements within a repeat Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#idref-resolve-repeat				crates/xforms/src/events.rs
+resolved	xforms-11	§7.10.3	The id() Function	https://www.w3.org/TR/2009/REC-xforms-20091020/#fn-id				crates/xforms/src/model.rs
+resolved	xforms-11	§7.11	Object Functions	https://www.w3.org/TR/2009/REC-xforms-20091020/#expr-lib-object				crates/xforms/src/functions.rs
+resolved	xforms-11	§7.2	Evaluation Context	https://www.w3.org/TR/2009/REC-xforms-20091020/#expr-eval				crates/xforms/src/events.rs
+resolved	xforms-11	§7.5	The XForms Function Library	https://www.w3.org/TR/2009/REC-xforms-20091020/#expr-lib				crates/xforms/src/functions.rs
+resolved	xforms-11	§7.6	Boolean Functions	https://www.w3.org/TR/2009/REC-xforms-20091020/#expr-lib-bool				crates/xforms/src/functions.rs
+resolved	xforms-11	§7.8.3	The digest() Function	https://www.w3.org/TR/2009/REC-xforms-20091020/#fn-digest				crates/xforms/src/hash.rs
+resolved	xforms-11	§7.8.4	The hmac() Function	https://www.w3.org/TR/2009/REC-xforms-20091020/#fn-hmac				crates/xforms/src/hash.rs
+resolved	xforms-11	§7.9	Date and Time Functions	https://www.w3.org/TR/2009/REC-xforms-20091020/#expr-lib-date				crates/xforms/src/dates.rs
+resolved	xforms-11	§8.2.1	The label Element	https://www.w3.org/TR/2009/REC-xforms-20091020/#ui-commonelems-label				crates/xforms/src/scene.rs
+resolved	xforms-11	§9.3.3	Repeat Processing	https://www.w3.org/TR/2009/REC-xforms-20091020/#ui-repeat-processing				crates/xforms/src/events.rs
+resolved	xforms-scene	§3.2	The SVG profile	https://github.com/afluentlife-loom/cl-xml-vocabularies/blob/v0.1.0/docs/backlog/xforms-scene.xhtml				crates/svg-syntax/src/style.rs
+resolved	xforms-scene	§4	The canonical frame form (plan-0250)	https://github.com/afluentlife-loom/cl-xml-vocabularies/blob/v0.1.0/docs/backlog/xforms-scene.xhtml				crates/xforms/src/scene.rs
+resolved	xforms-scene	§4.1	The generic scene and identity	https://github.com/afluentlife-loom/cl-xml-vocabularies/blob/v0.1.0/docs/backlog/xforms-scene.xhtml				crates/svg-syntax/src/style.rs
+resolved	xforms-scene	§4.2	The diff: op order	https://github.com/afluentlife-loom/cl-xml-vocabularies/blob/v0.1.0/docs/backlog/xforms-scene.xhtml				crates/xforms/src/scene.rs
+resolved	xml-10	§2.1	Well-Formed XML Documents	https://www.w3.org/TR/xml/#sec-well-formed				crates/xdm/src/reader.rs
+resolved	xml-10	§2.11	End-of-Line Handling	https://www.w3.org/TR/xml/#sec-line-ends				crates/xdm/src/dtd.rs crates/xdm/src/reader.rs crates/xdm/src/tree.rs
+resolved	xml-10	§2.2	Characters	https://www.w3.org/TR/xml/#charsets				crates/xpath-ir/src/jsonfn.rs
+resolved	xml-10	§2.3	Common Syntactic Constructs	https://www.w3.org/TR/xml/#sec-common-syn				crates/xdm/src/reader.rs crates/xdm/src/value.rs crates/xpath-parse/src/lex.rs crates/xpointer/src/parser.rs
+resolved	xml-10	§2.6	Processing Instructions	https://www.w3.org/TR/xml/#sec-pi				crates/xdm/src/dtd.rs
+resolved	xml-10	§2.8	Prolog and Document Type Declaration	https://www.w3.org/TR/xml/#sec-prolog-dtd				crates/xdm/src/dtd.rs
+resolved	xml-10	§2.9	Standalone Document Declaration	https://www.w3.org/TR/xml/#sec-rmd				crates/xdm/src/dtd.rs
+resolved	xml-10	§3.2.1	Element Content	https://www.w3.org/TR/xml/#sec-element-content				crates/xdm/src/dtd.rs
+resolved	xml-10	§3.3	Attribute-List Declarations	https://www.w3.org/TR/xml/#attdecls				crates/xdm/src/dtd.rs
+resolved	xml-10	§3.3.1	Attribute Types	https://www.w3.org/TR/xml/#sec-attribute-types				crates/xdm/src/tree.rs
+resolved	xml-10	§3.3.2	Attribute Defaults	https://www.w3.org/TR/xml/#sec-attr-defaults				crates/xdm/src/reader.rs crates/xdm/src/tree.rs crates/xdm/tests/dtd_defaults.rs
+resolved	xml-10	§3.3.3	Attribute-Value Normalization	https://www.w3.org/TR/xml/#AVNormalize				crates/xdm/src/dtd.rs crates/xdm/src/reader.rs crates/xdm/tests/identity.rs
+resolved	xml-10	§3.4	Conditional Sections	https://www.w3.org/TR/xml/#sec-condition-sect				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.1	Character and Entity References	https://www.w3.org/TR/xml/#sec-references				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.2	Entity Declarations	https://www.w3.org/TR/xml/#sec-entity-decl				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.2.2	External Entities	https://www.w3.org/TR/xml/#sec-external-ent				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.3.1	The Text Declaration	https://www.w3.org/TR/xml/#sec-TextDecl				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.3.3	Character Encoding in Entities	https://www.w3.org/TR/xml/#charencoding				crates/xslt-runner/src/lib.rs
+resolved	xml-10	§4.4.2	Included	https://www.w3.org/TR/xml/#included				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.4.5	Included in Literal	https://www.w3.org/TR/xml/#inliteral				crates/xdm/src/dtd.rs crates/xdm/tests/reader_0699.rs
+resolved	xml-10	§4.4.8	Included as PE	https://www.w3.org/TR/xml/#as-PE				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.5	Construction of Entity Replacement Text	https://www.w3.org/TR/xml/#intern-replacement				crates/xdm/src/dtd.rs
+resolved	xml-10	§4.7	Notation Declarations	https://www.w3.org/TR/xml/#Notations				crates/xdm/src/dtd.rs
+resolved	xml-11	§2.2	Characters	https://www.w3.org/TR/xml11/#charsets				crates/xdm/src/rt/small.rs
+untabled	xml-id	§4						crates/xdm/src/reader.rs crates/xforms/tests/pul_export_0443.rs crates/xpath-ir/src/xqeval.rs
+resolved	xml-names	§3	Declaring Namespaces	https://www.w3.org/TR/xml-names/#ns-decl				crates/xdm/src/reader.rs crates/xdm/src/rt.rs crates/xdm/src/value.rs crates/xpath-parse/src/lex.rs crates/xpointer/src/parser.rs
+resolved	xml-names	§5	Using Qualified Names	https://www.w3.org/TR/xml-names/#ns-using				crates/xdm/src/reader.rs
+untabled	xpath-10	§4						crates/xpath-ir/src/xslt/functions.rs crates/xpath-ir/tests/function_available_0692.rs
+resolved	xpath-20	§3.7	For Expressions	https://www.w3.org/TR/xpath20/#id-for-expressions				crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xpath-20	§3.9	Quantified Expressions	https://www.w3.org/TR/xpath20/#id-quantified-expressions				crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xpath-31	#id-path-expressions	Path Expressions	https://www.w3.org/TR/2017/REC-xpath-31-20170321/#dt-dynamic-function-invocation:~:text=Path%20Expressions	c3c6d5e89bf02f5a	//*[@id='dt-dynamic-function-invocation']/ancestor::*[4]/*:div[3]/*:h3[1]	5e28d36e274ecdb6	crates/xpath-ir/tests/type_names_0368.rs
+resolved	xpath-31	§2.1.1	Static Context	https://www.w3.org/TR/xpath-31/#static_context				crates/xdm-generated/src/ir_vocabulary.rs crates/xdm/src/rt.rs crates/xpath-ir/src/fmtnum.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/comparisons_0666.rs
+resolved	xpath-31	§2.1.2	Dynamic Context	https://www.w3.org/TR/xpath-31/#eval_context				crates/xdm/src/rt.rs crates/xdm/tests/absent_focus.rs
+resolved	xpath-31	§2.3.1	Kinds of Errors	https://www.w3.org/TR/xpath-31/#id-kinds-of-errors				ADMISSION.md crates/xdm/src/metered.rs crates/xpath-ffi/src/lib.rs crates/xpath-ffi/tests/host_pool_0526.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/tests/recursion_bound_0627.rs
+resolved	xpath-31	§2.3.2	Identifying and Reporting Errors	https://www.w3.org/TR/xpath-31/#id-identifying-errors				crates/xdm/src/error.rs
+resolved	xpath-31	§2.4.2	Atomization	https://www.w3.org/TR/xpath-31/#id-atomization				crates/xdm/src/rt.rs crates/xdm/src/rt/coerce.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§2.4.3	Effective Boolean Value	https://www.w3.org/TR/xpath-31/#id-ebv				crates/xdm/src/rt.rs crates/xdm/src/sequence.rs crates/xpath-ir/src/eval.rs
+resolved	xpath-31	§2.5.1	Predefined Schema Types	https://www.w3.org/TR/xpath-31/#id-predefined-types				crates/xpath-ir/src/types.rs
+resolved	xpath-31	§2.5.5	SequenceType Matching	https://www.w3.org/TR/xpath-31/#id-sequencetype-matching				crates/xdm/src/rt.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/types.rs
+resolved	xpath-31	§2.5.5.7	Function Test	https://www.w3.org/TR/xpath-31/#id-function-test				crates/xdm/src/rt.rs crates/xpath-ir/src/eval.rs
+resolved	xpath-31	§2.5.6.1	The judgement subtype(A, B)	https://www.w3.org/TR/xpath-31/#id-seqtype-subtype				crates/xpath-ir/src/types.rs
+resolved	xpath-31	§2.5.6.2	The judgement subtype-itemtype(Ai, Bi)	https://www.w3.org/TR/xpath-31/#id-itemtype-subtype				crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/types.rs crates/xpath-ir/tests/ns_updating_0603.rs crates/xpath-ir/tests/plan.rs
+resolved	xpath-31	§3.1.2	Variable References	https://www.w3.org/TR/xpath-31/#id-variables				crates/xpath-ir/src/plan.rs
+resolved	xpath-31	§3.1.5	Static Function Calls	https://www.w3.org/TR/xpath-31/#id-function-calls				crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.1.5.1	Evaluating Static and Dynamic Function Calls	https://www.w3.org/TR/xpath-31/#id-eval-function-call				crates/xdm-generated/src/function_table.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/eval.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.1.5.2	Function Conversion Rules	https://www.w3.org/TR/xpath-31/#id-function-conversion-rules				crates/xdm/src/rt.rs crates/xdm/src/rt/coerce.rs crates/xdm/src/rt/small.rs crates/xdm/tests/as_convert.rs crates/xdm/tests/contains.rs crates/xdm/tests/string_functions.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/plan.rs crates/xpath-ir/tests/xquery_forms.rs
+resolved	xpath-31	§3.1.5.3	Function Coercion	https://www.w3.org/TR/xpath-31/#id-function-coercion				crates/xdm/src/rt.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.1.6	Named Function References	https://www.w3.org/TR/xpath-31/#id-named-function-ref				crates/xpath-ir/src/eval.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.11.1.1	Map Constructors	https://www.w3.org/TR/xpath-31/#id-map-constructors				crates/xpath-ffi/tests/map_code_0628.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	xpath-31	§3.11.1.2	Map Lookup using Function Call Syntax	https://www.w3.org/TR/xpath-31/#id-map-lookup				crates/xpath-ir/src/ctx.rs
+resolved	xpath-31	§3.11.2.2	Array Lookup using Function Call Syntax	https://www.w3.org/TR/xpath-31/#id-array-lookup				crates/xpath-ir/src/ctx.rs
+resolved	xpath-31	§3.11.3	The Lookup Operator ("?") for Maps and Arrays	https://www.w3.org/TR/xpath-31/#id-lookup				crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.11.3.1	Unary Lookup	https://www.w3.org/TR/xpath-31/#id-unary-lookup				crates/xpath-ir/src/plan.rs
+resolved	xpath-31	§3.14.1	Instance Of	https://www.w3.org/TR/xpath-31/#id-instance-of				crates/xdm/src/rt.rs crates/xdm/tests/kind_instance.rs
+resolved	xpath-31	§3.14.2	Cast	https://www.w3.org/TR/xpath-31/#id-cast				crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/types.rs
+resolved	xpath-31	§3.14.4	Constructor Functions	https://www.w3.org/TR/xpath-31/#id-constructor-functions				crates/xdm/src/rt.rs
+resolved	xpath-31	§3.15	Simple map operator (!)	https://www.w3.org/TR/xpath-31/#id-map-operator				crates/xdm/src/rt.rs crates/xdm/tests/simple_map_data_number.rs
+resolved	xpath-31	§3.2.1	Filter Expressions	https://www.w3.org/TR/xpath-31/#id-filter-expression				crates/xdm/tests/union_filter.rs
+resolved	xpath-31	§3.2.2	Dynamic Function Calls	https://www.w3.org/TR/xpath-31/#id-dynamic-function-invocation				crates/xdm/src/rt.rs
+resolved	xpath-31	§3.3	Path Expressions	https://www.w3.org/TR/xpath-31/#id-path-expressions				crates/xpath-ir/tests/type_names_0368.rs
+resolved	xpath-31	§3.3.1	Relative Path Expressions	https://www.w3.org/TR/xpath-31/#id-relative-path-expressions				crates/xdm/src/rt.rs crates/xdm/tests/pattern_errors.rs
+resolved	xpath-31	§3.3.1.1	Path operator (/)	https://www.w3.org/TR/xpath-31/#id-path-operator				crates/xdm/src/rt.rs crates/xpath-ir/src/eval.rs
+resolved	xpath-31	§3.3.2	Steps	https://www.w3.org/TR/xpath-31/#id-steps				crates/xdm/src/rt.rs crates/xpath-ir/src/eval.rs
+resolved	xpath-31	§3.3.2.1	Axes	https://www.w3.org/TR/xpath-31/#axes				crates/xdm/src/rt.rs crates/xdm/src/tree.rs crates/xdm/tests/kind_instance.rs crates/xdm/tests/ns_table_0666.rs crates/xpath-ir/src/eval.rs crates/xpath-ir/src/xslt/pattern.rs
+resolved	xpath-31	§3.3.3	Predicates within Steps	https://www.w3.org/TR/xpath-31/#id-predicate				crates/xdm/src/rt.rs crates/xpath-ir/src/eval.rs crates/xpath-ir/tests/positional_access_0645.rs crates/xpath-ir/tests/positional_patterns_0630.rs
+resolved	xpath-31	§3.3.5	Abbreviated Syntax	https://www.w3.org/TR/xpath-31/#abbrev				crates/xdm/src/rt.rs
+resolved	xpath-31	§3.4.1	Constructing Sequences	https://www.w3.org/TR/xpath-31/#construct_seq				crates/xdm/src/rt.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.4.2	Combining Node Sequences	https://www.w3.org/TR/xpath-31/#combining_seq				crates/xdm/src/rt.rs crates/xdm/tests/union_filter.rs
+resolved	xpath-31	§3.5	Arithmetic Expressions	https://www.w3.org/TR/xpath-31/#id-arithmetic				crates/xdm/src/rt.rs crates/xdm/tests/arithmetic.rs
+resolved	xpath-31	§3.6	String Concatenation Expressions	https://www.w3.org/TR/xpath-31/#id-string-concat-expr				crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§3.7.1	Value Comparisons	https://www.w3.org/TR/xpath-31/#id-value-comparisons				crates/xdm/src/rt.rs crates/xdm/src/value.rs crates/xpath-ir/src/eval.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/comparisons_0666.rs
+resolved	xpath-31	§3.7.2	General Comparisons	https://www.w3.org/TR/xpath-31/#id-general-comparisons				crates/xdm/src/rt.rs crates/xdm/tests/date_time.rs crates/xpath-ir/src/eval.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/comparisons_0645.rs crates/xpath-ir/tests/comparisons_0666.rs
+resolved	xpath-31	§3.7.3	Node Comparisons	https://www.w3.org/TR/xpath-31/#id-node-comparisons				crates/xdm/src/rt/small.rs
+resolved	xpath-31	§A.2.1	Terminal Symbols	https://www.w3.org/TR/xpath-31/#terminal-symbols				crates/xquery-parser/tests/axis_whitespace_0345.rs
+resolved	xpath-31	§A.2.4.1	Default Whitespace Handling	https://www.w3.org/TR/xpath-31/#DefaultWhitespaceHandling				crates/xquery-parser/src/actions.rs crates/xquery-parser/tests/axis_whitespace_0345.rs
+resolved	xpath-31	§A.3	Reserved Function Names	https://www.w3.org/TR/xpath-31/#id-reserved-fn-names				crates/xpath-parse/src/grammar.rs crates/xpath-parse/src/lex.rs
+resolved	xpath-31	§B.1	Type Promotion	https://www.w3.org/TR/xpath-31/#promotion				crates/xdm/src/rt/coerce.rs crates/xdm/src/value.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-31	§C.1	Static Context Components	https://www.w3.org/TR/xpath-31/#id-xp-static-context-components				crates/xpath-parse/src/lib.rs
+resolved	xpath-40	#abbrev	Abbreviated Syntax	https://qt4cg.org/specifications/xquery-40/xpath-40.html#abbrev:~:text=4.7.8-,Abbreviated%20Syntax	5ccc7db2eca68592	//*[@id='abbrev']/ancestor::*[1]/*:a[2]	e4b0d2b2c53cbb66	crates/xquery-parser/src/notes.rs
+resolved	xpath-40	#axes	Axes	https://qt4cg.org/specifications/xquery-40/xpath-40.html#axes:~:text=Axes	5ccc7db2eca68592	//*[@id='axes']/ancestor::*[1]/*:a[2]	56a7d40e60030e0c	crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/xpath40_ir_0356.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/notes.rs crates/xquery-parser/tests/axes_40_0347.rs
+resolved	xpath-40	#casting-to-array	Casting to an Array Type	https://qt4cg.org/specifications/xquery-40/xpath-40.html#casting-to-array:~:text=Casting%20to%20an%20Array%20Type	5ccc7db2eca68592	//*[@id='casting-to-array']/ancestor::*[1]/*:a[2]	58b0cacf62077582	crates/xpath-ir/src/types.rs crates/xpath-ir/tests/cast_item_types_0360.rs
+resolved	xpath-40	#casting-to-atomic	Casting to a Generalized Atomic Type	https://qt4cg.org/specifications/xquery-40/xpath-40.html#casting-to-atomic:~:text=Casting%20to%20a%20Generalized%20Atomic%20Type	5ccc7db2eca68592	//*[@id='casting-to-atomic']/ancestor::*[1]/*:a[2]	2aa3faca35a4bf51	crates/xpath-ir/src/types.rs crates/xpath-ir/tests/cast_item_types_0360.rs
+resolved	xpath-40	#casting-to-map	Casting to a Map Type	https://qt4cg.org/specifications/xquery-40/xpath-40.html#casting-to-map:~:text=Casting%20to%20a%20Map%20Type	5ccc7db2eca68592	//*[@id='casting-to-map']/ancestor::*[1]/*:a[2]	1995424156a43f4d	crates/xpath-ir/src/types.rs crates/xpath-ir/tests/cast_item_types_0360.rs
+resolved	xpath-40	#casting-to-record	Casting to a Record Type	https://qt4cg.org/specifications/xquery-40/xpath-40.html#casting-to-record:~:text=Casting%20to%20a%20Record%20Type	5ccc7db2eca68592	//*[@id='casting-to-record']/ancestor::*[1]/*:a[2]	d36c38afa7b8469b	crates/xpath-ir/src/types.rs crates/xpath-ir/tests/cast_item_types_0360.rs
+resolved	xpath-40	#casting-to-sequence-type	Casting to a Sequence Type	https://qt4cg.org/specifications/xquery-40/xpath-40.html#casting-to-sequence-type:~:text=Casting%20to%20a%20Sequence%20Type	5ccc7db2eca68592	//*[@id='casting-to-sequence-type']/ancestor::*[1]/*:a[2]	ae9ae369bd2a68bd	crates/xpath-ir/src/types.rs
+resolved	xpath-40	#id-absolute-path-expressions	Absolute Path Expressions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-absolute-path-expressions:~:text=Absolute%20Path%20Expressions	5ccc7db2eca68592	//*[@id='id-absolute-path-expressions']/ancestor::*[1]/*:a[2]	337ad5b3e3c9cabb	crates/xpath-ir/tests/xpath40_ir_0356.rs
+resolved	xpath-40	#id-absolute-single-slash	Absolute Path Expressions: Single Slash	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-absolute-single-slash:~:text=Absolute%20Path%20Expressions%3A%20Single%20Slash	5ccc7db2eca68592	//*[@id='id-absolute-single-slash']/ancestor::*[1]/*:a[2]	d9588b860f519602	crates/xpath-ir/src/eval.rs crates/xpath-ir/tests/type_names_0368.rs
+resolved	xpath-40	#id-arithmetic	Arithmetic Expressions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-arithmetic:~:text=Arithmetic%20Expressions	5ccc7db2eca68592	//*[@id='id-arithmetic']/ancestor::*[1]/*:a[2]	f7f6bedf38b60856	crates/xpath-parse/src/lex.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-axis-steps	Axis Steps	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-axis-steps:~:text=Axis%20Steps	5ccc7db2eca68592	//*[@id='id-axis-steps']/ancestor::*[1]/*:a[2]	31f3d4b671042e3b	crates/xpath-ir/src/eval.rs crates/xpath-ir/tests/xpath40_ir_0356.rs
+resolved	xpath-40	#id-cast	Cast	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-cast:~:text=Cast	5ccc7db2eca68592	//*[@id='id-cast']/ancestor::*[1]/*:a[2]	1500405573373612	crates/xpath-ir/src/types.rs crates/xpath-parse/src/grammar.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-choice-item-types	Choice Item Types	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-choice-item-types:~:text=Choice%20Item%20Types	5ccc7db2eca68592	//*[@id='id-choice-item-types']/ancestor::*[1]/*:a[2]	747b483b017b440a	crates/xpath-ir/src/types.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-coerce	Coerce	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-coerce:~:text=Coerce	5ccc7db2eca68592	//*[@id='id-coerce']/ancestor::*[1]/*:a[2]	4405d463480e36d8	crates/xpath-ir/src/plan.rs
+resolved	xpath-40	#id-coercion-rules	Coercion Rules	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-coercion-rules:~:text=Coercion%20Rules	5ccc7db2eca68592	//*[@id='id-coercion-rules']/ancestor::*[1]/*:a[2]	f374b419eba8cdb2	crates/xdm/src/rt/coerce.rs crates/xpath-ir/src/ctx.rs
+resolved	xpath-40	#id-dynamic-function-invocation	Dynamic Function Calls	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-dynamic-function-invocation:~:text=Dynamic%20Function%20Calls	5ccc7db2eca68592	//*[@id='id-dynamic-function-invocation']/ancestor::*[1]/*:a[2]	072aae7fce9bd194	crates/xpath-ir/tests/type_names_0368.rs
+resolved	xpath-40	#id-enumeration-types	Enumeration Types	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-enumeration-types:~:text=Enumeration%20Types	5ccc7db2eca68592	//*[@id='id-enumeration-types']/ancestor::*[1]/*:a[2]	300b09bddcd453b0	crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/types.rs
+resolved	xpath-40	#id-eval-dynamic-function-call	Evaluating Dynamic Function Calls	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-eval-dynamic-function-call:~:text=Evaluating%20Dynamic%20Function%20Calls	5ccc7db2eca68592	//*[@id='id-eval-dynamic-function-call']/ancestor::*[1]/*:a[2]	09499b348e9fe5bd	crates/xpath-ir/src/ctx.rs
+resolved	xpath-40	#id-for-expressions	For Expressions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-for-expressions:~:text=For%20Expressions	5ccc7db2eca68592	//*[@id='id-for-expressions']/ancestor::*[1]/*:a[2]	7b2a1617f3f739d7	crates/xpath-ir/src/eval.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/for_over_0366.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-function-calls	Static Function Call Syntax	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-function-calls:~:text=Static%20Function%20Call%20Syntax	5ccc7db2eca68592	//*[@id='id-function-calls']/ancestor::*[1]/*:a[2]	1dfb5a8f3a0bde06	crates/xpath-ir/src/plan.rs
+resolved	xpath-40	#id-function-coercion	Function Coercion	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-function-coercion:~:text=Function%20Coercion	5ccc7db2eca68592	//*[@id='id-function-coercion']/ancestor::*[1]/*:a[2]	eee4fd0451b59174	crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/hof.rs
+resolved	xpath-40	#id-general-comparisons	General Comparisons	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-general-comparisons:~:text=General%20Comparisons	5ccc7db2eca68592	//*[@id='id-general-comparisons']/ancestor::*[1]/*:a[2]	803a4b6ac4162c58	crates/xdm/src/rt.rs
+resolved	xpath-40	#id-implausible-coercions	Implausible Coercions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-implausible-coercions:~:text=Implausible%20Coercions	5ccc7db2eca68592	//*[@id='id-implausible-coercions']/ancestor::*[1]/*:a[2]	0043ca1966da196e	crates/xpath-ir/src/types.rs
+resolved	xpath-40	#id-item-coercion-rules	Item Coercion Rules	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-item-coercion-rules:~:text=Item%20Coercion%20Rules	5ccc7db2eca68592	//*[@id='id-item-coercion-rules']/ancestor::*[1]/*:a[2]	ee5297497e899ce4	crates/xdm/src/rt/coerce.rs crates/xdm/tests/records.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-40	#id-let-expressions	Let Expressions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-let-expressions:~:text=Let%20Expressions	5ccc7db2eca68592	//*[@id='id-let-expressions']/ancestor::*[1]/*:a[2]	cc33be0436cab7b8	crates/xpath-parse/src/grammar.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-lookup	Lookup Expressions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-lookup:~:text=Lookup%20Expressions	5ccc7db2eca68592	//*[@id='id-lookup']/ancestor::*[1]/*:a[2]	9a921bd661774c53	crates/xpath-parse/src/lex.rs
+resolved	xpath-40	#id-map-constructors	Map Constructors	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-map-constructors:~:text=Map%20Constructors	5ccc7db2eca68592	//*[@id='id-map-constructors']/ancestor::*[1]/*:a[2]	3684b0bb05f98d14	crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs
+resolved	xpath-40	#id-node-comparisons	GNode Comparisons	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-node-comparisons:~:text=GNode%20Comparisons	5ccc7db2eca68592	//*[@id='id-node-comparisons']/ancestor::*[1]/*:a[2]	fcfd7b6215c677e5	crates/xpath-parse/src/lex.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-node-comparisons	Node Comparisons	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-node-comparisons:~:text=Node%20Comparisons	5ccc7db2eca68592	//*[@id='id-node-comparisons']/ancestor::*[1]/*:a[2]	41b7b34d451896f5	crates/xdm/src/rt/small.rs
+resolved	xpath-40	#id-otherwise	Otherwise Expressions	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-otherwise:~:text=Otherwise%20Expressions	5ccc7db2eca68592	//*[@id='id-otherwise']/ancestor::*[1]/*:a[2]	10619fdacfa212fa	crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-partial-function-application	Partial Function Application	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-partial-function-application:~:text=Partial%20Function%20Application	5ccc7db2eca68592	//*[@id='id-partial-function-application']/ancestor::*[1]/*:a[2]	40fac628aceee06d	crates/xpath-ir/src/eval.rs crates/xpath-ir/src/funcs.rs
+resolved	xpath-40	#id-path-operator	Path Operator (/)	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-path-operator:~:text=Path%20Operator%20%28%2F%29	5ccc7db2eca68592	//*[@id='id-path-operator']/ancestor::*[1]/*:a[2]	520abcb67843920a	crates/xpath-ir/src/eval.rs crates/xpath-ir/tests/xpath40_ir_0356.rs
+resolved	xpath-40	#id-pipeline-operator	Pipeline operator	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-pipeline-operator:~:text=Pipeline%20operator	5ccc7db2eca68592	//*[@id='id-pipeline-operator']/ancestor::*[1]/*:a[2]	5d649396ce08b45c	crates/xpath-ir/src/plan.rs
+resolved	xpath-40	#id-predicate	Predicates within Steps	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-predicate:~:text=Predicates%20within%20Steps	5ccc7db2eca68592	//*[@id='id-predicate']/ancestor::*[1]/*:a[2]	b7b1abd414cd5484	crates/xquery-parser/src/actions.rs
+resolved	xpath-40	#id-qname-literals	QName Literals	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-qname-literals:~:text=QName%20Literals	5ccc7db2eca68592	//*[@id='id-qname-literals']/ancestor::*[1]/*:a[2]	8849916717eaec60	crates/xpath-ir/src/plan.rs
+resolved	xpath-40	#id-record-test	Record Types	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-record-test:~:text=Record%20Types	5ccc7db2eca68592	//*[@id='id-record-test']/ancestor::*[1]/*:a[2]	8ae81980a5da93c4	crates/xdm/src/rt/records.rs crates/xpath-ir/src/types.rs
+resolved	xpath-40	#id-selectors-for-JNodes	Selectors for JNodes	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-selectors-for-JNodes:~:text=Selectors%20for%20JNodes	5ccc7db2eca68592	//*[@id='id-selectors-for-JNodes']/ancestor::*[1]/*:a[2]	b05bdb5588b98366	crates/xpath-ir/src/eval.rs
+resolved	xpath-40	#id-selectors-for-xnodes	Selectors for XNodes	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-selectors-for-xnodes:~:text=Selectors%20for%20XNodes	5ccc7db2eca68592	//*[@id='id-selectors-for-xnodes']/ancestor::*[1]/*:a[2]	626d23b6de817196	crates/xpath-ir/src/eval.rs crates/xpath-ir/src/plan.rs
+resolved	xpath-40	#id-string-templates	String Templates	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-string-templates:~:text=String%20Templates	5ccc7db2eca68592	//*[@id='id-string-templates']/ancestor::*[1]/*:a[2]	87e763dba58d6e7a	crates/xpath-parse/src/lex.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#id-terminology	Terminology	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-terminology:~:text=Terminology	5ccc7db2eca68592	//*[@id='id-terminology']/ancestor::*[1]/*:a[2]	9615bd0ba9f0c510	crates/xpath-parse/src/lex.rs crates/xpath-parse/tests/departures_0325.rs
+resolved	xpath-40	#id-value-comparisons	Value Comparisons	https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-value-comparisons:~:text=Value%20Comparisons	5ccc7db2eca68592	//*[@id='id-value-comparisons']/ancestor::*[1]/*:a[2]	3df1b0d7a8b5644b	crates/xdm/src/rt.rs
+resolved	xpath-40	#id-with-expression		https://qt4cg.org/specifications/xquery-40/xpath-40.html#id-with-expression				crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpath-40	#namespace-declarations	Namespace Declarations	https://qt4cg.org/specifications/xquery-40/xpath-40.html#namespace-declarations:~:text=Namespace%20Declarations	5ccc7db2eca68592	//*[@id='namespace-declarations']/ancestor::*[1]/*:a[2]	0f2c49c11ada9772	crates/xquery-parser/src/actions/xpath40.rs
+resolved	xpath-40	#node-types	Node Types	https://qt4cg.org/specifications/xquery-40/xpath-40.html#node-types:~:text=Node%20Types	5ccc7db2eca68592	//*[@id='node-types']/ancestor::*[1]/*:a[2]	691ec21e6ddab488	crates/xpath-ir/src/types.rs crates/xpath-parse/src/grammar.rs crates/xpath-parse/tests/groups_40_0366.rs
+resolved	xpointer-framework	§3	Language and Processing	https://www.w3.org/TR/xptr-framework/#language				crates/xpointer/src/parser.rs
+resolved	xpointer-framework	§3.2	Shorthand Pointer	https://www.w3.org/TR/xptr-framework/#shorthand				crates/xpointer/src/lib.rs
+resolved	xpointer-framework	§3.3	Scheme-Based Pointer	https://www.w3.org/TR/xptr-framework/#scheme				crates/xpointer/src/lib.rs
+resolved	xpointer-framework	§3.4	Namespace Binding Context	https://www.w3.org/TR/xptr-framework/#nsContext				crates/xpointer/src/lib.rs crates/xpointer/src/scheme_xpointer.rs crates/xpointer/tests/conformance_0709.rs
+resolved	xquery-31	#id-base-uri-decl	Base URI Declaration	https://www.w3.org/TR/2017/REC-xquery-31-20170321/#dt-default-collation-decl:~:text=Base%20URI%20Declaration	99797a41766c6719	//*[@id='dt-default-collation-decl']/ancestor::*[3]/*:div[5]/*:h3[1]	1cf3d81b0e1a6918	crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/declared_base_0368.rs crates/xpath-ir/tests/import_locations_0360.rs
+resolved	xquery-31	§2.1.1	Static Context	https://www.w3.org/TR/xquery-31/#static_context				crates/xpath-ir/src/xqeval.rs crates/xquery-parser/src/actions.rs
+resolved	xquery-31	§2.2.4	Serialization	https://www.w3.org/TR/xquery-31/#id-serialization				crates/xpath-ir/src/xquery.rs
+resolved	xquery-31	§2.3.1	Kinds of Errors	https://www.w3.org/TR/xquery-31/#id-kinds-of-errors				crates/xpath-ir/src/ctx.rs
+resolved	xquery-31	§2.5.5.7	Function Test	https://www.w3.org/TR/xquery-31/#id-function-test				crates/xpath-ir/src/types.rs
+resolved	xquery-31	§3.1.1	Literals	https://www.w3.org/TR/xquery-31/#id-literals				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.1.5.1	Evaluating Static and Dynamic Function Calls	https://www.w3.org/TR/xquery-31/#id-eval-function-call				crates/xpath-ir/src/update.rs
+resolved	xquery-31	§3.12.7	Group By Clause	https://www.w3.org/TR/xquery-31/#id-group-by				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.12.8	Order By Clause	https://www.w3.org/TR/xquery-31/#id-order-by-clause				crates/xforms/tests/pul_export_0443.rs crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.18.2	Typeswitch	https://www.w3.org/TR/xquery-31/#id-typeswitch				crates/xpath-ir/src/types.rs
+resolved	xquery-31	§3.18.3	Cast	https://www.w3.org/TR/xquery-31/#id-cast				crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/xquery_forms.rs
+resolved	xquery-31	§3.20	Arrow operator (=>)	https://www.w3.org/TR/xquery-31/#id-arrow-operator				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.21	Validate Expressions	https://www.w3.org/TR/xquery-31/#id-validate				crates/xquery-parser/src/xqueryx.rs
+resolved	xquery-31	§3.9	Node Constructors	https://www.w3.org/TR/xquery-31/#id-constructors				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.9.1	Direct Element Constructors	https://www.w3.org/TR/xquery-31/#id-element-constructor				crates/xquery-parser/src/notes.rs
+resolved	xquery-31	§3.9.1.1	Attributes	https://www.w3.org/TR/xquery-31/#id-attributes				crates/xdm/src/builder.rs crates/xdm/src/tree.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/xquf_remaining_0573.rs
+resolved	xquery-31	§3.9.1.2	Namespace Declaration Attributes	https://www.w3.org/TR/xquery-31/#id-namespaces				crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquery_forms.rs
+resolved	xquery-31	§3.9.1.3	Content	https://www.w3.org/TR/xquery-31/#id-content				crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/enclosed_copied_0649.rs crates/xpath-ir/tests/nested_namespaces_0536.rs crates/xpath-ir/tests/no_preserve_0667.rs crates/xpath-ir/tests/ns_updating_0603.rs crates/xquery-parser/src/sx.rs
+resolved	xquery-31	§3.9.3	Computed Constructors	https://www.w3.org/TR/xquery-31/#id-computedConstructors				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.9.3.1	Computed Element Constructors	https://www.w3.org/TR/xquery-31/#id-computedElements				crates/xpath-ffi/tests/enclosed_copied_0649.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/enclosed_copied_0649.rs crates/xquery-parser/src/sx.rs
+resolved	xquery-31	§3.9.3.2	Computed Attribute Constructors	https://www.w3.org/TR/xquery-31/#id-computedAttributes				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.9.3.7	Computed Namespace Constructors	https://www.w3.org/TR/xquery-31/#id-computed-namespaces				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§3.9.4	In-scope Namespaces of a Constructed Element	https://www.w3.org/TR/xquery-31/#id-ns-nodes-on-elements				crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/nested_namespaces_0536.rs
+resolved	xquery-31	§4.12	Module Import	https://www.w3.org/TR/xquery-31/#id-module-import				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§4.13	Namespace Declaration	https://www.w3.org/TR/xquery-31/#id-namespace-declaration				crates/xquery-parser/src/write.rs
+resolved	xquery-31	§4.15	Annotations	https://www.w3.org/TR/xquery-31/#id-annotations				crates/xquery-parser/src/actions.rs
+resolved	xquery-31	§4.16	Variable Declaration	https://www.w3.org/TR/xquery-31/#id-variable-declarations				crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/xquery.rs
+resolved	xquery-31	§4.17	Context Item Declaration	https://www.w3.org/TR/xquery-31/#id-context-item-declarations				crates/xpath-ir/src/xquery.rs
+resolved	xquery-31	§4.18	Function Declaration	https://www.w3.org/TR/xquery-31/#FunctionDeclns				crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/xquery.rs
+resolved	xquery-31	§4.4	Default Collation Declaration	https://www.w3.org/TR/xquery-31/#id-default-collation-declaration				crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xquery-31	§4.5	Base URI Declaration	https://www.w3.org/TR/xquery-31/#id-base-uri-decl				crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/declared_base_0368.rs crates/xpath-ir/tests/import_locations_0360.rs
+resolved	xquery-31	§4.6	Construction Declaration	https://www.w3.org/TR/xquery-31/#id-construction-declaration				crates/xpath-ir/src/plan.rs crates/xpath-ir/src/xquery.rs
+resolved	xquery-31	§4.9	Copy-Namespaces Declaration	https://www.w3.org/TR/xquery-31/#id-copy-namespaces-decl				crates/xpath-ir/tests/enclosed_copied_0649.rs crates/xpath-ir/tests/nested_namespaces_0536.rs crates/xpath-ir/tests/no_preserve_0667.rs
+resolved	xquery-31	§A.2.1	Terminal Symbols	https://www.w3.org/TR/xquery-31/#terminal-symbols				crates/xpath-ir/src/xqeval.rs
+resolved	xquery-31	§A.2.3	End-of-Line Handling	https://www.w3.org/TR/xquery-31/#id-eol-handling				crates/xquery-parser/src/lib.rs
+resolved	xquery-31	§A.2.4.1	Default Whitespace Handling	https://www.w3.org/TR/xquery-31/#DefaultWhitespaceHandling				crates/xquery-parser/tests/axis_whitespace_0345.rs
+resolved	xquery-40	#FunctionDeclns	Function Declarations	https://qt4cg.org/specifications/xquery-40/xquery-40.html#FunctionDeclns:~:text=Function%20Declarations	90d40ae650e7db97	//*[@id='FunctionDeclns']/ancestor::*[1]/*:a[2]	95df3402bdd9ac65	crates/xquery-parser/src/notes.rs
+resolved	xquery-40	#abbrev		https://qt4cg.org/specifications/xquery-40/xquery-40.html#abbrev				crates/xquery-parser/src/actions.rs crates/xquery-parser/tests/axes_40_0347.rs
+resolved	xquery-40	#axes		https://qt4cg.org/specifications/xquery-40/xquery-40.html#axes				crates/xquery-parser/tests/axes_40_0347.rs
+resolved	xquery-40	#axes	Axes	https://qt4cg.org/specifications/xquery-40/xquery-40.html#axes:~:text=Axes	90d40ae650e7db97	//*[@id='axes']/ancestor::*[1]/*:a[2]	56a7d40e60030e0c	crates/xquery-parser/src/notes.rs
+resolved	xquery-40	#extra-grammatical-constraints		https://qt4cg.org/specifications/xquery-40/xquery-40.html#extra-grammatical-constraints				crates/xquery-parser/src/actions.rs
+resolved	xquery-40	#id-computedElements	Computed Element Constructors	https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-computedElements:~:text=Computed%20Element%20Constructors	90d40ae650e7db97	//*[@id='id-computedElements']/ancestor::*[1]/*:a[2]	efeaafa4a2a626d0	crates/xpath-ffi/tests/enclosed_copied_0649.rs
+resolved	xquery-40	#id-default-namespace		https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-default-namespace				crates/xquery-parser/src/prolog.rs
+resolved	xquery-40	#id-function-calls	Static Function Call Syntax	https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-function-calls:~:text=Static%20Function%20Call%20Syntax	90d40ae650e7db97	//*[@id='id-function-calls']/ancestor::*[1]/*:a[2]	1dfb5a8f3a0bde06	crates/xquery-parser/src/notes.rs
+resolved	xquery-40	#id-numeric-literals	Numeric Literals	https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-numeric-literals:~:text=Numeric%20Literals	90d40ae650e7db97	//*[@id='id-numeric-literals']/ancestor::*[1]/*:a[2]	0fb2f1f264bbdcd1	crates/xquery-parser/src/notes.rs
+resolved	xquery-40	#id-qname-literals	QName Literals	https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-qname-literals:~:text=QName%20Literals	90d40ae650e7db97	//*[@id='id-qname-literals']/ancestor::*[1]/*:a[2]	8849916717eaec60	crates/xquery-parser/src/actions/v40.rs
+resolved	xquery-40	#id-string-templates	String Templates	https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-string-templates:~:text=String%20Templates	90d40ae650e7db97	//*[@id='id-string-templates']/ancestor::*[1]/*:a[2]	87e763dba58d6e7a	crates/xquery-parser/src/notes.rs
+resolved	xquery-40	#id-version-declaration	Version Declaration	https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-version-declaration:~:text=Version%20Declaration	90d40ae650e7db97	//*[@id='id-version-declaration']/ancestor::*[1]/*:a[2]	57d1359be99659ec	crates/xpath-ir/src/xquery.rs
+resolved	xquf-30	§2.1	Pending Update Lists	https://www.w3.org/TR/xquery-update-30/#id-pending-update-lists				crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§2.2	Updating Expressions	https://www.w3.org/TR/xquery-update-30/#id-updating-expressions				crates/xpath-ir/src/plan.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§2.3	Updating Functions	https://www.w3.org/TR/xquery-update-30/#id-updating-functions				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/xquf_remaining_0573.rs
+resolved	xquf-30	§2.3.1	Declaring an Updating Function	https://www.w3.org/TR/xquery-update-30/#id-declare-updating-function				crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs crates/xquery-parser/src/prolog.rs
+resolved	xquf-30	§2.3.2	Testing for an Updating Function	https://www.w3.org/TR/xquery-update-30/#id-match-updating-function				crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/ir.rs crates/xpath-ir/src/types.rs crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/ns_updating_0603.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/lib.rs crates/xquery-parser/src/xqueryx.rs
+resolved	xquf-30	§2.5	Applying Pending Updates	https://www.w3.org/TR/xquery-update-30/#id-applying-pending-updates				crates/xforms/tests/pul_export_0443.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xquery.rs
+resolved	xquf-30	§3.1	Revalidation Mode	https://www.w3.org/TR/xquery-update-30/#id-revalidation-mode				ADMISSION.md crates/xforms/tests/pul_modes_0500.rs crates/xforms/tests/pul_unreceived_0529.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/pul.rs crates/xquery-parser/src/prolog.rs
+resolved	xquf-30	§4	Extensions to the Prolog	https://www.w3.org/TR/xquery-update-30/#id-prolog-extensions				crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§4.1	Revalidation Declaration	https://www.w3.org/TR/xquery-update-30/#id-revalidation-declaration				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/prolog.rs crates/xquery-parser/src/write.rs crates/xquery-parser/src/xqueryx.rs crates/xquery-parser/tests/xquf_grammar_0490.rs
+resolved	xquf-30	§4.2	Function Declaration	https://www.w3.org/TR/xquery-update-30/#id-function-declaration				crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§4.3	Variable Declaration	https://www.w3.org/TR/xquery-update-30/#id-variable-declaration				crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§4.4	Context Item Declaration	https://www.w3.org/TR/xquery-update-30/#id-context-item-declaration				crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§5.1	Insert	https://www.w3.org/TR/xquery-update-30/#id-insert				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/ir.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§5.2	Delete	https://www.w3.org/TR/xquery-update-30/#id-delete				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xpath-ir/tests/xquf_runner_0490.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§5.3	Replace	https://www.w3.org/TR/xquery-update-30/#id-replace				crates/xforms/tests/xquf_remaining_0573.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/xqueryx.rs
+resolved	xquf-30	§5.3.1	Replacing a Node	https://www.w3.org/TR/xquery-update-30/#id-replacing-node				ADMISSION.md crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_remaining_0573.rs
+resolved	xquf-30	§5.3.2	Replacing the Value of a Node	https://www.w3.org/TR/xquery-update-30/#id-replacing-node-value				ADMISSION.md crates/xpath-ir/src/ir.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/actions.rs
+resolved	xquf-30	§5.4	Rename	https://www.w3.org/TR/xquery-update-30/#id-rename				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/actions.rs
+resolved	xquf-30	§5.5	Dynamic Updating Function Invocation	https://www.w3.org/TR/xquery-update-30/#id-dynamic-updating-function-invocation				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/ir.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs crates/xquery-parser/src/xqueryx.rs
+resolved	xquf-30	§5.6	Copy Modify	https://www.w3.org/TR/xquery-update-30/#id-copy-modify				ADMISSION.md crates/xforms/tests/pul_export_0443.rs crates/xforms/tests/pul_receiver_0444.rs crates/xforms/tests/xquf_copy_modify_0534.rs crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/ir.rs crates/xpath-ir/src/parse/parity.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_copy_modify_0534.rs crates/xpath-ir/tests/xquf_export_0548.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs crates/xquery-parser/src/xqueryx.rs
+resolved	xquf-30	§5.7	Transform With	https://www.w3.org/TR/xquery-update-30/#id-transform-with				ADMISSION.md crates/xforms/tests/xquf_copy_modify_0534.rs crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/ir.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_copy_modify_0534.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs crates/xquery-parser/src/xqueryx.rs
+resolved	xquf-30	§6.1	fn:put	https://www.w3.org/TR/xquery-update-30/#id-func-put				ADMISSION.md crates/xforms/tests/xquf_remaining_0573.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7	Extensions to Existing Expressions	https://www.w3.org/TR/xquery-update-30/#id-extensions-to-existing				ADMISSION.md crates/xpath-ir/tests/xquf_copy_modify_0534.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.1	FLWOR Expression	https://www.w3.org/TR/xquery-update-30/#id-flwor-expr				crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.10	Function Calls	https://www.w3.org/TR/xquery-update-30/#id-function-call				crates/xpath-ir/src/xquery.rs crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.11	Dynamic Function Invocation	https://www.w3.org/TR/xquery-update-30/#id-dynamic-function-invocation				ADMISSION.md crates/xpath-ir/src/eval.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xpath-ir/tests/xquf_runner_0490.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.12	Direct and Computed Node Constructors	https://www.w3.org/TR/xquery-update-30/#id-node-constructors				crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.13	Other Expressions	https://www.w3.org/TR/xquery-update-30/#id-other-expr				crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/actions.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.2	Typeswitch Expression	https://www.w3.org/TR/xquery-update-30/#id-typeswitch-expr				crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.3	Switch Expression	https://www.w3.org/TR/xquery-update-30/#id-switch-expr				crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.4	Conditional Expression	https://www.w3.org/TR/xquery-update-30/#id-conditional-expr				crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.5	Try/Catch Expression	https://www.w3.org/TR/xquery-update-30/#id-try-catch				ADMISSION.md crates/xpath-ir/src/update.rs crates/xpath-ir/src/xqeval.rs crates/xpath-ir/tests/xquf_copy_modify_0534.rs crates/xpath-ir/tests/xquf_remaining_0573.rs crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.6	Comma Expression	https://www.w3.org/TR/xquery-update-30/#id-comma-expr				crates/xpath-ir/tests/xquf_replace_value_0517.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.8	Extension Expression	https://www.w3.org/TR/xquery-update-30/#id-extension-expr				crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§7.9	Inline Functions	https://www.w3.org/TR/xquery-update-30/#id-inline-function				crates/xpath-ir/src/plan.rs crates/xpath-ir/src/types.rs crates/xquery-parser/src/categories.rs
+resolved	xquf-30	§8.1	Update Primitives	https://www.w3.org/TR/xquery-update-30/#id-update-primitives				ADMISSION.md crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.1	upd:insertBefore	https://www.w3.org/TR/xquery-update-30/#id-upd-insert-before				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.10	upd:replaceElementContent	https://www.w3.org/TR/xquery-update-30/#id-upd-replace-element-content				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs crates/xpath-ir/tests/xquf_replace_value_0517.rs
+resolved	xquf-30	§8.1.11	upd:rename	https://www.w3.org/TR/xquery-update-30/#id-upd-rename				ADMISSION.md crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.12	upd:put	https://www.w3.org/TR/xquery-update-30/#id-upd-put				crates/xdm/src/host.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.2	upd:insertAfter	https://www.w3.org/TR/xquery-update-30/#id-upd-insert-after				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.3	upd:insertInto	https://www.w3.org/TR/xquery-update-30/#id-upd-insert-into				crates/xforms/tests/pul_modes_0500.rs crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs crates/xpath-ir/tests/xquf_remaining_0573.rs
+resolved	xquf-30	§8.1.4	upd:insertIntoAsFirst	https://www.w3.org/TR/xquery-update-30/#id-upd-insert-into-as-first				crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.5	upd:insertIntoAsLast	https://www.w3.org/TR/xquery-update-30/#id-upd-insert-into-as-last				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.6	upd:insertAttributes	https://www.w3.org/TR/xquery-update-30/#id-upd-insert-attributes				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.7	upd:delete	https://www.w3.org/TR/xquery-update-30/#id-upd-delete				crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.8	upd:replaceNode	https://www.w3.org/TR/xquery-update-30/#id-upd-replacenode				crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.1.9	upd:replaceValue	https://www.w3.org/TR/xquery-update-30/#id-upd-replace-value				crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.2.1	upd:compatibilityCheck	https://www.w3.org/TR/xquery-update-30/#id-upd-compatibility-check				ADMISSION.md crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs crates/xpath-ir/tests/xquf_remaining_0573.rs
+resolved	xquf-30	§8.2.2	upd:mergeUpdates	https://www.w3.org/TR/xquery-update-30/#id-upd-merge-updates				crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.2.3	upd:applyUpdates	https://www.w3.org/TR/xquery-update-30/#id-upd-apply-updates				ADMISSION.md crates/xforms/tests/pul_owed_0522.rs crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.2.4	upd:revalidate	https://www.w3.org/TR/xquery-update-30/#id-upd-revalidate				ADMISSION.md crates/xforms/tests/pul_export_0443.rs crates/xforms/tests/pul_modes_0500.rs crates/xforms/tests/pul_owed_0522.rs crates/xforms/tests/pul_unreceived_0529.rs crates/xpath-ir/src/pul.rs
+resolved	xquf-30	§8.2.5	upd:removeType	https://www.w3.org/TR/xquery-update-30/#id-upd-remove-type				crates/xforms/tests/pul_modes_0500.rs crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§8.2.6	upd:setToUntyped	https://www.w3.org/TR/xquery-update-30/#id-upd-set-to-untyped				crates/xforms/tests/pul_receiver_0444.rs crates/xpath-ir/src/pul.rs crates/xpath-ir/src/update.rs
+resolved	xquf-30	§9	Conformance	https://www.w3.org/TR/xquery-update-30/#id-xquery-update-conformance				crates/xpath-ir/src/pul.rs
+resolved	xsd-11	§3.3.11	gYear	https://www.w3.org/TR/xmlschema11-2/#gYear				crates/xdm/src/gregorian.rs
+resolved	xsd-11	§3.3.16	base64Binary	https://www.w3.org/TR/xmlschema11-2/#base64Binary				crates/xdm/src/value.rs
+resolved	xsd-11	§3.3.3	decimal	https://www.w3.org/TR/xmlschema11-2/#decimal				crates/xdm/src/value.rs
+resolved	xsd-11	§3.3.6	duration	https://www.w3.org/TR/xmlschema11-2/#duration				crates/xdm/src/duration.rs
+resolved	xsd-11	§3.3.6.2	Lexical Mapping	https://www.w3.org/TR/xmlschema11-2/#duration-lexical-space				crates/xdm/src/duration.rs
+resolved	xsd-11	§3.3.7	dateTime	https://www.w3.org/TR/xmlschema11-2/#dateTime				crates/xdm/src/value.rs
+resolved	xsd-11	§3.3.8	time	https://www.w3.org/TR/xmlschema11-2/#time				crates/xdm/src/value.rs
+resolved	xsd-11	§3.4.1	normalizedString	https://www.w3.org/TR/xmlschema11-2/#normalizedString				crates/xdm/src/value.rs
+resolved	xsd-11	§3.4.10	IDREFS	https://www.w3.org/TR/xmlschema11-2/#IDREFS				crates/xdm/src/rt.rs crates/xpath-ir/src/funcs.rs
+resolved	xsd-11	§3.4.11	ENTITY	https://www.w3.org/TR/xmlschema11-2/#ENTITY				crates/xdm/src/value.rs
+resolved	xsd-11	§3.4.12	ENTITIES	https://www.w3.org/TR/xmlschema11-2/#ENTITIES				crates/xdm/src/rt.rs crates/xpath-ir/src/funcs.rs
+resolved	xsd-11	§3.4.13	integer	https://www.w3.org/TR/xmlschema11-2/#integer				crates/xdm/src/bigint.rs
+resolved	xsd-11	§3.4.14	nonPositiveInteger	https://www.w3.org/TR/xmlschema11-2/#nonPositiveInteger				crates/xdm/src/value.rs
+resolved	xsd-11	§3.4.25	positiveInteger	https://www.w3.org/TR/xmlschema11-2/#positiveInteger				crates/xdm/src/value.rs
+resolved	xsd-11	§3.4.26	yearMonthDuration	https://www.w3.org/TR/xmlschema11-2/#yearMonthDuration				crates/xdm/src/duration.rs
+resolved	xsd-11	§3.4.27	dayTimeDuration	https://www.w3.org/TR/xmlschema11-2/#dayTimeDuration				crates/xdm/src/duration.rs
+resolved	xsd-11	§3.4.28	dateTimeStamp	https://www.w3.org/TR/xmlschema11-2/#dateTimeStamp				crates/xdm/src/rt/coerce.rs
+resolved	xsd-11	§3.4.3	language	https://www.w3.org/TR/xmlschema11-2/#language				crates/xdm/src/value.rs
+resolved	xsd-11	§3.4.5	NMTOKENS	https://www.w3.org/TR/xmlschema11-2/#NMTOKENS				crates/xdm/src/rt.rs crates/xpath-ir/src/funcs.rs
+resolved	xsd-11-1	§3.11.6	Constraints on Identity-constraint Definition Schema Components	https://www.w3.org/TR/xmlschema11-1/#coss-identity-constraint				crates/xdm-generated/src/spec_codes.rs
+resolved	xsd-11-1	§3.16.7.3	xs:error	https://www.w3.org/TR/xmlschema11-1/#xsd-error				crates/xdm/src/rt/coerce.rs
+untabled	xslt-10	§12.1						js/xslt-polyfill.mjs
+untabled	xslt-10	§15						crates/xpath-ir/src/xslt/functions.rs crates/xpath-ir/tests/function_available_0692.rs
+untabled	xslt-10	§2.7						js/xslt-polyfill.mjs
+untabled	xslt-10	§3.9						crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§10	Callable Components	https://www.w3.org/TR/xslt-30/#callable-components				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§10.1	Named Templates	https://www.w3.org/TR/xslt-30/#named-templates				crates/xdm/src/rt.rs
+resolved	xslt-30	§10.1.1	Declaring the Context Item for a Template	https://www.w3.org/TR/xslt-30/#declaring-context-item				crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§10.1.3	Tunnel Parameters	https://www.w3.org/TR/xslt-30/#tunnel-params				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/mod.rs
+resolved	xslt-30	§10.2.3	Streamability of Attribute Sets	https://www.w3.org/TR/xslt-30/#streamability-of-attribute-sets				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§10.3.5	Streamability of Stylesheet Functions	https://www.w3.org/TR/xslt-30/#streamability-of-stylesheet-functions				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§10.4	Dynamic XPath Evaluation	https://www.w3.org/TR/xslt-30/#dynamic-xpath				crates/xpath-ir/src/xslt/ir.rs crates/xpath-ir/src/xslt/transform.rs
+resolved	xslt-30	§10.4.1	Static context for the target expression	https://www.w3.org/TR/xslt-30/#evaluate-static-context				crates/xpath-ir/src/xslt/mod.rs
+resolved	xslt-30	§11.1	Literal Result Elements	https://www.w3.org/TR/xslt-30/#literal-result-element				crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§11.1.3	Namespace Nodes for Literal Result Elements	https://www.w3.org/TR/xslt-30/#lre-namespaces				crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/tests/xslt_forms.rs
+resolved	xslt-30	§11.1.4	Namespace Aliasing	https://www.w3.org/TR/xslt-30/#namespace-aliasing				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§11.2	Creating Element Nodes Using xsl:element	https://www.w3.org/TR/xslt-30/#xsl-element				crates/xdm/src/rt.rs crates/xdm/tests/computed_names.rs crates/xdm/tests/namespace_conflicts.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§11.3	Creating Attribute Nodes Using xsl:attribute	https://www.w3.org/TR/xslt-30/#creating-attributes				crates/xdm/src/rt.rs crates/xdm/tests/computed_names.rs crates/xdm/tests/namespace_conflicts.rs
+resolved	xslt-30	§11.4.3	Generating Text with xsl:value-of	https://www.w3.org/TR/xslt-30/#value-of				crates/xdm/src/rt.rs
+resolved	xslt-30	§11.5	Creating Document Nodes	https://www.w3.org/TR/xslt-30/#creating-document-nodes				crates/xdm/src/rt.rs
+resolved	xslt-30	§11.6	Creating Processing Instructions	https://www.w3.org/TR/xslt-30/#creating-processing-instructions				crates/xdm/src/rt.rs
+resolved	xslt-30	§11.7	Creating Namespace Nodes	https://www.w3.org/TR/xslt-30/#creating-namespace-nodes				crates/xdm/src/rt.rs
+resolved	xslt-30	§11.9	Copying Nodes	https://www.w3.org/TR/xslt-30/#copying				crates/xdm/src/rt.rs
+resolved	xslt-30	§11.9.1	Shallow Copy	https://www.w3.org/TR/xslt-30/#shallow-copy				crates/xdm/src/rt.rs crates/xdm/tests/sequence.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	xslt-30	§11.9.2	Deep Copy	https://www.w3.org/TR/xslt-30/#copy-of				crates/xdm/src/rt.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	xslt-30	§12	Numbering	https://www.w3.org/TR/xslt-30/#number				crates/xdm/src/rt.rs crates/xdm/tests/sort_key_number.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§12.1	The start-at Attribute	https://www.w3.org/TR/xslt-30/#start-at				crates/xdm/src/rt.rs crates/xdm/tests/sort_key_number.rs
+resolved	xslt-30	§12.2	Formatting a Supplied Number	https://www.w3.org/TR/xslt-30/#formatting-supplied-number				crates/xdm/src/rt.rs crates/xdm/tests/sort_key_number.rs
+resolved	xslt-30	§12.3	Numbering based on Position in a Document	https://www.w3.org/TR/xslt-30/#numbering-based-on-position				crates/xdm/src/rt.rs
+resolved	xslt-30	§12.4	Number to String Conversion Attributes	https://www.w3.org/TR/xslt-30/#convert				crates/xdm/src/rt.rs crates/xdm/tests/sort_key_number.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§13	Sorting	https://www.w3.org/TR/xslt-30/#sorting				crates/xdm/src/rt.rs crates/xdm/tests/sort_key_number.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§13.1	The xsl:sort Element	https://www.w3.org/TR/xslt-30/#xsl-sort				crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§13.1.2	Comparing Sort Key Values	https://www.w3.org/TR/xslt-30/#comparing-sort-keys				crates/xdm-generated/src/spec_codes.rs crates/xdm/src/rt.rs
+resolved	xslt-30	§13.1.3	Sorting Using Collations	https://www.w3.org/TR/xslt-30/#collating-sequences				ADMISSION.md crates/xdm-generated/src/spec_codes.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs crates/xpath-ir/tests/browser_gaps_0628.rs
+resolved	xslt-30	§14	Grouping	https://www.w3.org/TR/xslt-30/#grouping				crates/xdm/src/rt.rs crates/xdm/tests/grouping.rs
+resolved	xslt-30	§14.1	The xsl:for-each-group Element	https://www.w3.org/TR/xslt-30/#xsl-for-each-group				crates/xdm/src/rt.rs
+resolved	xslt-30	§14.2	Accessing Information about the Current Group Value	https://www.w3.org/TR/xslt-30/#information-about-group				crates/xpath-ir/src/xslt/mod.rs
+resolved	xslt-30	§15	Merging	https://www.w3.org/TR/xslt-30/#merging				crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§15.4	Streamable Merging	https://www.w3.org/TR/xslt-30/#streamable-merging				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§15.6	The Current Merge Group and Key	https://www.w3.org/TR/xslt-30/#current-merge-group-and-key				crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/mod.rs
+resolved	xslt-30	§16.1	The xsl:fork Instruction	https://www.w3.org/TR/xslt-30/#fork-instruction				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§17.1	The xsl:analyze-string Instruction	https://www.w3.org/TR/xslt-30/#analyze-string				crates/xdm/src/regex.rs
+resolved	xslt-30	§17.2	fn:regex-group	https://www.w3.org/TR/xslt-30/#func-regex-group				crates/xdm/src/regex.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§18.1	The xsl:source-document Instruction	https://www.w3.org/TR/xslt-30/#source-document-instruction				crates/xdm/src/rt.rs crates/xdm/tests/source_document.rs crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§18.2	Accumulators	https://www.w3.org/TR/xslt-30/#accumulators				crates/xdm/src/rt/acc.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/functions.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§18.2.2	Applicability of Accumulators	https://www.w3.org/TR/xslt-30/#applicability-of-accumulators				crates/stylesheets/xslt30-14/src/lib.rs crates/stylesheets/xslt30-29/src/lib.rs crates/stylesheets/xslt30-61/src/lib.rs crates/stylesheets/xslt30-64/src/lib.rs crates/xdm/src/rt/acc.rs
+resolved	xslt-30	§18.2.3	Informal Model for Accumulators	https://www.w3.org/TR/xslt-30/#accumulator-informal-rules				crates/xdm/src/rt/acc.rs
+resolved	xslt-30	§18.2.5	Dynamic Errors in Accumulators	https://www.w3.org/TR/xslt-30/#errors-in-accumulators				crates/xdm/src/rt/acc.rs
+resolved	xslt-30	§18.2.6	fn:accumulator-before	https://www.w3.org/TR/xslt-30/#func-accumulator-before				crates/xdm/src/rt/acc.rs
+resolved	xslt-30	§18.2.9	Streamability of Accumulators	https://www.w3.org/TR/xslt-30/#streamability-of-accumulators				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19	Streamability	https://www.w3.org/TR/xslt-30/#streamability				crates/xpath-ir/Cargo.toml crates/xpath-ir/examples/streamability.rs crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs crates/xpath-ir/tests/streamability_0699.rs crates/xpath-ir/tests/streamed_0699.rs
+resolved	xslt-30	§19.1	Determining the Static Type of a Construct	https://www.w3.org/TR/xslt-30/#determining-static-type				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.1.1	Static Type of an Axis Step	https://www.w3.org/TR/xslt-30/#static-type-of-steps				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.10	Streamability Guarantees	https://www.w3.org/TR/xslt-30/#streamability-guarantees				crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs crates/xpath-ir/tests/streamability_0699.rs
+resolved	xslt-30	§19.2	Determining the Context Item Type	https://www.w3.org/TR/xslt-30/#determining-context-item-type				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.3	Operand Roles	https://www.w3.org/TR/xslt-30/#operand-roles				crates/xpath-ir/src/xslt/streamability.rs crates/xpath-ir/tests/streamability_0699.rs
+resolved	xslt-30	§19.4	Determining the Posture of a Construct	https://www.w3.org/TR/xslt-30/#posture				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.5	Determining the Context Posture	https://www.w3.org/TR/xslt-30/#determining-context-posture				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.6	The Sweep of a Construct	https://www.w3.org/TR/xslt-30/#sweep				crates/xpath-ir/src/xslt/streamability.rs crates/xpath-ir/src/xslt/streamed.rs
+resolved	xslt-30	§19.8	Classifying Constructs	https://www.w3.org/TR/xslt-30/#classifying-constructs				crates/xpath-ir/tests/streamability_0699.rs
+resolved	xslt-30	§19.8.1	General Rules for Streamability	https://www.w3.org/TR/xslt-30/#general-streamability-rules				crates/xpath-ir/src/xslt/streamability.rs crates/xpath-ir/tests/streamability_0699.rs
+resolved	xslt-30	§19.8.10	Classifying Patterns	https://www.w3.org/TR/xslt-30/#classifying-patterns				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.3	Classifying Sequence Constructors	https://www.w3.org/TR/xslt-30/#classifying-sequence-constructors				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4	Classifying Instructions	https://www.w3.org/TR/xslt-30/#classifying-instructions				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.4.1	Streamability of Literal Result Elements	https://www.w3.org/TR/xslt-30/#streamability-literal-result-elements				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.12	Streamability of xsl:copy	https://www.w3.org/TR/xslt-30/#streamability-xsl-copy				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.18	Streamability of xsl:for-each	https://www.w3.org/TR/xslt-30/#streamability-xsl-for-each				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.19	Streamability of xsl:for-each-group	https://www.w3.org/TR/xslt-30/#streamability-xsl-for-each-group				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.2	Streamability of extension instructions	https://www.w3.org/TR/xslt-30/#streamability-extension-instructions				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.20	Streamability of xsl:fork	https://www.w3.org/TR/xslt-30/#streamability-xsl-fork				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.22	Streamability of xsl:iterate	https://www.w3.org/TR/xslt-30/#streamability-xsl-iterate				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.23	Streamability of xsl:map	https://www.w3.org/TR/xslt-30/#streamability-xsl-map				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.25	Streamability of xsl:merge	https://www.w3.org/TR/xslt-30/#streamability-xsl-merge				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.37	Streamability of xsl:source-document	https://www.w3.org/TR/xslt-30/#streamability-xsl-stream				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.5	Streamability of xsl:apply-templates	https://www.w3.org/TR/xslt-30/#streamability-xsl-apply-templates				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.4.9	Streamability of xsl:call-template	https://www.w3.org/TR/xslt-30/#streamability-xsl-call-template				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.5	Classifying Stylesheet Functions	https://www.w3.org/TR/xslt-30/#streamable-stylesheet-functions				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.5.6	Streamability Category: deep-descent	https://www.w3.org/TR/xslt-30/#category-deep-descent				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.6	Classifying Attribute Sets	https://www.w3.org/TR/xslt-30/#classifying-attribute-sets				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.7	Classifying Value Templates	https://www.w3.org/TR/xslt-30/#classifying-vts				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§19.8.8.1	Streamability of for Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-for-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.10	Streamability of Filter Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-filter-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.11	Streamability of Dynamic Function Calls	https://www.w3.org/TR/xslt-30/#streamability-of-dynamic-function-calls				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.12	Streamability of Variable References	https://www.w3.org/TR/xslt-30/#streamability-of-variable-references				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.14	Streamability of Static Function Calls	https://www.w3.org/TR/xslt-30/#streamability-of-function-calls				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.15	Streamability of Named Function References	https://www.w3.org/TR/xslt-30/#streamability-of-named-function-ref				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.17	Streamability of Map Constructors	https://www.w3.org/TR/xslt-30/#streamability-of-map-constructors				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.18	Streamability of Lookup Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-lookup-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.2	Streamability of Quantified Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-quantified-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.4	Streamability of union, intersect, and except Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-union-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.5	Streamability of instance of Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-instance-of-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.8	Streamability of Path Expressions	https://www.w3.org/TR/xslt-30/#streamability-of-path-expressions				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.8.9	Streamability of Axis Steps	https://www.w3.org/TR/xslt-30/#streamability-of-axis-steps				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9	Classifying Calls to Built-In Functions	https://www.w3.org/TR/xslt-30/#classifying-built-in-functions				crates/xpath-ir/src/xslt/stream_usages.rs crates/xpath-ir/src/xslt/streamability.rs tools/emit-stream-usages.py
+resolved	xslt-30	§19.8.9.1	Streamability of the accumulator-after Function	https://www.w3.org/TR/xslt-30/#streamability-fn-accumulator-after				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9.10	Streamability of the for-eachFO30 Function	https://www.w3.org/TR/xslt-30/#streamability-fn-for-each				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9.11	Streamability of the for-each-pairFO30 Function	https://www.w3.org/TR/xslt-30/#streamability-fn-for-each-pair				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9.14	Streamability of the lastFO30 Function	https://www.w3.org/TR/xslt-30/#streamability-fn-last				crates/xpath-ir/src/xslt/streamed.rs
+resolved	xslt-30	§19.8.9.18	Streamability of the rootFO30 Function	https://www.w3.org/TR/xslt-30/#streamability-fn-root				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9.3	Streamability of the current Function	https://www.w3.org/TR/xslt-30/#streamability-fn-current				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9.4	Streamability of the current-group Function	https://www.w3.org/TR/xslt-30/#streamability-fn-current-group				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§19.8.9.8	Streamability of the fold-leftFO30 Function	https://www.w3.org/TR/xslt-30/#streamability-fn-fold-left				crates/xpath-ir/src/xslt/streamability.rs
+resolved	xslt-30	§2.14	Error Handling	https://www.w3.org/TR/xslt-30/#errors				crates/xpath-ir/tests/basic_processor_0688.rs
+resolved	xslt-30	§2.3	Initiating a Transformation	https://www.w3.org/TR/xslt-30/#initiating				crates/xpath-ir/src/xslt/transform.rs
+resolved	xslt-30	§2.3.4	Call-Template Invocation	https://www.w3.org/TR/xslt-30/#invoking-initial-template				ADMISSION.md crates/stylesheets/catalog/src/lib.rs crates/stylesheets/xslt30-01/src/lib.rs crates/stylesheets/xslt30-02/src/lib.rs crates/stylesheets/xslt30-03/src/lib.rs crates/stylesheets/xslt30-04/src/lib.rs crates/stylesheets/xslt30-05/src/lib.rs crates/stylesheets/xslt30-06/src/lib.rs crates/stylesheets/xslt30-07/src/lib.rs crates/stylesheets/xslt30-08/src/lib.rs crates/stylesheets/xslt30-09/src/lib.rs crates/stylesheets/xslt30-10/src/lib.rs crates/stylesheets/xslt30-11/src/lib.rs crates/stylesheets/xslt30-12/src/lib.rs crates/stylesheets/xslt30-13/src/lib.rs crates/stylesheets/xslt30-14/src/lib.rs crates/stylesheets/xslt30-15/src/lib.rs crates/stylesheets/xslt30-16/src/lib.rs crates/stylesheets/xslt30-17/src/lib.rs crates/stylesheets/xslt30-18/src/lib.rs crates/stylesheets/xslt30-19/src/lib.rs crates/stylesheets/xslt30-20/src/lib.rs crates/stylesheets/xslt30-21/src/lib.rs crates/stylesheets/xslt30-22/src/lib.rs crates/stylesheets/xslt30-23/src/lib.rs crates/stylesheets/xslt30-24/src/lib.rs crates/stylesheets/xslt30-25/src/lib.rs crates/stylesheets/xslt30-26/src/lib.rs crates/stylesheets/xslt30-27/src/lib.rs crates/stylesheets/xslt30-28/src/lib.rs crates/stylesheets/xslt30-29/src/lib.rs crates/stylesheets/xslt30-30/src/lib.rs crates/stylesheets/xslt30-31/src/lib.rs crates/stylesheets/xslt30-32/src/lib.rs crates/stylesheets/xslt30-33/src/lib.rs crates/stylesheets/xslt30-34/src/lib.rs crates/stylesheets/xslt30-35/src/lib.rs crates/stylesheets/xslt30-36/src/lib.rs crates/stylesheets/xslt30-37/src/lib.rs crates/stylesheets/xslt30-38/src/lib.rs crates/stylesheets/xslt30-39/src/lib.rs crates/stylesheets/xslt30-40/src/lib.rs crates/stylesheets/xslt30-41/src/lib.rs crates/stylesheets/xslt30-42/src/lib.rs crates/stylesheets/xslt30-43/src/lib.rs crates/stylesheets/xslt30-44/src/lib.rs crates/stylesheets/xslt30-45/src/lib.rs crates/stylesheets/xslt30-46/src/lib.rs crates/stylesheets/xslt30-47/src/lib.rs crates/stylesheets/xslt30-48/src/lib.rs crates/stylesheets/xslt30-49/src/lib.rs crates/stylesheets/xslt30-50/src/lib.rs crates/stylesheets/xslt30-51/src/lib.rs crates/stylesheets/xslt30-52/src/lib.rs crates/stylesheets/xslt30-53/src/lib.rs crates/stylesheets/xslt30-54/src/lib.rs crates/stylesheets/xslt30-55/src/lib.rs crates/stylesheets/xslt30-56/src/lib.rs crates/stylesheets/xslt30-57/src/lib.rs crates/stylesheets/xslt30-58/src/lib.rs crates/stylesheets/xslt30-59/src/lib.rs crates/stylesheets/xslt30-60/src/lib.rs crates/stylesheets/xslt30-61/src/lib.rs crates/stylesheets/xslt30-62/src/lib.rs crates/stylesheets/xslt30-63/src/lib.rs crates/stylesheets/xslt30-64/src/lib.rs crates/xdm/src/rt.rs crates/xdm/tests/absent_focus.rs crates/xpath-ir/Cargo.toml crates/xpath-ir/src/xslt/transform.rs crates/xpath-ir/tests/xslt_entry_0601.rs tools/xslt-engine-answers.lisp
+resolved	xslt-30	§20	Additional Functions	https://www.w3.org/TR/xslt-30/#add-func				crates/xpath-ir/src/plan.rs crates/xpath-ir/src/xslt/functions.rs
+resolved	xslt-30	§20.1	fn:document	https://www.w3.org/TR/xslt-30/#func-document				ADMISSION.md crates/xdm/src/rt.rs crates/xdm/src/tree.rs crates/xdm/tests/document_base.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/tests/browser_gaps_0628.rs crates/xslt-runner/src/lib.rs
+resolved	xslt-30	§20.2	Keys	https://www.w3.org/TR/xslt-30/#key				crates/xdm/src/rt.rs crates/xdm/tests/sort_key_number.rs
+resolved	xslt-30	§20.2.1	The xsl:key Declaration	https://www.w3.org/TR/xslt-30/#xsl-key				crates/xpath-ir/src/xslt/functions.rs
+resolved	xslt-30	§20.2.2	fn:key	https://www.w3.org/TR/xslt-30/#func-key				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§20.4.1	fn:current	https://www.w3.org/TR/xslt-30/#func-current				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/functions.rs crates/xpath-ir/src/xslt/mod.rs
+resolved	xslt-30	§20.4.4	fn:system-property	https://www.w3.org/TR/xslt-30/#func-system-property				crates/xpath-ir/src/xslt/functions.rs
+resolved	xslt-30	§21	Maps	https://www.w3.org/TR/xslt-30/#map				crates/xpath-ir/src/xslt/functions.rs
+resolved	xslt-30	§21.4	Map Constructors	https://www.w3.org/TR/xslt-30/#map-constructors				ADMISSION.md crates/xpath-ffi/tests/map_code_0628.rs crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/tests/browser_gaps_0628.rs crates/xpath-ir/tests/xmap_index_0615.rs
+resolved	xslt-30	§23.1	Messages	https://www.w3.org/TR/xslt-30/#message				crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§23.2	Assertions	https://www.w3.org/TR/xslt-30/#assertions				crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§24.1.1	fn:function-available	https://www.w3.org/TR/xslt-30/#func-function-available				crates/xpath-ir/src/xslt/functions.rs crates/xpath-ir/tests/function_available_0692.rs
+resolved	xslt-30	§25.1	Creating Secondary Results	https://www.w3.org/TR/xslt-30/#creating-result-trees				crates/xdm/src/rt.rs crates/xml/src/main.rs crates/xml/tests/result_documents.rs crates/xpath-ir/src/xslt/mod.rs crates/xslt-runner/src/lib.rs
+resolved	xslt-30	§25.2	Restrictions on the use of xsl:result-document	https://www.w3.org/TR/xslt-30/#result-document-restrictions				crates/xdm/src/builder.rs crates/xml/tests/result_documents.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/tests/output_state_0637.rs
+resolved	xslt-30	§26	Serialization	https://www.w3.org/TR/xslt-30/#serialization				ADMISSION.md crates/xdm/src/builder.rs crates/xpath-ir/examples/xslt.rs crates/xpath-ir/examples/xslt_polyfill.rs crates/xpath-ir/src/serfn.rs crates/xpath-ir/src/xslt/mod.rs crates/xpath-ir/src/xslt/transform.rs crates/xpath-ir/tests/browser_gaps_0628.rs
+resolved	xslt-30	§26.1	Character Maps	https://www.w3.org/TR/xslt-30/#character-maps				tools/identity-differential.lisp
+resolved	xslt-30	§26.2	Disabling Output Escaping	https://www.w3.org/TR/xslt-30/#disable-output-escaping				ADMISSION.md crates/xdm/src/builder.rs crates/xdm/src/rt.rs crates/xdm/src/serialize.rs crates/xdm/src/tree.rs crates/xpath-ir/examples/xslt_polyfill.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs crates/xpath-ir/tests/browser_gaps_0628.rs crates/xpath-ir/tests/output_state_0637.rs
+resolved	xslt-30	§27.1	Basic XSLT Processor	https://www.w3.org/TR/xslt-30/#basic-conformance				crates/xpath-ir/tests/basic_processor_0688.rs
+resolved	xslt-30	§27.2	Schema-Awareness Conformance Feature	https://www.w3.org/TR/xslt-30/#schema-aware-conformance				ADMISSION.md crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/tests/basic_processor_0688.rs crates/xpath-ir/tests/not_schema_aware_0715.rs docs/testing.md tools/xslt-ratchet.py tools/xslt-ratchet.sh
+resolved	xslt-30	§3	Stylesheet Structure	https://www.w3.org/TR/xslt-30/#stylesheet-structure				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§3.10	Forwards Compatible Processing	https://www.w3.org/TR/xslt-30/#forwards				crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§3.13	Stylesheet Preprocessing	https://www.w3.org/TR/xslt-30/#preprocessing				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§3.4	Standard Attributes	https://www.w3.org/TR/xslt-30/#standard-attributes				crates/xdm-generated/src/ir_vocabulary.rs crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§3.7.1	The default-collation Attribute	https://www.w3.org/TR/xslt-30/#default-collation-attribute				crates/xpath-ir/src/funcs.rs crates/xpath-ir/src/plan.rs crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/ir.rs crates/xpath-ir/tests/comparisons_0666.rs
+resolved	xslt-30	§3.7.2	The default-mode Attribute	https://www.w3.org/TR/xslt-30/#default-mode				crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§3.7.3	User-defined Data Elements	https://www.w3.org/TR/xslt-30/#user-defined-top-level				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§3.8	Simplified Stylesheet Modules	https://www.w3.org/TR/xslt-30/#simplified-stylesheet				crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/tests/not_schema_aware_0715.rs
+resolved	xslt-30	§3.9	Backwards Compatible Processing	https://www.w3.org/TR/xslt-30/#backwards				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/functions.rs crates/xpath-ir/tests/streamability_0699.rs
+resolved	xslt-30	§4.3	Stripping Whitespace from the Stylesheet	https://www.w3.org/TR/xslt-30/#stylesheet-stripping				crates/xdm/src/dtd.rs crates/xdm/src/reader.rs crates/xdm/src/rt.rs crates/xpath-ir/src/ctx.rs crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/streamed.rs
+resolved	xslt-30	§4.4.1	Stripping Type Annotations from a Source Tree	https://www.w3.org/TR/xslt-30/#stripping-annotations				crates/xdm-generated/src/spec_codes.rs
+resolved	xslt-30	§4.4.2	Stripping Whitespace from a Source Tree	https://www.w3.org/TR/xslt-30/#strip				crates/xdm/src/rt.rs
+resolved	xslt-30	§5.1.2	Unprefixed Lexical QNames in Expressions and Patterns	https://www.w3.org/TR/xslt-30/#unprefixed-qnames				crates/xdm/src/rt.rs
+resolved	xslt-30	§5.5	Patterns	https://www.w3.org/TR/xslt-30/#patterns				crates/xpath-ir/src/xslt/pattern.rs crates/xpath-ir/tests/rule_dispatch_0645.rs
+resolved	xslt-30	§5.5.2	Syntax of Patterns	https://www.w3.org/TR/xslt-30/#pattern-syntax				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/mod.rs crates/xpath-ir/src/xslt/pattern.rs
+resolved	xslt-30	§5.5.3	The Meaning of a Pattern	https://www.w3.org/TR/xslt-30/#pattern-semantics				crates/xdm/src/rt.rs crates/xdm/tests/patterns.rs crates/xpath-ir/src/xslt/mod.rs crates/xpath-ir/src/xslt/pattern.rs crates/xpath-ir/tests/comparisons_0666.rs crates/xpath-ir/tests/positional_patterns_0630.rs docs/techniques/template-rules.md
+resolved	xslt-30	§5.5.4	Errors in Patterns	https://www.w3.org/TR/xslt-30/#pattern-errors				crates/xdm/src/rt.rs crates/xdm/tests/pattern_errors.rs
+resolved	xslt-30	§5.6.1	Attribute Value Templates	https://www.w3.org/TR/xslt-30/#attribute-value-templates				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§5.6.2	Text Value Templates	https://www.w3.org/TR/xslt-30/#text-value-templates				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§5.7.1	Constructing Complex Content	https://www.w3.org/TR/xslt-30/#constructing-complex-content				crates/xdm/src/builder.rs crates/xdm/src/rt.rs crates/xdm/tests/builder_text_0600.rs crates/xdm/tests/late_attribute.rs crates/xdm/tests/namespace_conflicts.rs crates/xdm/tests/sequence.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§5.7.2	Constructing Simple Content	https://www.w3.org/TR/xslt-30/#constructing-simple-content				crates/xdm/src/builder.rs crates/xdm/src/rt.rs crates/xdm/tests/sequence.rs crates/xdm/tests/simple_content.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/streamed.rs
+resolved	xslt-30	§5.7.3	Namespace Fixup	https://www.w3.org/TR/xslt-30/#namespace-fixup				crates/xdm/src/builder.rs crates/xdm/src/rt.rs crates/xdm/tests/namespace_conflicts.rs crates/xdm/tests/namespace_fixup.rs
+resolved	xslt-30	§5.8	URI References	https://www.w3.org/TR/xslt-30/#uri-references				crates/xdm-generated/src/ir_vocabulary.rs crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§6.1	Defining Templates	https://www.w3.org/TR/xslt-30/#defining-templates				crates/xdm-generated/src/spec_codes.rs
+resolved	xslt-30	§6.4	Conflict Resolution for Template Rules	https://www.w3.org/TR/xslt-30/#conflict				crates/xdm/src/rt/catch.rs crates/xpath-ir/src/xslt/ir.rs crates/xpath-ir/tests/rule_dispatch_0645.rs
+resolved	xslt-30	§6.5	Default Priority for Template Rules	https://www.w3.org/TR/xslt-30/#default-priority				crates/xpath-ir/src/xslt/compile/streamable.rs crates/xpath-ir/src/xslt/pattern.rs crates/xpath-ir/tests/comparisons_0666.rs crates/xpath-ir/tests/rule_dispatch_0645.rs
+resolved	xslt-30	§6.6	Modes	https://www.w3.org/TR/xslt-30/#modes				crates/xdm/src/rt.rs crates/xdm/tests/on_no_match.rs crates/xpath-ir/src/xslt/mod.rs crates/xpath-ir/tests/rule_dispatch_0645.rs
+resolved	xslt-30	§6.6.1	Declaring Modes	https://www.w3.org/TR/xslt-30/#declaring-modes				crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§6.6.4	Streamable Templates	https://www.w3.org/TR/xslt-30/#streamable-templates				crates/xpath-ir/src/xslt/compile/streamable.rs
+resolved	xslt-30	§6.7	Built-in Template Rules	https://www.w3.org/TR/xslt-30/#built-in-rule				crates/xdm/src/rt.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/streamed.rs
+resolved	xslt-30	§6.7.2	Built-in Templates: Deep Copy	https://www.w3.org/TR/xslt-30/#built-in-templates-deep-copy				crates/xdm/src/rt.rs
+resolved	xslt-30	§6.7.3	Built-in Templates: Shallow Copy	https://www.w3.org/TR/xslt-30/#built-in-templates-shallow-copy				crates/xdm/src/rt.rs
+resolved	xslt-30	§6.8	Overriding Template Rules	https://www.w3.org/TR/xslt-30/#apply-imports				crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/mod.rs crates/xpath-ir/tests/rule_dispatch_0645.rs
+resolved	xslt-30	§8.3	Try/Catch	https://www.w3.org/TR/xslt-30/#try-catch				crates/xdm/src/rt/catch.rs crates/xpath-ir/src/xslt/compile.rs crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§8.4	Conditional Content Construction	https://www.w3.org/TR/xslt-30/#conditional-content-construction				crates/xdm/tests/conditional_content.rs
+resolved	xslt-30	§8.4.1	The xsl:where-populated instruction	https://www.w3.org/TR/xslt-30/#where-populated				crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs crates/xpath-ir/tests/output_state_0637.rs
+resolved	xslt-30	§8.4.2	The xsl:on-empty instruction	https://www.w3.org/TR/xslt-30/#on-empty				crates/xdm/src/rt.rs crates/xdm/tests/conditional_content.rs crates/xpath-ir/tests/output_state_0637.rs
+resolved	xslt-30	§8.4.3	The xsl:on-non-empty instruction	https://www.w3.org/TR/xslt-30/#on-non-empty				crates/xpath-ir/tests/output_state_0637.rs
+resolved	xslt-30	§8.4.4	Evaluating xsl:on-empty and xsl:on-non-empty Instructions	https://www.w3.org/TR/xslt-30/#evaluating-on-empty				crates/xdm/src/rt.rs crates/xdm/tests/conditional_content.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs
+resolved	xslt-30	§9.10	Setting Parameter Values	https://www.w3.org/TR/xslt-30/#with-param				crates/xdm/src/builder.rs
+resolved	xslt-30	§9.11	Circular Definitions	https://www.w3.org/TR/xslt-30/#circularity				crates/xpath-ir/src/ctx.rs
+resolved	xslt-30	§9.3	Values of Variables and Parameters	https://www.w3.org/TR/xslt-30/#variable-values				crates/xdm/src/arena.rs crates/xdm/src/builder.rs crates/xdm/src/rt.rs crates/xdm/tests/as_convert.rs crates/xpath-ir/src/xslt/exec.rs crates/xpath-ir/src/xslt/ir.rs docs/testing.md
+resolved	xslt-30	§9.4	Creating Implicit Document Nodes	https://www.w3.org/TR/xslt-30/#temporary-trees				crates/xpath-ir/src/xslt/exec.rs
+resolved	xslt-30	§9.5	Global Variables and Parameters	https://www.w3.org/TR/xslt-30/#global-variables				crates/xpath-ir/examples/xslt.rs crates/xpath-ir/tests/xslt_entry_0601.rs
+resolved	xslt-30	§9.6	Static Variables and Parameters	https://www.w3.org/TR/xslt-30/#static-params				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-30	§9.7	Static Expressions	https://www.w3.org/TR/xslt-30/#static-expression				crates/xpath-ir/src/xslt/compile.rs
+resolved	xslt-40	#array-construction	Array Construction	https://qt4cg.org/specifications/xslt-40/Overview.html#array-construction:~:text=Array%20Construction	3400bad273416152	//*[@id='array-construction']/ancestor::*[1]/*:a[2]	fb937f7f34c14d5c	crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xslt-40	#capturing-accumulators	Capturing Accumulators	https://qt4cg.org/specifications/xslt-40/Overview.html#capturing-accumulators:~:text=Capturing%20Accumulators	3400bad273416152	//*[@id='capturing-accumulators']/ancestor::*[1]/*:a[2]	ddd36131d489bcdf	crates/xdm-generated/src/spec_codes.rs
+resolved	xslt-40	#constructing-sequences	The xsl:sequence Instruction	https://qt4cg.org/specifications/xslt-40/Overview.html#constructing-sequences:~:text=The%20xsl%3Asequence%20Instruction	3400bad273416152	//*[@id='constructing-sequences']/ancestor::*[1]/*:a[2]	7587825d322497c0	crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xslt-40	#func-map-for-key	fn:map-for-key	https://qt4cg.org/specifications/xslt-40/Overview.html#func-map-for-key:~:text=fn%3Amap%2Dfor%2Dkey	3400bad273416152	//*[@id='func-map-for-key']/ancestor::*[1]/*:a[2]	a871b78fd1811aa0	crates/xdm-generated/src/spec_codes.rs
+resolved	xslt-40	#generating-cdata	Generating CDATA Sections	https://qt4cg.org/specifications/xslt-40/Overview.html#generating-cdata:~:text=Generating%20CDATA%20Sections	3400bad273416152	//*[@id='generating-cdata']/ancestor::*[1]/*:a[2]	e351768c88c62bbb	crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xslt-40	#multiple-schemas	Multiple Schemas	https://qt4cg.org/specifications/xslt-40/Overview.html#multiple-schemas:~:text=Multiple%20Schemas	3400bad273416152	//*[@id='multiple-schemas']/ancestor::*[1]/*:a[2]	417686f30fbe2b35	crates/xdm-generated/src/ir_vocabulary.rs
+resolved	xslt-40	#xsl-switch	Conditional Processing with xsl:switch	https://qt4cg.org/specifications/xslt-40/Overview.html#xsl-switch:~:text=Conditional%20Processing%20with%20xsl%3Aswitch	3400bad273416152	//*[@id='xsl-switch']/ancestor::*[1]/*:a[2]	975a3ae2e3a5fea6	crates/xdm-generated/src/ir_vocabulary.rs

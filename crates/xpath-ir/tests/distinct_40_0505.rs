@@ -1,5 +1,5 @@
 //! cl plan-0505 (decision 823): fn:distinct-values under 4.0 judged by
-//! F&O 4.0's equality (F&O 4.0 §2.2.5 fn:distinct-values: numbers by their
+//! F&O 4.0's equality (spec:fn-40#func-distinct-values “fn:distinct-values”: numbers by their
 //! exact decimal values, xs:hexBinary and xs:base64Binary mutually
 //! comparable, the collation applied), fn:duplicate-values with it, the CL
 //! engine the reference cell by cell; 3.1 unchanged. V1-V11 are cl

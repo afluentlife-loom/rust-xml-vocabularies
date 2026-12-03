@@ -165,7 +165,7 @@ fn html_versions() {
 
 #[test]
 fn xquery_codes_and_names() {
-    // XQuery 3.1 §3.18.2: a cast target that is no atomic type is XQST0052
+    // XQuery 3.1 §3.18.3: a cast target that is no atomic type is XQST0052
     // (XPath's XPST0051); xs:anySimpleType XPST0080
     err("'s' cast as xs:untyped", "XQST0052");
     err("3 cast as xs:doesNotExist", "XQST0052");

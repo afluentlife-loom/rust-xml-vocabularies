@@ -7,7 +7,7 @@
 //! Five hooks: a RESOLVER ([`Host::read`], [`Host::canonical`]) for the
 //! documents, entities and subsets the kernel has resolved to a location; a
 //! CLOCK ([`Host::now`], the current instant and the implicit timezone,
-//! which the kernel pins for a query — F&O 3.1 §9.7, F&O 3.1 §15.4; and
+//! which the kernel pins for a query — F&O 3.1 §15.3, §15.6; and
 //! [`Host::elapsed`], a monotonic reading for deadlines); an ENVIRONMENT
 //! ([`Host::var`]); and a RECURSION STRATEGY ([`Host::deep`], a body run
 //! with a parser-sized stack, and [`Host::descent_bound`], the depth past

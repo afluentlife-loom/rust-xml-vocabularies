@@ -56,7 +56,7 @@ pub fn filter<'d>(seq: &[Item<'d>], f: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResul
 /// every item of SEQ, or of one. `$predicate as fn(item(), xs:integer) as
 /// xs:boolean? := fn:boolean#1' (() its default, every-empty): called with
 /// the item and its position, a predicate of lower arity with as many of
-/// them as it takes (function coercion's lower arity, XPath 4.0 §3.4.4:
+/// them as it takes (function coercion's lower arity, spec:xpath-40#id-function-coercion “Function Coercion”:
 /// true#0, every-27); its xs:boolean? result () is false, an
 /// xs:untypedAtomic cast. Its type is checked at the call's conversion
 /// first, where 4.0 refuses a substantively disjoint one (plan-0099 S4).
@@ -112,7 +112,7 @@ pub fn for_each_pair<'d>(a: &[Item<'d>], b: &[Item<'d>], f: &[Item<'d>], cx: &Cx
     Ok(out)
 }
 
-/// fn:apply (F&O 3.1 §16.2.6): the array's members as the arguments;
+/// fn:apply (F&O 3.1 §16.2.7): the array's members as the arguments;
 /// FOAP0001 when their number is not the function's arity.
 pub fn apply<'d>(f: &[Item<'d>], args: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
     let arr = rt::array_arg(args, "fn:apply")?;
@@ -330,7 +330,7 @@ pub fn map_for_each<'d>(map: &[Item<'d>], f: &[Item<'d>], cx: &Cx<'_, 'd>) -> Xd
     Ok(out)
 }
 
-/// map:find (F&O 3.1 §17.1.11): every value KEY has in a map anywhere in
+/// map:find (F&O 3.1 §17.1.7): every value KEY has in a map anywhere in
 /// INPUT, searching maps' values and arrays' members, as an array.
 pub fn map_find<'d>(input: &[Item<'d>], key: &[Item<'d>]) -> XdmResult<Seq<'d>> {
     let k = crate::funcs::single_key(key, "map:find")?;
