@@ -99,6 +99,9 @@ impl DocSource for Fs {
 
 static FS: Fs = Fs;
 
+/// The causes of the notices the case's run gave (cl plan-0727).
+static NOTICED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
 /// A parameter a manifest row names (cl plan-0601 R2): its kind (`p' a
 /// stylesheet parameter, `s' a static one, `t' an initial template's or
 /// mode's, `u' a tunnel one), its name as the plan names it (`local', `Q{uri}local'), and the
@@ -297,6 +300,8 @@ fn one(stylesheet: &str, source: &str, inline: bool, template: Option<&str>, par
         return Ok(format!("{text}\n"));
     }
     let text = weft_xpath_ir::serfn::serialize_document_checked(&doc, &out.params)?;
+    let noticed = sheet.noticed(&out.notices);
+    *NOTICED.lock().expect("the notices") = noticed.into_iter().map(|n| n.cause).collect::<Vec<_>>().join(" ");
     Ok(format!("{text}\n"))
 }
 
@@ -394,6 +399,48 @@ fn judge(dir: &str, line: &str, seconds: u64) -> (String, String) {
     (v.to_string(), detail.replace(['\t', '\n'], " "))
 }
 
+/// Case I of DIR's manifest in a child process of its own, with a memory
+/// limit and a time limit: its (verdict, detail).
+fn run_child(me: &std::path::Path, dir: &str, i: usize, seconds: u64, manifest: &str) -> (String, String, String) {
+    let cmd = format!("ulimit -v 4000000; exec {} --one {} {} --seconds {}", me.display(), dir, i, seconds);
+    let mut child = std::process::Command::new("sh").arg("-c").arg(cmd).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().expect("a child");
+    let deadline = std::time::Instant::now() + Duration::from_secs(seconds + 10);
+    let status = loop {
+        if let Some(st) = child.try_wait().expect("a child's status") {
+            break Some(st);
+        }
+        if std::time::Instant::now() > deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            break None;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    let mut out = String::new();
+    if let Some(mut o) = child.stdout.take() {
+        use std::io::Read;
+        let _ = o.read_to_string(&mut out);
+    }
+    // a result's notices, after the verdict's detail (cl plan-0727)
+    let (out, noticed) = out.trim_end_matches('\n').rsplit_once('\u{1f}').map_or((out.trim_end_matches('\n').to_string(), String::new()), |(o, n)| (o.to_string(), n.to_string()));
+    let (v, d) = match (status, out.split_once('\t')) {
+        (Some(_), Some((v, d))) => (v.to_string(), d.to_string()),
+        (Some(st), None) => ("ERR-DIFF".to_string(), format!("the child died: {st}")),
+        (None, _) => ("ERR-DIFF".to_string(), "TIMEOUT the child was killed".to_string()),
+    };
+    // a child that died where the engine raised is still both
+    // raising, at no code of its own (cl plan-0637)
+    let died_raising = v == "ERR-DIFF" && d.starts_with("the child died") && manifest.lines().nth(i).is_some_and(|l| l.split('\t').nth(5) == Some("error"));
+    let (v, d) = if died_raising {
+        let module = manifest.lines().nth(i).and_then(|l| l.split('\t').nth(2)).unwrap_or("");
+        let answer = std::fs::read_to_string(format!("{dir}/expected/{module}.txt")).unwrap_or_default();
+        ("ERR-CODE".to_string(), code_detail("DIED", &oracle_code(&answer)))
+    } else {
+        (v, d)
+    };
+    (v, d, noticed)
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     std::env::set_var("XDM_CURRENT_DATETIME", "2026-01-01T12:34:56Z");
@@ -407,7 +454,7 @@ fn main() {
         let manifest = std::fs::read_to_string(format!("{dir}/manifest.tsv")).expect("the manifest");
         let line = manifest.lines().nth(n).expect("the row");
         let (v, d) = judge(dir, line, seconds);
-        println!("{v}\t{d}");
+        println!("{v}\t{d}\u{1f}{}", NOTICED.lock().expect("the notices"));
         std::process::exit(0);
     }
     // the directory defaults to $XSLT_ENGINE_ANSWERS, the name its frozen
@@ -449,58 +496,42 @@ fn main() {
     // each case in a child process of its own, with a memory limit and a
     // time limit: a runaway case cannot take the run with it
     let next = std::sync::atomic::AtomicUsize::new(0);
-    let results: std::sync::Mutex<Vec<(usize, String, String)>> = std::sync::Mutex::new(Vec::new());
+    let results: std::sync::Mutex<Vec<(usize, String, String, String)>> = std::sync::Mutex::new(Vec::new());
     std::thread::scope(|s| {
         for _ in 0..jobs {
             s.spawn(|| loop {
                 let k = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                 let Some((i, _, _)) = rows.get(k) else { break };
-                let cmd = format!("ulimit -v 4000000; exec {} --one {} {} --seconds {}", me.display(), dir, i, seconds);
-                let mut child = std::process::Command::new("sh").arg("-c").arg(cmd).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().expect("a child");
-                let deadline = std::time::Instant::now() + Duration::from_secs(seconds + 10);
-                let status = loop {
-                    if let Some(st) = child.try_wait().expect("a child's status") {
-                        break Some(st);
-                    }
-                    if std::time::Instant::now() > deadline {
-                        let _ = child.kill();
-                        let _ = child.wait();
-                        break None;
-                    }
-                    std::thread::sleep(Duration::from_millis(5));
-                };
-                let mut out = String::new();
-                if let Some(mut o) = child.stdout.take() {
-                    use std::io::Read;
-                    let _ = o.read_to_string(&mut out);
-                }
-                let (v, d) = match (status, out.trim_end_matches('\n').split_once('\t')) {
-                    (Some(_), Some((v, d))) => (v.to_string(), d.to_string()),
-                    (Some(st), None) => ("ERR-DIFF".to_string(), format!("the child died: {st}")),
-                    (None, _) => ("ERR-DIFF".to_string(), "TIMEOUT the child was killed".to_string()),
-                };
-                // a child that died where the engine raised is still both
-                // raising, at no code of its own (cl plan-0637)
-                let died_raising = v == "ERR-DIFF" && d.starts_with("the child died") && manifest.lines().nth(*i).is_some_and(|l| l.split('\t').nth(5) == Some("error"));
-                let (v, d) = if died_raising {
-                    let module = manifest.lines().nth(*i).and_then(|l| l.split('\t').nth(2)).unwrap_or("");
-                    let answer = std::fs::read_to_string(format!("{dir}/expected/{module}.txt")).unwrap_or_default();
-                    ("ERR-CODE".to_string(), code_detail("DIED", &oracle_code(&answer)))
-                } else {
-                    (v, d)
-                };
-                results.lock().expect("the results").push((*i, v, d));
+                let (v, d, noticed) = run_child(&me, &dir, *i, seconds, &manifest);
+                results.lock().expect("the results").push((*i, v, d, noticed));
             });
         }
     });
     let mut results = results.into_inner().expect("the results");
     results.sort_by_key(|r| r.0);
+    // a case that timed out among JOBS others runs AGAIN, alone, before it
+    // counts as a timeout, and that run is its verdict; its time is printed
+    // (cl plan-0729 item 5: catalog-007 ran 19.8 s alone and timed out at
+    // 20 s under four jobs)
+    for r in results.iter_mut().filter(|r| r.2.starts_with("TIMEOUT")) {
+        let t0 = std::time::Instant::now();
+        let (v, d, noticed) = run_child(&me, &dir, r.0, seconds, &manifest);
+        let case = manifest.lines().nth(r.0).and_then(|l| l.split('\t').next()).unwrap_or("");
+        println!("re-run alone after a timeout: {case}: {v} in {:.1}s", t0.elapsed().as_secs_f64());
+        r.1 = v;
+        r.2 = d;
+        r.3 = noticed;
+    }
     let mut tally: BTreeMap<String, [usize; 7]> = BTreeMap::new();
     let mut total = [0usize; 7];
     let mut aot_total = [0usize; 7];
     let mut verdicts = String::new();
     let mut notyet: BTreeMap<String, usize> = BTreeMap::new();
-    for ((_, set, case), (_, v, detail)) in rows.iter().zip(&results) {
+    let mut notices = String::new();
+    for ((_, set, case), (_, v, detail, noticed)) in rows.iter().zip(&results) {
+        if !noticed.is_empty() {
+            notices.push_str(&format!("{set}\t{case}\t{v}\t{noticed}\n"));
+        }
         let k = ["SAME", "DIFF", "ERR-SAME", "ERR-DIFF", "NOTYET", "ERR-CODE", "REFUSED"].iter().position(|x| x == v).unwrap_or(3);
         tally.entry(set.clone()).or_default()[k] += 1;
         total[k] += 1;
@@ -531,6 +562,10 @@ fn main() {
     ny.sort_by(|a, b| b.1.cmp(&a.1));
     for (k, c) in ny.iter().take(25) {
         println!("  notyet {c:5} {k}");
+    }
+    // every case whose result came with a conformance notice, and the causes
+    if let Some(p) = opt("--notices") {
+        std::fs::write(p, notices).expect("a writable notices file");
     }
     if let Some(p) = opt("--verdicts") {
         std::fs::write(p, verdicts).expect("a writable verdicts file");

@@ -116,6 +116,7 @@ struct Queue {
     scope: Vec<(bool, bool)>,
     /// The nodes so far, but the document node.
     nodes: u64,
+    unparsed: Option<Rc<[xdm::dtd::UnparsedEntity]>>,
 }
 
 impl Queue {
@@ -128,6 +129,10 @@ impl Queue {
 }
 
 impl Events for Queue {
+    fn unparsed(&mut self, entities: &Rc<[xdm::dtd::UnparsedEntity]>) {
+        self.unparsed = Some(Rc::clone(entities));
+    }
+
     fn start(&mut self, s: Start<'_>) -> XdmResult<()> {
         if !self.rules.is_empty() {
             let space = s.attributes.iter().find(|a| a.name.namespace.as_deref() == Some(crate::plan::XML_NS) && &*a.name.local == "space");
@@ -223,34 +228,49 @@ impl<'h> Cursor<'h> {
                 }
                 return Ok(Some(e));
             }
-            let Some(mut feed) = self.feed.take() else {
+            if self.feed.is_none() {
                 // a document has one element and no text beside it
                 // (Dyn::document_at's rule)
                 if !std::mem::replace(&mut self.ended, true) && self.top != (1, 0) {
                     return Err(self.unreadable("not a well-formed document"));
                 }
                 return Ok(None);
-            };
-            let n = loop {
-                match self.input.read(&mut self.buf) {
-                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-                    r => break r.map_err(|e| self.unreadable(e))?,
-                }
-            };
-            let wrap = |e: XdmError| crate::ctx::unless_quota(e, |e| XdmError::new("FODC0002", format!("{}: {e}", self.base)));
-            // the DTD's external entities are the document source's
-            let docs = self.docs;
-            let buf = &self.buf[..n];
-            let read = || if n == 0 { feed.finish().map(Ok) } else { feed.push(buf).map(|()| Err(feed)) };
-            let read = match docs {
-                Some(docs) => xdm::dtd::with_loader(&|u| docs.entity(u), read),
-                None => read(),
-            };
-            match read.map_err(wrap)? {
-                Ok(rest) => self.rest = rest,
-                Err(feed) => self.feed = Some(feed),
             }
+            self.more()?;
         }
+    }
+
+    /// The input's next bytes read.
+    fn more(&mut self) -> R {
+        let Some(mut feed) = self.feed.take() else { return Ok(()) };
+        let n = loop {
+            match self.input.read(&mut self.buf) {
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                r => break r.map_err(|e| self.unreadable(e))?,
+            }
+        };
+        let wrap = |e: XdmError| crate::ctx::unless_quota(e, |e| XdmError::new("FODC0002", format!("{}: {e}", self.base)));
+        // the DTD's external entities are the document source's
+        let docs = self.docs;
+        let buf = &self.buf[..n];
+        let read = || if n == 0 { feed.finish().map(Ok) } else { feed.push(buf).map(|()| Err(feed)) };
+        let read = match docs {
+            Some(docs) => xdm::dtd::with_loader(&|u| docs.entity(u), read),
+            None => read(),
+        };
+        match read.map_err(wrap)? {
+            Ok(rest) => self.rest = rest,
+            Err(feed) => self.feed = Some(feed),
+        }
+        Ok(())
+    }
+
+    /// The document node, what is declared before its first child known.
+    fn document<'s>(&mut self, arena: &'s TreeArena) -> XdmResult<NodeRef<'s>> {
+        while self.feed.as_ref().is_some_and(|f| f.events().events.is_empty()) {
+            self.more()?;
+        }
+        self.skeleton(0, arena)
     }
 
     /// Everything to the end of the element open at LEVEL (0: the document).
@@ -270,6 +290,9 @@ impl<'h> Cursor<'h> {
     /// The trees' maker, the first N open elements' starts given to it.
     fn begin(&self, n: usize) -> XdmResult<TreeEvents> {
         let mut t = TreeEvents::new();
+        if let Some(u) = &self.feed.as_ref().map_or(&self.rest, Feed::events).unparsed {
+            t.unparsed(u);
+        }
         for tag in &self.open[..n] {
             t.place(self.order, tag.place);
             start(&mut t, tag)?;
@@ -278,7 +301,11 @@ impl<'h> Cursor<'h> {
     }
 
     fn lend<'s>(&self, t: TreeEvents, index: usize, arena: &'s TreeArena) -> NodeRef<'s> {
-        arena.alloc(t.document(Some(&self.base))).node_ref(index)
+        let mut doc = t.document(Some(&self.base));
+        if let Some(d) = Rc::get_mut(&mut doc) {
+            d.document_uri = Some(self.base.clone());
+        }
+        arena.alloc(doc).node_ref(index)
     }
 
     /// The element open at LEVEL (0: the document node), its content not in
@@ -1513,7 +1540,7 @@ fn still_instr(i: &Instr) -> bool {
         Instr::ApplyImports { .. } | Instr::NextMatch { .. } => false,
         Instr::Number(n) => n.value.as_ref().is_some_and(still),
         Instr::Message { select, body: b, terminate, code: c } => opt(select) && body(b) && avt(terminate) && code(c),
-        Instr::ResultDocument { href, format, attrs, body: b } => oavt(href) && oavt(format) && attrs.iter().all(|(_, a)| avt(a)) && body(b),
+        Instr::ResultDocument { href, format, attrs, body: b, .. } => oavt(href) && oavt(format) && attrs.iter().all(|(_, a)| avt(a)) && body(b),
         Instr::Try { body: b, catches } => body(b) && catches.iter().all(|(_, c)| body(c)),
         Instr::NextIteration { params: p } => params(p),
         Instr::Break { select, body: b } => opt(select) && body(b),
@@ -1635,8 +1662,11 @@ fn consume(i: &Instr, at: At, cur: &mut Cursor<'_>, cx: &Cx<'_, '_>, out: &mut B
             out.end_element();
             Ok(())
         }
-        Instr::Element { name, namespace, ns, sets, body, .. } if still_avt(name) && namespace.as_ref().is_none_or(still_avt) => {
+        Instr::Element { name, namespace, ns, sets, body, inherit } if still_avt(name) && namespace.as_ref().is_none_or(still_avt) => {
             out.start_element(exec::element_name(name, namespace, ns, cx)?);
+            if !inherit {
+                out.not_inherited();
+            }
             exec::apply_sets(sets, cx, out, 0)?;
             constructor(body, at, cur, cx, out)?;
             out.end_element();
@@ -1644,14 +1674,14 @@ fn consume(i: &Instr, at: At, cur: &mut Cursor<'_>, cx: &Cx<'_, '_>, out: &mut B
         }
         Instr::Copy { select: None, body, copy_namespaces, sets } => match cx.focus.item.as_ref() {
             Some(Item::Node(n)) if n.kind() == NodeKind::Element => {
-                rt::copy_shallow(out, *n, *copy_namespaces);
+                exec::start_copy(out, *n, *copy_namespaces);
                 exec::apply_sets(sets, cx, out, 0)?;
                 constructor(body, at, cur, cx, out)?;
                 out.end_element();
                 Ok(())
             }
             Some(Item::Node(n)) if n.kind() == NodeKind::Document => {
-                let opened = out.start_document();
+                let opened = out.start_document_of(*n);
                 out.begin_document_content();
                 constructor(body, at, cur, cx, out)?;
                 out.end_document_content();
@@ -1991,7 +2021,7 @@ enum Looping<'b> {
     Each(&'b [Instr]),
     /// xsl:copy of the one node selected: its body, whether its namespaces go
     /// with it, the attribute sets it uses.
-    Copy(&'b [Instr], bool, &'b [String]),
+    Copy(&'b [Instr], super::ir::CopyNs, &'b [String]),
     /// The best rule of a mode, its parameters the last State::carried; and
     /// how many items are before the first (a built-in rule's are the
     /// attributes and the children, one sequence: XSLT 3.0 §6.7).
@@ -2013,7 +2043,7 @@ impl Loop<'_, '_, '_> {
         match self.what {
             Looping::Each(body) => exec::run(body, &cx.with_focus(focus), self.out)?,
             Looping::Copy(body, namespaces, sets) => {
-                rt::copy_shallow(self.out, node, *namespaces);
+                exec::start_copy(self.out, node, *namespaces);
                 let cx = cx.with_focus(focus);
                 exec::apply_sets(sets, &cx, self.out, 0)?;
                 exec::run(body, &cx, self.out)?;
@@ -2059,7 +2089,7 @@ impl EachNode for Loop<'_, '_, '_> {
                     Found::Element(level) => {
                         let node = cur.skeleton(level, a)?;
                         let cx = cx.with_focus(Focus { item: Some(Item::Node(node)), position: 1, size: 1 });
-                        rt::copy_shallow(self.out, node, *namespaces);
+                        exec::start_copy(self.out, node, *namespaces);
                         exec::apply_sets(sets, &cx, self.out, 0)?;
                         constructor(body, At { level }, cur, &cx, self.out)?;
                         self.out.end_element();
@@ -2400,7 +2430,7 @@ pub fn source_document(input: Box<dyn Read>, uri: &str, body: &[Instr], cx: &Cx<
     let d = cx.dynx();
     let mut cur = Cursor::new(input, uri, &*exec::sheet(d)?, d.docs);
     d.xsl.streamed.borrow_mut().documents += 1;
-    let node = cur.skeleton(0, arena(d)?)?;
+    let node = cur.document(arena(d)?)?;
     constructor(body, At { level: 0 }, &mut cur, &cx.with_focus(Focus::of_node(node)), out)?;
     // a document is well-formed to its end, whatever of it was asked for
     cur.finish(0)
@@ -2411,7 +2441,7 @@ pub fn principal<'d>(mode: usize, input: Box<dyn Read>, uri: &str, params: &[(St
     let d = cx.dynx();
     let mut cur = Cursor::new(input, uri, &*exec::sheet(d)?, d.docs);
     d.xsl.streamed.borrow_mut().documents += 1;
-    let node = cur.skeleton(0, arena(d)?)?;
+    let node = cur.document(arena(d)?)?;
     rule(mode, 0, None, params, tunnel, At { level: 0 }, &mut cur, &cx.with_focus(Focus::of_node(node)), out)?;
     cur.finish(0)
 }

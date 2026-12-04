@@ -550,23 +550,66 @@ fn in_encoding(out: String, p: &Params) -> String {
 /// to its open elements ([`Builder::drain`]). Where the parameters need the
 /// whole tree — `indent' does, and so the html method's default — nothing is
 /// let go and the text is one part, at the end.
+///
+/// With [`InParts::with_events`] the same drain gives an
+/// [`xdm::events::EventSink`] the result's structure as it is let go (cl
+/// plan-0730): the serializer one consumer of the drain, the events another
+/// ([`xdm::events::Tee`]); where the text is held to the end, so are the
+/// events. [`InParts::events_only`] serializes nothing, and so holds nothing
+/// to the end. Its [`xdm::events::Complete`] for the principal result comes
+/// after the last part was given; its [`xdm::events::Progress`], where asked
+/// for, as each part is.
 pub struct InParts<'s> {
     params: Params,
     /// The method is XSLT 3.0 §26's default, which the result's first element
     /// or text chooses.
     by_default: bool,
     writer: Option<xdm::serialize::Writer>,
-    sink: Box<dyn FnMut(&str) -> XdmResult<()> + 's>,
+    sink: Option<Box<dyn FnMut(&str) -> XdmResult<()> + 's>>,
     begun: bool,
+    events: Option<xdm::events::Events>,
+    /// The bytes given.
+    given: u64,
+    /// Progress: every so many input bytes, the input's count, the next
+    /// threshold.
+    progress: Option<(u64, std::rc::Rc<std::cell::Cell<u64>>, u64)>,
 }
 
 impl<'s> InParts<'s> {
     pub fn new(params: Params, by_default: bool, sink: impl FnMut(&str) -> XdmResult<()> + 's) -> InParts<'s> {
-        InParts { params, by_default, writer: None, sink: Box::new(sink), begun: false }
+        InParts { params, by_default, writer: None, sink: Some(Box::new(sink)), begun: false, events: None, given: 0, progress: None }
+    }
+
+    /// A result given as events alone: nothing serialized, nothing held to
+    /// the end.
+    pub fn events_only(params: Params, by_default: bool, events: Box<dyn xdm::events::EventSink>) -> InParts<'s> {
+        InParts { params, by_default, writer: None, sink: None, begun: false, events: Some(xdm::events::Events::new(events)), given: 0, progress: None }
+    }
+
+    /// The same parts given as events too.
+    pub fn with_events(mut self, events: Box<dyn xdm::events::EventSink>) -> InParts<'s> {
+        self.events = Some(xdm::events::Events::new(events));
+        self
+    }
+
+    /// A progress event every EVERY bytes of the input INPUT counts (each
+    /// part looks; off unless set).
+    pub fn with_progress(mut self, every: u64, input: std::rc::Rc<std::cell::Cell<u64>>) -> InParts<'s> {
+        self.progress = Some((every.max(1), input, every.max(1)));
+        self
+    }
+
+    /// The event sink, for an event the drain does not make (a secondary
+    /// result's completion).
+    pub fn events(&mut self) -> Option<&mut xdm::events::Events> {
+        self.events.as_mut()
     }
 
     /// Can these parameters be written in parts?
     pub fn streams(&self) -> bool {
+        if self.sink.is_none() {
+            return true;
+        }
         // SEPM0004 (a document type declaration, or standalone, for a result
         // that is no document) is answered before any of it is written
         let whole = self.params.method == "xml" && (self.params.doctype_system.is_some() || self.params.standalone.is_some());
@@ -575,7 +618,7 @@ impl<'s> InParts<'s> {
 
     /// Has any of it been given?
     pub fn begun(&self) -> bool {
-        self.writer.is_some()
+        self.writer.is_some() || self.sink.is_none() && self.events.as_ref().is_some_and(|e| e.count > 0)
     }
 
     /// The parameters, where an instruction gave the result its own: until
@@ -588,6 +631,17 @@ impl<'s> InParts<'s> {
 
     /// What B has finished, written and let go of.
     pub fn part(&mut self, b: &mut Builder) -> XdmResult<()> {
+        if self.sink.is_none() {
+            self.choose(b);
+            if let Some(e) = &mut self.events {
+                if b.first_content().is_some() || e.count > 0 {
+                    e.begin();
+                    b.drain(e);
+                }
+            }
+            self.progressed(false);
+            return Ok(());
+        }
         if self.writer.is_none() {
             // the first element or text is what the method is chosen by
             let Some(first) = b.first_content() else { return Ok(()) };
@@ -602,9 +656,42 @@ impl<'s> InParts<'s> {
             self.writer = Some(xdm::serialize::Writer::new(kernel_params(&self.params), Some(Box::new(move |n| doctype(n, &p)))));
         }
         let w = self.writer.as_mut().expect("made");
-        b.drain(w);
+        match &mut self.events {
+            Some(e) => {
+                e.begin();
+                b.drain(&mut xdm::events::Tee(w, e));
+            }
+            None => b.drain(w),
+        }
         let text = w.take();
-        self.give(text)
+        self.give(text)?;
+        self.progressed(false);
+        Ok(())
+    }
+
+    /// The method XSLT 3.0 §26 chooses by the result's first element or text, once
+    /// it is made (the events' completion names it).
+    fn choose(&mut self, b: &Builder) {
+        if self.by_default {
+            if let Some(first) = b.first_content() {
+                self.params.method = first.to_string();
+                self.by_default = false;
+            }
+        }
+    }
+
+    /// A progress event, where one is asked for and due (FINAL: the last,
+    /// whatever the threshold).
+    fn progressed(&mut self, last: bool) {
+        let (Some((every, input, next)), Some(e)) = (&mut self.progress, &mut self.events) else { return };
+        let read = input.get();
+        if read >= *next || last {
+            while *next <= read {
+                *next += *every;
+            }
+            let p = xdm::events::Progress { input_bytes: read, output_events: e.count, output_bytes: self.given };
+            e.sink().progress(&p);
+        }
     }
 
     fn give(&mut self, text: String) -> XdmResult<()> {
@@ -624,16 +711,31 @@ impl<'s> InParts<'s> {
                 }
             }
         }
-        (self.sink)(&text)
+        self.given += text.len() as u64;
+        match &mut self.sink {
+            Some(s) => s(&text),
+            None => Ok(()),
+        }
     }
 
-    /// The result ended: what is left of B written.
+    /// The result ended: what is left of B written; then, to the events, the
+    /// document's end and the principal result's completion.
     pub fn finish(mut self, b: Builder) -> XdmResult<()> {
         match self.writer.take() {
             Some(mut w) => {
-                b.drain_all(&mut w)?;
+                match &mut self.events {
+                    Some(e) => b.drain_all(&mut xdm::events::Tee(&mut w, e))?,
+                    None => b.drain_all(&mut w)?,
+                }
                 let text = w.take();
-                self.give(text)
+                self.give(text)?;
+            }
+            None if self.sink.is_none() => {
+                self.choose(&b);
+                if let Some(e) = &mut self.events {
+                    e.begin();
+                    b.drain_all(e)?;
+                }
             }
             None => {
                 b.check()?;
@@ -642,9 +744,31 @@ impl<'s> InParts<'s> {
                     self.params.method = xdm::builder::default_method(&doc).to_string();
                 }
                 let text = serialize_checked(&doc, &self.params)?;
-                (self.sink)(&text)
+                // held to the end: the events the tree is, then its text
+                if let Some(e) = &mut self.events {
+                    e.begin();
+                    xdm::events::Drain::whole(e, doc.root_ref());
+                }
+                if self.sink.is_some() {
+                    let s = text;
+                    self.given += s.len() as u64;
+                    (self.sink.as_mut().expect("there"))(&s)?;
+                }
             }
         }
+        self.progressed(true);
+        if let Some(e) = &mut self.events {
+            e.finish();
+            let c = xdm::events::Complete {
+                href: String::new(),
+                output: None,
+                method: self.params.method.clone(),
+                events: e.count,
+                bytes: self.sink.is_some().then_some(self.given),
+            };
+            e.sink().complete(&c);
+        }
+        Ok(())
     }
 }
 
@@ -717,7 +841,31 @@ fn serialize_checked(doc: &std::rc::Rc<xdm::tree::Document>, p: &Params) -> XdmR
         }
     }
     let out = with_doctype(out, doc, p);
+    notice_serialization(doc, p, &out);
     Ok(if p.xslt && p.byte_order_mark { format!("\u{feff}{out}") } else { out })
+}
+
+/// What P asks of a result tree's serialization and does not get (cl
+/// plan-0727): said of this result, never done to it.
+fn notice_serialization(doc: &std::rc::Rc<xdm::tree::Document>, p: &Params, out: &str) {
+    use xdm::notice::{met, DOCTYPE_QUOTE, HTML5_PREFIXES, ITEMS_AS_TREE, NORMALIZATION_FORM};
+    if p.normalization_form.as_deref().is_some_and(|f| !f.eq_ignore_ascii_case("none")) && !out.is_ascii() && xdm::unicode::nfc(out) != out {
+        met(NORMALIZATION_FORM);
+    }
+    if p.method == "json" && doc.root_ref().children().any(|c| c.kind() == NodeKind::Element) {
+        met(ITEMS_AS_TREE);
+    }
+    if p.doctype_system.as_deref().is_some_and(|s| s.contains('"')) {
+        met(DOCTYPE_QUOTE);
+    }
+    if matches!(p.method.as_str(), "html" | "xhtml") && p.html_version.is_none_or(|v| v >= 5.0) {
+        const OWN: &[&str] = &["http://www.w3.org/1999/xhtml", "http://www.w3.org/2000/svg", "http://www.w3.org/1998/Math/MathML"];
+        let root = doc.root_ref().children().find(|c| c.kind() == NodeKind::Element);
+        let prefixed = |n: NodeRef<'_>| n.kind() == NodeKind::Element && n.name().is_some_and(|q| q.prefix.as_deref().is_some_and(|x| !x.is_empty()) && q.namespace.as_deref().is_some_and(|u| OWN.contains(&u)));
+        if root.is_some_and(|r| prefixed(r) || r.descendants().into_iter().any(prefixed)) {
+            met(HTML5_PREFIXES);
+        }
+    }
 }
 
 /// A result tree serialized with P (plan-0039: an XSLT principal or

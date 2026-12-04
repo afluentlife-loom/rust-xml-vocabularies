@@ -114,3 +114,50 @@ fn a_streamed_source_is_answered_before_it_has_ended() {
     assert_eq!(all, format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?><r>{}<j>2</j></r>\n", "<j>1</j>".repeat(40_000)));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// cl plan-0727 (decision 1247): a conformance notice is a line on stderr
+/// with a fixed beginning, and nothing else of the command changes;
+/// --no-notices drops it, --strict-conformance is an error in its place.
+#[test]
+fn xslt_conformance_notices_on_stderr() {
+    let dir = std::env::temp_dir().join(format!("weft-notices-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = |name: &str, body: &str| {
+        let p = dir.join(name);
+        std::fs::write(&p, format!(r#"<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0"><xsl:output method="text"/><xsl:template name="xsl:initial-template">{body}</xsl:template></xsl:stylesheet>"#)).unwrap();
+        p.to_str().unwrap().to_string()
+    };
+    let met = file("met.xsl", r#"<xsl:variable name="d"><a/></xsl:variable><xsl:value-of select="exists(base-uri($d/a/namespace::*[1]))"/><xsl:value-of select="()" _xpath-default-namespace="{''}"/>"#);
+    let clean = file("clean.xsl", r#"<xsl:number value="3"/>"#);
+    let (code, out, err) = run(&["xslt", &met], None);
+    assert_eq!((code, out.as_str()), (0, "true\n"));
+    let lines: Vec<&str> = err.lines().collect();
+    assert_eq!(lines.len(), 2, "{err}");
+    let begins = |l: &str, cause: &str, spec: &str| l.starts_with(&format!("{}: conformance notice {cause} ({spec}) at file://", bin_name())) && l.contains("met.xsl#/xsl:stylesheet/");
+    assert!(begins(lines[0], "shadow-standard-attribute", "XSLT 3.0 \u{a7}3.13.2"), "{}", lines[0]);
+    assert!(begins(lines[1], "namespace-node-base-uri", "F&O 3.1 \u{a7}2.5"), "{}", lines[1]);
+    assert_eq!(run(&["xslt", "--no-notices", &met], None), (0, "true\n".into(), String::new()));
+    // strict: no result, the code of its own namespace, exit 1
+    let (code, out, err) = run(&["xslt", "--strict-conformance", &met], None);
+    assert_eq!((code, out.as_str()), (1, ""));
+    assert!(err.starts_with("Q{urn:cl-xml-vocabularies:conformance}NONCONFORMING conformance notice shadow-standard-attribute "), "{err}");
+    // … where only the run meets it, too
+    let at_run = file("run.xsl", r#"<xsl:variable name="d"><a/></xsl:variable><xsl:value-of select="exists(base-uri($d/a/namespace::*[1]))"/>"#);
+    let (code, out, err) = run(&["xslt", "--strict-conformance", &at_run], None);
+    assert_eq!((code, out.as_str()), (1, ""));
+    assert!(err.contains("namespace-node-base-uri"), "{err}");
+    for args in [&["xslt", clean.as_str()][..], &["xslt", "--strict-conformance", &clean], &["xslt", "--no-notices", &clean]] {
+        assert_eq!(run(args, None), (0, "3\n".into(), String::new()), "{args:?}");
+    }
+    // the specification's own errors are raised with any of them (decision
+    // 1255): there is no lenient mode
+    let odd = file("odd.xsl", r#"<xsl:value-of select="3" odd=""/>"#);
+    for args in [&["xslt", odd.as_str()][..], &["xslt", "--strict-conformance", &odd], &["xslt", "--no-notices", &odd]] {
+        let (code, out, err) = run(args, None);
+        assert_eq!((code, out.as_str()), (1, ""), "{args:?}");
+        assert!(err.starts_with("XTSE0090 the attribute odd on xsl:value-of (XSLT 3.0 \u{a7}3.2), at file://") && err.trim_end().ends_with("odd.xsl#/xsl:stylesheet/xsl:template[1]/xsl:value-of[1]"), "{err}");
+    }
+    // one or the other
+    assert_eq!(run(&["xslt", "--no-notices", "--strict-conformance", &clean], None).0, 2);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

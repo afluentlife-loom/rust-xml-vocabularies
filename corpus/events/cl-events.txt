@@ -1,0 +1,470 @@
+# The CL engine's result events over corpus/events (cl plan-0730): GENERATED
+# by tools/event-differential.sh from the CL tree; regenerate, never edit.
+== e01-shallow-copy
+SD
+PI head "pi"
+C "top comment"
+SE {}cat  [x=urn:x]
+A {}n  "N"
+T "\n  "
+SE {}item  []
+A {}id  "i1"
+A {urn:x}k x "a"
+SE {}name  []
+T "one"
+EE {}name
+SE {}note  []
+T "first & "
+SE {}b  []
+T "bold"
+EE {}b
+T " tail"
+EE {}note
+EE {}item
+T "\n  "
+SE {}item  []
+A {}id  "i2"
+A {}flag  "1"
+SE {}name  []
+T "two"
+EE {}name
+C "c2"
+SE {}note  []
+EE {}note
+EE {}item
+T "\n  "
+SE {urn:x}item x []
+A {}id  "i3"
+SE {}name  []
+T "three"
+EE {}name
+PI p "q"
+EE {urn:x}item
+T "\n  "
+SE {}item  []
+A {}id  "i4"
+A {}flag  "1"
+SE {}name  []
+T "four"
+EE {}name
+SE {}note  []
+T "x<y>z"
+EE {}note
+EE {}item
+T "\n  "
+SE {}item  []
+A {}id  "i5"
+SE {}name  []
+T "five"
+EE {}name
+EE {}item
+T "\n"
+EE {}cat
+ED
+-- complete
+COMPLETE "" xml
+== e02-records
+SD
+SE {urn:out}out  [=urn:out q=urn:q x=urn:x]
+SE {}rec  [=]
+A {}id  "i1"
+A {urn:q}n q "item"
+T "one"
+EE {}rec
+SE {}bare  [=]
+EE {}bare
+SE {}rec  [=]
+A {}id  "i2"
+A {urn:q}n q "item"
+T "two"
+EE {}rec
+SE {}bare  [=]
+EE {}bare
+SE {}rec  [=]
+A {}id  "i3"
+A {urn:q}n q "item"
+T "three"
+EE {}rec
+SE {}bare  [=]
+EE {}bare
+SE {}rec  [=]
+A {}id  "i4"
+A {urn:q}n q "item"
+T "four"
+EE {}rec
+SE {}bare  [=]
+EE {}bare
+SE {}rec  [=]
+A {}id  "i5"
+A {urn:q}n q "item"
+T "five"
+EE {}rec
+SE {}bare  [=]
+EE {}bare
+EE {urn:out}out
+ED
+-- complete
+COMPLETE "" xml
+== e03-text-runs
+SD
+SE {}t  [x=urn:x]
+T "abci1-i2-1i3-i4-1i5-end"
+EE {}t
+ED
+-- complete
+COMPLETE "" xml
+== e04-try
+SD
+SE {}out  [x=urn:x]
+SE {}r  []
+T "i1"
+EE {}r
+SE {}caught  []
+A {}id  "i2"
+EE {}caught
+SE {}r  []
+T "i3"
+EE {}r
+SE {}caught  []
+A {}id  "i4"
+EE {}caught
+SE {}r  []
+T "i5"
+EE {}r
+EE {}out
+ED
+-- complete
+COMPLETE "" xml
+== e05-conditional
+SD
+SE {}out  [x=urn:x]
+SE {}e  []
+T "k"
+EE {}e
+SE {}w  []
+T "i2"
+EE {}w
+SE {}e  []
+SE {}none  []
+EE {}none
+EE {}e
+SE {}e  []
+SE {}none  []
+EE {}none
+EE {}e
+SE {}w  []
+T "i4"
+EE {}w
+SE {}e  []
+SE {}none  []
+EE {}none
+EE {}e
+SE {}e  []
+SE {}none  []
+EE {}none
+EE {}e
+EE {}out
+ED
+-- complete
+COMPLETE "" xml
+== e06-result-documents
+SD
+SE {}out  [x=urn:x]
+SE {}r  []
+T "i1"
+EE {}r
+SE {}r  []
+T "i2"
+EE {}r
+SE {}r  []
+T "i3"
+EE {}r
+SE {}r  []
+T "i4"
+EE {}r
+SE {}r  []
+T "i5"
+EE {}r
+EE {}out
+ED
+-- complete
+COMPLETE side-i2.xml xml 6
+COMPLETE side-i4.xml xml 6
+COMPLETE "" xml
+-- secondary side-i2.xml
+SD
+SE {}side  [x=urn:x]
+A {}id  "i2"
+C "s"
+EE {}side
+ED
+-- secondary side-i4.xml
+SD
+SE {}side  [x=urn:x]
+A {}id  "i4"
+C "s"
+EE {}side
+ED
+== e07-copy-of
+SD
+SE {}out  [x=urn:x]
+SE {}item  []
+A {}id  "i1"
+A {urn:x}k x "a"
+SE {}name  []
+T "one"
+EE {}name
+SE {}note  []
+T "first & "
+SE {}b  []
+T "bold"
+EE {}b
+T " tail"
+EE {}note
+EE {}item
+SE {}item  []
+A {}id  "i2"
+A {}flag  "1"
+SE {}name  []
+T "two"
+EE {}name
+C "c2"
+SE {}note  []
+EE {}note
+EE {}item
+SE {urn:x}item x []
+A {}id  "i3"
+SE {}name  []
+T "three"
+EE {}name
+PI p "q"
+EE {urn:x}item
+SE {}item  []
+A {}id  "i4"
+A {}flag  "1"
+SE {}name  []
+T "four"
+EE {}name
+SE {}note  []
+T "x<y>z"
+EE {}note
+EE {}item
+SE {}item  []
+A {}id  "i5"
+SE {}name  []
+T "five"
+EE {}name
+EE {}item
+EE {}out
+ED
+-- complete
+COMPLETE "" xml
+== e08-text-method
+SD
+SE {}line  [x=urn:x]
+T "one"
+EE {}line
+T "\n"
+SE {}line  [x=urn:x]
+T "two"
+EE {}line
+T "\n"
+SE {}line  [x=urn:x]
+T "three"
+EE {}line
+T "\n"
+SE {}line  [x=urn:x]
+T "four"
+EE {}line
+T "\n"
+SE {}line  [x=urn:x]
+T "five"
+EE {}line
+T "\n"
+ED
+-- complete
+COMPLETE "" text
+== e09-constructors
+SD
+SE {}out  [x=urn:x]
+SE {urn:e1}e-1  [=urn:e1 p=urn:p]
+A {urn:p}a p "i1"
+A {}plain  "item"
+EE {urn:e1}e-1
+C " c i1"
+PI pi "d i1"
+SE {urn:e0}e-2  [=urn:e0 p=urn:p]
+A {urn:p}a p "i2"
+A {}plain  "item"
+EE {urn:e0}e-2
+C " c i2"
+PI pi "d i2"
+SE {urn:e1}e-3  [=urn:e1 p=urn:p]
+A {urn:p}a p "i3"
+A {}plain  "x:item"
+EE {urn:e1}e-3
+C " c i3"
+PI pi "d i3"
+SE {urn:e0}e-4  [=urn:e0 p=urn:p]
+A {urn:p}a p "i4"
+A {}plain  "item"
+EE {urn:e0}e-4
+C " c i4"
+PI pi "d i4"
+SE {urn:e1}e-5  [=urn:e1 p=urn:p]
+A {urn:p}a p "i5"
+A {}plain  "item"
+EE {urn:e1}e-5
+C " c i5"
+PI pi "d i5"
+EE {}out
+ED
+-- complete
+COMPLETE "" xml
+== e10-deep
+SD
+SE {}a  [x=urn:x]
+SE {}b  []
+SE {}c  []
+SE {}d  []
+A {}n  "i1"
+SE {}note  []
+T "first & "
+SE {}b  []
+T "bold"
+EE {}b
+T " tail"
+EE {}note
+EE {}d
+SE {}d  []
+A {}n  "i2"
+SE {}note  []
+EE {}note
+EE {}d
+SE {}d  []
+A {}n  "i3"
+EE {}d
+SE {}d  []
+A {}n  "i4"
+SE {}note  []
+T "x<y>z"
+EE {}note
+EE {}d
+SE {}d  []
+A {}n  "i5"
+EE {}d
+EE {}c
+SE {}after  []
+EE {}after
+EE {}b
+EE {}a
+ED
+-- complete
+COMPLETE "" xml
+== e11-default-namespace
+SD
+SE {urn:d}root  [=urn:d x=urn:x]
+SE {}item  [=]
+T "i1"
+EE {}item
+SE {}item  [=]
+T "i2"
+EE {}item
+SE {urn:x}item x []
+T "i3"
+EE {urn:x}item
+SE {}item  [=]
+T "i4"
+EE {}item
+SE {}item  [=]
+T "i5"
+EE {}item
+SE {}plain  [=]
+SE {urn:d}inner  [=urn:d]
+EE {urn:d}inner
+EE {}plain
+EE {urn:d}root
+ED
+-- complete
+COMPLETE "" xml
+== e12-empty
+SD
+ED
+-- complete
+COMPLETE "" xml
+== e13-indent
+SD
+SE {}out  [x=urn:x]
+SE {}r  []
+SE {}n  []
+T "one"
+EE {}n
+EE {}r
+SE {}r  []
+SE {}n  []
+T "two"
+EE {}n
+EE {}r
+SE {}r  []
+SE {}n  []
+T "three"
+EE {}n
+EE {}r
+SE {}r  []
+SE {}n  []
+T "four"
+EE {}n
+EE {}r
+SE {}r  []
+SE {}n  []
+T "five"
+EE {}n
+EE {}r
+EE {}out
+ED
+-- complete
+COMPLETE "" xml
+== e14-html
+SD
+SE {}html  [x=urn:x]
+SE {}head  []
+SE {}title  []
+T "t"
+EE {}title
+EE {}head
+SE {}body  []
+SE {}p  []
+A {}class  "i1"
+T "one"
+SE {}br  []
+EE {}br
+EE {}p
+SE {}p  []
+A {}class  "i2"
+T "two"
+SE {}br  []
+EE {}br
+EE {}p
+SE {}p  []
+A {}class  "i3"
+T "three"
+SE {}br  []
+EE {}br
+EE {}p
+SE {}p  []
+A {}class  "i4"
+T "four"
+SE {}br  []
+EE {}br
+EE {}p
+SE {}p  []
+A {}class  "i5"
+T "five"
+SE {}br  []
+EE {}br
+EE {}p
+EE {}body
+EE {}html
+ED
+-- complete
+COMPLETE "" html

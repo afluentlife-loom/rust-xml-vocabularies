@@ -8,48 +8,13 @@
 //! sets on the CL side; here they are not yet, by name.
 
 use crate::plan::not_yet_error;
-use std::cell::RefCell;
 use xdm::{AtomicValue, XdmError, XdmResult};
 
-thread_local! {
-    static ND: RefCell<Option<std::rc::Rc<xdm::regex::Compiled>>> = const { RefCell::new(None) };
-}
-
-/// Is C in Unicode category Nd?
-pub fn is_nd(c: char) -> bool {
-    if c.is_ascii_digit() {
-        return true;
-    }
-    if c.is_ascii() {
-        return false;
-    }
-    ND.with(|nd| {
-        let mut nd = nd.borrow_mut();
-        let re = nd.get_or_insert_with(|| xdm::regex::compile(r"^\p{Nd}$", "").expect("a category class"));
-        re.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false)
-    })
-}
-
-/// The zero of C's decimal digit family: the start of its run of Nd
-/// characters, counted in tens.
-pub fn family_zero(c: char) -> Option<char> {
-    if !is_nd(c) {
-        return None;
-    }
-    let mut start = c as u32;
-    while start > 0 && char::from_u32(start - 1).is_some_and(is_nd) {
-        start -= 1;
-    }
-    let v = (c as u32 - start) % 10;
-    char::from_u32(c as u32 - v)
-}
+pub use xdm::numbering::{family_zero, is_nd};
+use xdm::numbering::{alphabetic as alpha, in_family};
 
 fn digit_value(c: char) -> u32 {
     family_zero(c).map(|z| c as u32 - z as u32).unwrap_or(0)
-}
-
-fn in_family(ascii: &str, zero: char) -> String {
-    ascii.chars().map(|c| char::from_u32(zero as u32 + (c as u32 - '0' as u32)).unwrap_or(c)).collect()
 }
 
 fn fodf(picture: &str, why: &str) -> XdmError {
@@ -171,17 +136,6 @@ fn fmt_digit_pattern(n: u128, picture: &str, token: &[char]) -> XdmResult<String
     Ok(out)
 }
 
-fn alpha(mut n: u128, alphabet: &[char]) -> String {
-    let k = alphabet.len() as u128;
-    let mut out = Vec::new();
-    while n > 0 {
-        let r = (n - 1) % k;
-        out.push(alphabet[r as usize]);
-        n = (n - 1) / k;
-    }
-    out.iter().rev().collect()
-}
-
 fn roman(mut n: u128, upper: bool) -> String {
     if n == 0 {
         return "0".into();
@@ -285,44 +239,13 @@ fn ordinal_suffix(n: u128) -> &'static str {
     }
 }
 
-/// The numbering sequences beyond the five the section lists that the
-/// engine supports: circled digits (0-50), parenthesised and full-stop
-/// digits (1-20), the Greek alphabets, Japanese numerals (1-9999).
+/// A numbering sequence beyond the five the section lists: the kernel's table,
+/// and the Greek alphabets without a final sigma.
 fn sequence(n: u128, token: &[char]) -> Option<String> {
     let [t] = token else { return None };
-    let ranged = |ranges: &[(u128, u32, u128)]| ranges.iter().find(|(first, _, count)| n >= *first && n < first + count).and_then(|(first, start, _)| char::from_u32(start + (n - first) as u32)).map(String::from);
-    match *t as u32 {
-        0x2460 => {
-            if n == 0 {
-                Some("\u{24EA}".into())
-            } else {
-                ranged(&[(1, 0x2460, 20), (21, 0x3251, 15), (36, 0x32B1, 15)])
-            }
-        }
-        0x2474 if n > 0 => ranged(&[(1, 0x2474, 20)]),
-        0x2488 if n > 0 => ranged(&[(1, 0x2488, 20)]),
-        0x0391 if n > 0 => Some(alpha(n, &(0x391..=0x3A9u32).filter(|c| *c != 0x3A2).filter_map(char::from_u32).collect::<Vec<_>>())),
-        0x03B1 if n > 0 => Some(alpha(n, &(0x3B1..=0x3C9u32).filter(|c| *c != 0x3C2).filter_map(char::from_u32).collect::<Vec<_>>())),
-        0x4E00 if n > 0 && n < 10000 => {
-            let digits: Vec<char> = "〇一二三四五六七八九".chars().collect();
-            let mut out = String::new();
-            let mut m = n;
-            for (unit, mark) in [(1000, '千'), (100, '百'), (10, '十')] {
-                let q = m / unit;
-                if q > 0 {
-                    if q > 1 {
-                        out.push(digits[q as usize]);
-                    }
-                    out.push(mark);
-                }
-                m %= unit;
-            }
-            if m > 0 {
-                out.push(digits[m as usize]);
-            }
-            Some(out)
-        }
-        _ => None,
+    match xdm::numbering::greek(*t, false) {
+        Some(letters) => (n > 0).then(|| alpha(n, &letters)),
+        None => xdm::numbering::sequence(n, *t),
     }
 }
 

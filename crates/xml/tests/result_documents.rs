@@ -99,6 +99,27 @@ fn with_nowhere_to_put_them_the_command_says_so() {
 
 /// Each href in turn with a first result that may be written: refused, and
 /// the first not written either.
+/// An xsl:message's content is in the output state the message is in (XSLT 3.0
+/// §25.2: xsl:message is not among the instructions that make it temporary; the
+/// W3C suite's result-document-1138): a document made there is written, and what
+/// is written to the principal result goes there, not into the message. In a
+/// variable it is XTDE1480 still (cl plan-0740).
+#[test]
+fn a_message_s_content_is_in_the_message_s_output_state() {
+    let s = Scratch::new("message");
+    let doc = r#"<xsl:result-document href="a.xml" omit-xml-declaration="yes"><a/></xsl:result-document>"#;
+    for (args, said) in [(&["-o", "out"][..], "m\n"), (&["--quiet", "-o", "quiet"], "")] {
+        assert_eq!(s.run(args, &format!("<h><xsl:message>m{doc}</xsl:message></h>")), (0, "<h/>\n".into(), said.into()));
+        assert_eq!(s.read(&format!("{}/a.xml", args[args.len() - 1])), "<a/>");
+    }
+    assert_eq!(s.run(&[], "<xsl:message>m<xsl:result-document><p/></xsl:result-document></xsl:message>"), (0, "<p/>\n".into(), "m\n".into()));
+    let (code, out, err) = s.run(&["-o", "var"], &format!("<xsl:variable name=\"v\">{doc}</xsl:variable><h><xsl:copy-of select=\"$v\"/></h>"));
+    assert_eq!((code, out.as_str(), err.starts_with("XTDE1480 "), s.read("var/a.xml").as_str()), (1, "", true, "(var/a.xml: entity not found)"));
+    // a message in a variable is in its state: the document's error is the message's
+    let said = s.run(&["-o", "both"], &format!("<xsl:variable name=\"v\"><xsl:message>m{doc}</xsl:message></xsl:variable><h><xsl:copy-of select=\"$v\"/></h>"));
+    assert_eq!((said, s.read("both/a.xml").as_str()), ((0, "<h/>\n".into(), "xsl:message: XTDE1480 xsl:result-document in temporary output state\n".into()), "(both/a.xml: entity not found)"));
+}
+
 #[test]
 fn an_href_outside_the_directory_is_refused() {
     let s = Scratch::new("outside");

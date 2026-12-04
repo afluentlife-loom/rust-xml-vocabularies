@@ -28,9 +28,9 @@ default one:
 | `tools/green.sh wasm` | the library crates' tests **run** on `wasm32-wasip1` | that rustup target, node |
 | `tools/green.sh js` | the same tests run on `wasm32-unknown-unknown`, on node's main thread with its default stack, as a page would; the browser prototype's cells | that target, node |
 
-As last recorded, at commit `f54b50c` on arm64 macOS: the default tier 681
-tests passed with the default features and 740 with `xslt`; the wasm tier 730
-passed and 13 ignored with `xslt`; the js tier 720 passed and 23 ignored;
+As last recorded, at version 0.3.0 on arm64 macOS: the default tier 700
+tests passed with the default features and 836 with `xslt`; the wasm tier 825
+passed and 14 ignored with `xslt`; the js tier 813 passed and 26 ignored;
 none failed. An ignored test names what the target does not have, such as a
 thread.
 
@@ -81,23 +81,23 @@ when it did not.
 
 The engine passes 11,271 cases of the W3C XSLT 3.0 suite. The check can ask
 the port 11,078 of the suite's cases, a set that also holds cases the engine
-does not pass. Of those 11,078, since cl plan-0699:
+does not pass. Of those 11,078, since cl plan-0732:
 
 | | cases |
 |---|---:|
-| the same result, byte for byte | 8,024 |
-| both raise an error, with the same code | 1,385 |
-| both raise an error, with different codes ([by name](xslt-err-codes.tsv)) | 104 |
-| both give a result, and they differ | 478 |
-| one gives a result and the other an error, or the port fails otherwise | 499 |
+| the same result, byte for byte | 8,337 |
+| both raise an error, with the same code | 1,693 |
+| both raise an error, with different codes ([by name](xslt-err-codes.tsv)) | 57 |
+| both give a result, and they differ | 200 |
+| one gives a result and the other an error, or the port fails otherwise | 203 |
 | the port refuses the stylesheet because it needs a schema (`XTSE1650`, `XTSE1660`); the engine, which has schemas, does not (54 where the engine raises a code of its own, [by name](xslt-refusals.tsv)) | 558 |
 | the port refuses the case by name as not implemented | 30 |
 
-The first three rows are *agreement*: 9,513 cases. On 9,038 of them the engine
+The first three rows are *agreement*: 10,087 cases. On 9,509 of them the engine
 also passes the W3C's own expectation, which is the number the README gives.
-The 2,233 engine passes that are missing from it are 912 the check cannot ask
+The 1,762 engine passes that are missing from it are 912 the check cannot ask
 (mostly packages, validated sources and stylesheets with several parts), 515
-refused for their schema, 368 where one side raised an error, 409 where the
+refused for their schema, 161 where one side raised an error, 145 where the
 results differ, and 29 not implemented.
 
 Until cl plan-0715 the port accepted a schema and ignored it, and some cases
@@ -112,6 +112,22 @@ purpose. Since cl plan-0688, 54 of those cases are listed by name with that
 reason in [xslt-refusals.tsv](xslt-refusals.tsv), and the check fails if one
 of them changes. Like every refusal, they count as neither agreement nor
 disagreement, so the floors do not move for them.
+
+## Wrong answers, and those nothing is said about
+
+A result that differs from the engine's is not always wrong: namespace
+declarations can stand in another order. Each of the 200 cases above where both
+give a result and they differ, and each of the 59 where the engine raised an
+error and the port gave a result, was judged by the W3C suite's own assertions
+(cl plan-0727, plan-0732). 137 are wrong, and one more is wrong in both
+engines. The rest meet the assertions (96), are the processor's choice (15), or
+are not XSLT 3.0's (11).
+[xslt-wrong-answers.tsv](xslt-wrong-answers.tsv) has a row for each.
+
+`tools/xslt-ratchet.sh` counts the wrong ones that come with neither an error
+nor a conformance notice. That number, 92, is a ceiling: it only falls. The
+check also fails when a right result comes with a notice that is not in the
+file with its reason, and when a result begins to differ that nobody has judged.
 
 ## What makes a change land
 

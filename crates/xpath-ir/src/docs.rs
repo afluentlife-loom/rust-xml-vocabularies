@@ -351,11 +351,9 @@ pub fn document_uri<'d>(node: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>
         return Ok(Vec::new());
     }
     let loaded = cx.dynx().loaded.borrow();
-    Ok(loaded
-        .iter()
-        .find(|(_, d)| std::ptr::eq(**d, n.document()))
-        .map(|(u, _)| vec![Item::Atomic(AtomicValue::AnyUri(u.as_str().into()))])
-        .unwrap_or_default())
+    let uri = loaded.iter().find(|(_, d)| std::ptr::eq(**d, n.document()));
+    let uri = uri.map(|(u, _)| u).or(n.document().document_uri.as_ref());
+    Ok(uri.map(|u| vec![Item::Atomic(AtomicValue::AnyUri(u.as_str().into()))]).unwrap_or_default())
 }
 
 /// fn:encode-for-uri, fn:iri-to-uri, fn:escape-html-uri (F&O 3.1 §6.2-6.4):

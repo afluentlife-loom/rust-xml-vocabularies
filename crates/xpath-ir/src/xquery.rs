@@ -1289,6 +1289,12 @@ pub fn evaluate_text_message_with(text: &str, modules: &[(&str, &str, &str)], xp
 /// under 4.0 when it declares `xquery version "4.0"', as
 /// [`evaluate_text_message`] reads one.
 pub fn run_main_module(text: &str, base: &str, context: Option<(&str, &str)>, docs: &(dyn crate::ctx::DocSource + Sync)) -> Result<String, String> {
+    run_main_module_limited(text, base, context, docs, crate::ctx::Quota::default())
+}
+
+/// [`run_main_module`] held to QUOTA from when the query has been read (cl
+/// plan-0725).
+pub fn run_main_module_limited(text: &str, base: &str, context: Option<(&str, &str)>, docs: &(dyn crate::ctx::DocSource + Sync), quota: crate::ctx::Quota) -> Result<String, String> {
     let text = text.to_string();
     let base = base.to_string();
     let context = context.map(|(t, u)| (t.to_string(), u.to_string()));
@@ -1319,6 +1325,7 @@ pub fn run_main_module(text: &str, base: &str, context: Option<(&str, &str)>, do
         let mut d = crate::ctx::Dyn::empty();
         d.arena = Some(&arena);
         d.docs = Some(docs);
+        d.meter.arm(quota).map_err(|m| format!("{} {m}", crate::ctx::QUOTA_CODE))?;
         *d.base.borrow_mut() = Some(base.clone());
         d.xp40.set(xp40);
         let mut sc = StaticContext { xquery: true, xp40, ..StaticContext::default() };

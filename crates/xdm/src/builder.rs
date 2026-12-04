@@ -64,6 +64,7 @@ pub struct Builder {
     /// the content sequence, across instructions, as the engine's
     /// APPEND-ATOMIC-TEXT joins them).
     last_atomic: bool,
+    sealed: bool,
     /// The sequences whose top-level document node is being built now.
     saved: Vec<Saved>,
     /// The first content-construction error met (XTDE0410: an attribute or
@@ -109,6 +110,13 @@ pub struct Builder {
     /// xsl:text instruction [is] evaluated when temporary output state is
     /// in effect, the request to disable output escaping is ignored').
     disable_escaping: bool,
+    /// What stands between the items of the document being built (the
+    /// serialization parameter item-separator, Serialization 3.1 §2 Sequence
+    /// Normalization), in place of the single space between atomic values.
+    separator: Option<Rc<str>>,
+    /// An item of it has been begun; and how many items are being written now.
+    items_begun: bool,
+    in_item: usize,
     /// The open elements whose start tags a [`crate::serialize::Writer`] has
     /// written ([`Builder::drain`]): their content has begun, though the
     /// tree holds none of it.
@@ -163,6 +171,7 @@ impl Builder {
             sequence_mode: false,
             top_items: Vec::new(),
             last_atomic: false,
+            sealed: false,
             saved: Vec::new(),
             error: None,
             temporary: false,
@@ -170,8 +179,43 @@ impl Builder {
             refused: None,
             pending: None,
             disable_escaping: false,
+            separator: None,
+            items_begun: false,
+            in_item: 0,
             drained: 0,
         }
+    }
+
+    /// The items written to the document node have S between them
+    /// (Serialization 3.1 §2); None: the single space between atomic values.
+    pub fn set_item_separator(&mut self, s: Option<&str>) -> &mut Self {
+        self.separator = s.map(Rc::from);
+        self
+    }
+
+    /// An item is begun, all that is written until `end_item` its own: the
+    /// separator stands before it, where another was.
+    pub fn begin_item(&mut self) -> &mut Self {
+        if self.in_item == 0 && self.parent() == 0 && !self.sequence_mode && self.saved.is_empty() {
+            if let Some(s) = self.separator.clone().filter(|_| std::mem::replace(&mut self.items_begun, true)) {
+                self.in_item = 1;
+                self.text(&s);
+                self.in_item = 0;
+            }
+        }
+        self.in_item += 1;
+        self
+    }
+
+    /// The item `begin_item` began has ended.
+    pub fn end_item(&mut self) -> &mut Self {
+        self.in_item -= 1;
+        self
+    }
+
+    /// Is what is written now an item by itself, and separated?
+    fn separates(&self) -> bool {
+        self.separator.is_some() && self.in_item == 0 && self.parent() == 0 && !self.sequence_mode && self.saved.is_empty()
     }
 
     /// Text written from now on has its output escaping disabled (ON), or
@@ -220,15 +264,18 @@ impl Builder {
 
     /// A document node's content begins here (see `document_levels`).
     pub fn begin_document_content(&mut self) -> &mut Self {
+        // an atomic value within the document node is not adjacent to one without
+        self.last_atomic = false;
         let open = self.parent();
         self.document_levels.push(open);
-        self
+        self.begin_item()
     }
 
     /// The content `begin_document_content` began has ended.
     pub fn end_document_content(&mut self) -> &mut Self {
+        self.last_atomic = false;
         self.document_levels.pop();
-        self
+        self.end_item()
     }
 
     /// Is an attribute or namespace node added now in a document node's own
@@ -248,7 +295,26 @@ impl Builder {
         *self.open.last().expect("an open node")
     }
 
+    /// The result tree this builds is complete: what an xsl:result-document
+    /// wrote to the principal result is the whole of it, and a node written
+    /// beside it is a second result at its URI (XSLT 3.0 §25.1, XTDE1490).
+    pub fn seal(&mut self) -> &mut Self {
+        self.sealed = true;
+        self
+    }
+
+    fn refuse_sealed(&mut self) {
+        if self.sealed && self.error.is_none() && self.parent() == 0 && self.saved.is_empty() {
+            self.error = Some(XdmError::new("XTDE1490", "the principal result is written to beside an xsl:result-document that wrote it: two results at one URI"));
+        }
+    }
+
     fn push_child(&mut self, mut data: NodeData) -> usize {
+        self.refuse_sealed();
+        if self.separates() {
+            self.begin_item();
+            self.end_item();
+        }
         self.flush_text();
         self.last_atomic = false;
         // and the node records' vector, when it is about to double
@@ -289,6 +355,12 @@ impl Builder {
             self.top_items.push(TopItem::Atomic(value.clone()));
             return self;
         }
+        if self.separates() {
+            self.begin_item();
+            self.text(&value.string_value());
+            self.end_item();
+            return self;
+        }
         let text = if self.last_atomic {
             format!(" {}", value.string_value())
         } else {
@@ -316,6 +388,16 @@ impl Builder {
         self.sequence_mode = false;
         self.last_atomic = false;
         true
+    }
+
+    /// [`Builder::start_document`] for a copy of the document node OF, whose
+    /// unparsed entities it keeps (XSLT 3.0 §11.9.1).
+    pub fn start_document_of(&mut self, of: crate::tree::NodeRef<'_>) -> bool {
+        let opened = self.start_document();
+        if opened {
+            self.doc.unparsed = of.document().unparsed.clone();
+        }
+        opened
     }
 
     /// Finish the document `start_document` began; it becomes the
@@ -395,6 +477,15 @@ impl Builder {
         self
     }
 
+    /// The open element's children are to inherit no namespace from it: XSLT
+    /// 3.0 §5.7.1's [xsl:]inherit-namespaces="no". Each has an undeclaration
+    /// of every prefix in scope on it that the child does not bind itself.
+    pub fn not_inherited(&mut self) -> &mut Self {
+        let e = self.parent();
+        self.doc.nodes[e].no_inherit = e != 0;
+        self
+    }
+
     /// Declare a namespace on the open element: (prefix, uri); the
     /// default namespace has the empty prefix.
     pub fn namespace(&mut self, prefix: &str, uri: &str) -> &mut Self {
@@ -459,7 +550,15 @@ impl Builder {
     /// attribute is an item of its own (`<xsl:variable as="attribute()*">`
     /// over xsl:attribute), kept as a child of the builder's document so
     /// the sequence's items are its children, as for text.
+    /// An attribute, xml:id one of type ID (XSLT 3.0 §11.1.2, xml:id 1.0 §4).
     pub fn attribute(&mut self, name: QName, value: &str) -> &mut Self {
+        let id = &*name.local == "id" && name.namespace.as_deref() == Some("http://www.w3.org/XML/1998/namespace");
+        self.attribute_of_type(name, value, id.then_some(crate::tree::AttrType::Id))
+    }
+
+    /// An attribute of the type its DTD declared (XDM 3.1 §6.3.2's is-id and
+    /// is-idrefs), as a copy of a document that is the same document has it.
+    pub(crate) fn attribute_of_type(&mut self, name: QName, value: &str, ty: Option<crate::tree::AttrType>) -> &mut Self {
         self.last_atomic = false;
         if !self.grow(NODE + value.len()) {
             return self;
@@ -477,6 +576,7 @@ impl Builder {
             let mut data = NodeData::new(NodeKind::Attribute, None);
             data.name = Some(name);
             data.value = Some(Rc::from(value));
+            data.attr_type = ty;
             self.push_child(data);
             return self;
         }
@@ -490,6 +590,7 @@ impl Builder {
         let mut data = NodeData::new(NodeKind::Attribute, Some(element));
         data.name = Some(name);
         data.value = Some(Rc::from(value));
+        data.attr_type = ty;
         let index = self.doc.nodes.len();
         self.doc.nodes.push(data);
         self.doc.nodes[element].attributes.push(index);
@@ -564,6 +665,12 @@ impl Builder {
         let top_level_item = self.sequence_mode && parent == 0;
         if text.is_empty() && !top_level_item {
             return self;
+        }
+        self.refuse_sealed();
+        if self.separates() {
+            self.begin_item();
+            self.text(text);
+            return self.end_item();
         }
         // its characters' disable-escaping property: (node, start, end)
         // in the node's text, merged or not
@@ -657,6 +764,16 @@ impl Builder {
         if element == 0 || self.doc.nodes[element].kind != NodeKind::Element {
             return;
         }
+        self.fixup_attributes(element);
+        let parent = self.doc.nodes[element].parent.filter(|p| self.doc.nodes[*p].no_inherit);
+        for (p, u) in parent.map(|p| self.doc.node_ref(p).in_scope_namespaces()).unwrap_or_default() {
+            if !u.is_empty() && &*p != "xml" && self.bound_on(element, &p).is_none() && !(p.is_empty() && self.doc.nodes[element].name.as_ref().is_some_and(|n| n.prefix.as_deref().unwrap_or("").is_empty())) {
+                self.doc.nodes[element].namespace_decls.push((p, Rc::from("")));
+            }
+        }
+    }
+
+    fn fixup_attributes(&mut self, element: usize) {
         let attributes = self.doc.nodes[element].attributes.clone();
         for a in attributes {
             let Some(name) = self.doc.nodes[a].name.clone() else { continue };
@@ -703,6 +820,11 @@ impl Builder {
         data.namespace_decls.iter().find(|(p, _)| &**p == prefix).map(|(_, u)| u.clone())
     }
 
+    /// Has anything been made, a sequence's own items too?
+    pub fn has_written(&self) -> bool {
+        !self.is_empty() || !self.top_items.is_empty()
+    }
+
     /// Has nothing been made?
     pub fn is_empty(&self) -> bool {
         self.doc.nodes[0].children.is_empty() && self.open.len() == 1
@@ -715,14 +837,15 @@ impl Builder {
     }
 
     /// What is finished of the result, written to W and let go (cl
-    /// plan-0699): the children of each open node but the one open in it, and
+    /// plan-0699; W the serializer's Writer, an event sink's
+    /// [`crate::events::Events`], or both, cl plan-0730): the children of each open node but the one open in it, and
     /// the start tag of each open element that has content. A text node at
     /// the innermost one's end stays: text written next is its. The tree then
     /// holds the open elements alone, so a result written as it is made takes
     /// the memory of its depth. Nothing is written while a sequence, or a
     /// tree of its own, is being built, nor once the build has refused
     /// anything ([`Builder::check`]).
-    pub fn drain(&mut self, w: &mut crate::serialize::Writer) {
+    pub fn drain<W: crate::events::Drain + ?Sized>(&mut self, w: &mut W) {
         if self.sequence_mode || !self.saved.is_empty() || self.error.is_some() || self.refused.is_some() {
             return;
         }
@@ -778,7 +901,7 @@ impl Builder {
     }
 
     /// What is left of the ended elements from ELEMENT in, and their end tags.
-    fn finish_ended(&self, element: usize, w: &mut crate::serialize::Writer) {
+    fn finish_ended<W: crate::events::Drain + ?Sized>(&self, element: usize, w: &mut W) {
         let mut ended = vec![element];
         while ended.len() < w.depth() - self.drained {
             ended.push(self.doc.nodes[ended[ended.len() - 1]].children[0]);
@@ -793,7 +916,7 @@ impl Builder {
     }
 
     /// The result ended: everything left is written.
-    pub fn drain_all(mut self, w: &mut crate::serialize::Writer) -> XdmResult<()> {
+    pub fn drain_all<W: crate::events::Drain + ?Sized>(mut self, w: &mut W) -> XdmResult<()> {
         self.check()?;
         self.flush_text();
         self.drain(w);

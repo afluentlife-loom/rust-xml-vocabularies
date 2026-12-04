@@ -835,6 +835,14 @@ impl<'a> Compiler<'a> {
         Ok(Expr::InlineFn(Arc::new(InlineFn { params: ps, result, body, captures: scope.captures.into_iter().map(|(_, e)| e).collect(), updating })))
     }
 
+    /// IR's expression as an arithmetic operand: converted by XPath 1.0
+    /// compatibility mode's rules when it is in force (XPath 3.1 §3.5;
+    /// [`Compat::Arith`]).
+    fn bx_compat_arith(&self, ir: &Ir) -> Result<Box<Expr>, CompileError> {
+        let e = self.bx(ir)?;
+        Ok(if self.sc.xpath10 { compat_arith(e) } else { e })
+    }
+
     pub(crate) fn bx(&self, ir: &Ir) -> Result<Box<Expr>, CompileError> {
         Ok(Box::new(self.expr(ir)?))
     }
@@ -913,10 +921,17 @@ impl<'a> Compiler<'a> {
                     _ => Arith::Mod,
                 };
                 let (a, b) = self.two(n)?;
-                Expr::Arith(op, a, b)
+                // XPath 1.0 compatibility mode converts each operand (XPath
+                // 3.1 §3.5): an XSLT 1.0 stylesheet's `($s = 1) * $h' and
+                // `$text + 1' (XT-Speedo xsltmark-tower, -queens; cl plan-0729)
+                if self.sc.xpath10 {
+                    Expr::Arith(op, compat_arith(a), compat_arith(b))
+                } else {
+                    Expr::Arith(op, a, b)
+                }
             }
-            "-" | "neg" if n.args.len() == 1 => Expr::Unary { negate: true, operand: self.bx(&n.args[0])? },
-            "+" | "pos" if n.args.len() == 1 => Expr::Unary { negate: false, operand: self.bx(&n.args[0])? },
+            "-" | "neg" if n.args.len() == 1 => Expr::Unary { negate: true, operand: self.bx_compat_arith(&n.args[0])? },
+            "+" | "pos" if n.args.len() == 1 => Expr::Unary { negate: false, operand: self.bx_compat_arith(&n.args[0])? },
             "=" | "/=" | "<" | "<=" | ">" | ">=" => {
                 let (a, b) = self.two(n)?;
                 let op = cmp_of(h);
@@ -1167,9 +1182,16 @@ impl<'a> Compiler<'a> {
         // in-scope-prefixes#0 is an ENGINE row, not 4.0's by the table, and
         // 3.1 has only #1 (K-InScopePrefixesFunc-1)
         let gap = uri == FN_NS && local == "in-scope-prefixes" && arity == 0;
+        // map:new, the XSLT 3.0 drafts' map constructor function, named as
+        // such: the code stays XPST0017 (XPath 3.1 §3.1.5; cl plan-0729 item 3)
+        let drafts = if uri == "http://www.w3.org/2005/xpath-functions/map" && local == "new" {
+            "; declined:pre-recommendation-map-syntax — map:new is the XSLT 3.0 drafts' function, not the Recommendation's (use map:merge)"
+        } else {
+            ""
+        };
         let id = funcs::function_id(&uri, local, arity, self.sc.xp40)
             .filter(|_| !gap)
-            .ok_or_else(|| CompileError::Static(XdmError::new("XPST0017", format!("no function {{{uri}}}{local}#{arity}"))))?;
+            .ok_or_else(|| CompileError::Static(XdmError::new("XPST0017", format!("no function {{{uri}}}{local}#{arity}{drafts}"))))?;
         let row = &FUNCTION_TABLE[id];
         let b = Builtin::resolve(row.namespace_uri, row.local_name, arity, id)
             .ok_or_else(|| CompileError::not_yet("missing function", format!("{prefix}:{local}#{arity}")))?;
@@ -1218,7 +1240,25 @@ impl<'a> Compiler<'a> {
             let uri = Box::new(args.next().expect("an argument"));
             return Ok(Expr::Xq(std::sync::Arc::new(crate::xqeval::Xq::Put { node, uri, params: args.next().map(Box::new) })));
         }
-        let (_, b) = self.node_function(n, &c.prefix, &c.local, n.args.len())?;
+        let (_, b) = match self.node_function(n, &c.prefix, &c.local, n.args.len()) {
+            // XSLT 1.0 behavior (XSLT 3.0 §3.9, §24.1.2): a call on an
+            // extension function no implementation of which is available —
+            // in no W3C namespace — is bound to a function that raises
+            // XTDE1425 if it is evaluated, not XPST0017 now; docbook's
+            // stylesheets guard exsl and dyn calls by function-available()
+            // (XT-Speedo docbook-tests-001; cl plan-0729)
+            Err(CompileError::Static(e)) if e.code == "XPST0017" && self.sc.xpath10 => {
+                let uri = match n.resolved() {
+                    Some(Ok(u)) => u.to_string(),
+                    _ => self.function_namespace(&c.prefix).unwrap_or_default(),
+                };
+                if uri.starts_with("http://www.w3.org/") {
+                    return Err(CompileError::Static(e));
+                }
+                return Ok(Expr::Ext(std::sync::Arc::new(Unavailable(format!("{{{uri}}}{}#{}", c.local, n.args.len())))));
+            }
+            r => r?,
+        };
         if let Some(value) = self.context_value() {
             if let Some(e) = self.context_value_call(n, &b, value)? {
                 return Ok(e);
@@ -1517,6 +1557,10 @@ pub enum Compat {
     Str,
     /// fn:number(V[1]), for xs:double, xs:numeric and their `?`.
     Num,
+    /// An arithmetic operand (XPath 3.1 §3.5): atomized, NaN when empty,
+    /// its first item, fn:number of it when a boolean, string, decimal,
+    /// float or untypedAtomic, else the item (cl plan-0729).
+    Arith,
 }
 
 /// The arguments of builtin ID wrapped by compatibility mode's rules: a
@@ -1600,5 +1644,42 @@ impl Expr {
 impl ItemT {
     pub fn is_atomic(&self) -> bool {
         matches!(self, ItemT::Atomic(_))
+    }
+}
+
+/// A call, under XSLT 1.0 behavior, on an extension function no
+/// implementation of which is available (its expanded name and arity): it
+/// raises XTDE1425 when evaluated (XSLT 3.0 §24.1.2; cl plan-0729).
+#[derive(Debug)]
+struct Unavailable(String);
+
+impl Ext for Unavailable {
+    fn eval<'a, 'd>(&self, _cx: &crate::ctx::Cx<'a, 'd>) -> xdm::XdmResult<xdm::rt::Seq<'d>> {
+        Err(XdmError::new("XTDE1425", format!("no implementation of the extension function {} is available (XSLT 1.0 behavior)", self.0)))
+    }
+    fn uses_focus(&self) -> bool {
+        false
+    }
+    fn uses_position(&self) -> bool {
+        false
+    }
+}
+
+/// E as an arithmetic operand in XPath 1.0 compatibility mode
+/// ([`Compat::Arith`]), converted when it is evaluated — except where its
+/// conversion is known now: an arithmetic or unary expression over converted
+/// operands is one item already converted (a double, or a value no
+/// conversion touches), and a numeric or boolean literal is folded to its
+/// double here (cl plan-0729; the allocation ratchet comparisons_0645's H).
+fn compat_arith(e: Box<Expr>) -> Box<Expr> {
+    match *e {
+        Expr::Arith(..) | Expr::Unary { .. } => e,
+        Expr::Const(ref c) if c.len() == 1 => match &c[0] {
+            Frozen::Integer(i) => Box::new(Expr::Const(vec![Frozen::Double(*i as f64)])),
+            Frozen::Double(_) => e,
+            Frozen::Boolean(b) => Box::new(Expr::Const(vec![Frozen::Double(if *b { 1.0 } else { 0.0 })])),
+            _ => Box::new(Expr::Compat10(e, Compat::Arith)),
+        },
+        _ => Box::new(Expr::Compat10(e, Compat::Arith)),
     }
 }

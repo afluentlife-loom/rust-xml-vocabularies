@@ -25,9 +25,11 @@
 //! functions ([`functions`]) reach it from inside an expression.
 
 pub mod compile;
+pub mod element_syntax;
 pub mod exec;
 pub mod functions;
 pub mod ir;
+pub mod notice;
 pub mod pattern;
 pub mod stream_usages;
 pub mod streamability;
@@ -44,6 +46,14 @@ pub use compile::{compile_document, compile_text, streamability_report, Resource
 pub use ir::Stylesheet;
 
 pub const XSL_NS: &str = "http://www.w3.org/1999/XSL/Transform";
+
+/// What is told of a secondary result when it is finished (cl plan-0730).
+pub type Completed = Rc<RefCell<dyn FnMut(&xdm::events::Complete, &Rc<xdm::Document>)>>;
+
+/// What is told of each message an xsl:message, or an xsl:assert that fails,
+/// sends (XSLT 3.0 §23.1, §23.2): the tree of its content, or why there is none,
+/// which is not the transformation's error (cl plan-0737).
+pub type Messages = Rc<dyn Fn(XdmResult<Rc<xdm::Document>>)>;
 
 /// The XSLT processor's dynamic state while a stylesheet runs.
 #[derive(Default)]
@@ -73,6 +83,14 @@ pub struct State<'d> {
     pub secondary_depth: Cell<usize>,
     /// Secondary results: (href, the tree, its serialization parameters).
     pub secondary: RefCell<Vec<(String, Rc<xdm::Document>, crate::serfn::Params)>>,
+    /// Told of each secondary result the moment its xsl:result-document
+    /// closes it (cl plan-0730): its [`xdm::events::Complete`] and its tree.
+    /// Set by the host ([`transform::run_observed`] sets it for its event
+    /// sink); one for the whole run, its scopes included.
+    pub completed: RefCell<Option<Completed>>,
+    /// Told of each message as it is raised, those of a stylesheet fn:transform
+    /// runs too (cl plan-0737); None, and they are dropped.
+    pub messages: RefCell<Option<Messages>>,
     /// An xsl:next-iteration's or xsl:break's values on their way up.
     pub iterate: RefCell<Option<Seq<'d>>>,
     pub iterate_params: RefCell<Vec<(String, Seq<'d>)>>,
@@ -117,6 +135,8 @@ pub struct State<'d> {
     pub scope_bytes: streamed::ScopeBytes,
     pub(crate) shapes: streamed::Shapes,
     pub(crate) moving: streamed::Moving,
+    /// The notices of the transformations this one ran (cl plan-0727).
+    pub(crate) noticed: RefCell<Vec<notice::Notice>>,
 }
 
 /// What takes the finished part of the principal result's builder.

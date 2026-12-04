@@ -55,6 +55,55 @@ struct Tables<'d> {
 #[derive(Default)]
 pub struct AccCache<'d> {
     tables: RefCell<HashMap<(usize, usize), Tables<'d>>>,
+    /// The copies that keep their originals' values (XSLT 3.0 §18.4), by
+    /// their document: the copy's top node and the node it is a copy of.
+    copies: RefCell<HashMap<usize, Vec<(NodeRef<'d>, NodeRef<'d>)>>>,
+}
+
+impl<'d> AccCache<'d> {
+    /// COPY is a deep copy of ORIGINAL, and has its accumulators' values.
+    pub fn copied(&self, copy: NodeRef<'d>, original: NodeRef<'d>) {
+        self.copies.borrow_mut().entry(doc_key(copy)).or_default().push((copy, original));
+    }
+
+    /// The node whose values N has: N, or the node N is a copy of.
+    fn original(&self, mut n: NodeRef<'d>) -> NodeRef<'d> {
+        let copies = self.copies.borrow();
+        'copy: while let Some(made) = copies.get(&doc_key(n)) {
+            // below a copy's top: the same way down from the original
+            let mut way = Vec::new();
+            let mut at = n;
+            loop {
+                if let Some((_, o)) = made.iter().find(|(c, _)| c.is_same(&at)) {
+                    let mut to = *o;
+                    for k in way.iter().rev() {
+                        match to.children().nth(*k) {
+                            Some(c) => to = c,
+                            None => return n,
+                        }
+                    }
+                    n = to;
+                    continue 'copy;
+                }
+                let Some(p) = at.parent() else { break };
+                way.push(p.children().position(|c| c.is_same(&at)).unwrap_or(0));
+                at = p;
+            }
+            // above a snapshot's: as far above the original
+            for (c, o) in made {
+                let (mut c, mut o) = (*c, *o);
+                while let (Some(cp), Some(op)) = (c.parent(), o.parent()) {
+                    (c, o) = (cp, op);
+                    if c.is_same(&n) {
+                        n = o;
+                        continue 'copy;
+                    }
+                }
+            }
+            return n;
+        }
+        n
+    }
 }
 
 /// Which accumulators apply to the tree the initial match selection came
@@ -90,7 +139,7 @@ pub fn accumulator_value<'d>(
         .as_ref()
         .ok_or_else(|| XdmError::new("XTDE3350", format!("{what}: there is no context item")))?;
     let node = match item {
-        Item::Node(n) if n.kind() != NodeKind::Attribute => *n, // the kernel has no namespace nodes
+        Item::Node(n) if n.kind() != NodeKind::Attribute => cache.original(*n), // the kernel has no namespace nodes
         _ => {
             return Err(XdmError::new(
                 "XTTE3360",

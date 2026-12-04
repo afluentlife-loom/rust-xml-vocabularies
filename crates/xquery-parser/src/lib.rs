@@ -184,6 +184,10 @@ pub fn read_here(text: &str, opts: ReadOptions) -> Result<(sx::Sx, Vec<(String, 
             let bound = peg.bound.unwrap_or_default();
             return Err(ReadError { code: "XPST0003".into(), message: format!("syntax error at {}: the text nests deeper than this host's stack takes: its descent passed {bound} productions (the host's descent bound, xdm::host::PAGE_DESCENT on a page)", e.position) });
         }
+        // the XSLT 3.0 drafts' `map{ KEY := VALUE }' named: the code is the
+        // grammar's, the message the implementation's to add (XPath 3.1
+        // §2.3.2; cl plan-0729 item 3)
+        Err(e) if pre_recommendation_map_entry(&chars) => return Err(ReadError { code: "XPST0003".into(), message: format!("syntax error at {}: declined:pre-recommendation-map-syntax — `map{{ KEY := VALUE }}' is the XSLT 3.0 drafts' map constructor, not the Recommendation's (XPath 3.1 §3.11.1.1 writes `KEY : VALUE'); expecting {:?}", e.position, e.expecting) }),
         Err(e) => return Err(ReadError { code: "XPST0003".into(), message: format!("syntax error at {}: expecting {:?}", e.position, e.expecting) }),
     };
     let mut r = actions::Reader::new(&chars, opts.mode);
@@ -203,4 +207,49 @@ pub fn read_here(text: &str, opts: ReadOptions) -> Result<(sx::Sx, Vec<(String, 
         None => Vec::new(),
     };
     Ok((ir, bindings))
+}
+
+/// Does the text write a map constructor's entry with `:=' between its key
+/// and value — `map{ KEY := VALUE }', the XSLT 3.0 drafts' syntax, where
+/// XPath 3.1 §3.11.1.1 (Map Constructors) writes `KEY : VALUE'? A scan of the
+/// characters, string literals skipped: a `:=' at the top brace level of a
+/// `map {' … `}'. Asked only of a text the grammar has refused, to name the
+/// construct in its XPST0003 (cl plan-0729 item 3; the CL engine's
+/// PRE-RECOMMENDATION-MAP-ENTRY-P).
+pub fn pre_recommendation_map_entry(chars: &[char]) -> bool {
+    let n = chars.len();
+    let mut i = 0;
+    while i + 3 <= n {
+        if chars[i..i + 3] == ['m', 'a', 'p'] {
+            let mut j = i + 3;
+            while j < n && chars[j].is_whitespace() {
+                j += 1;
+            }
+            if j < n && chars[j] == '{' {
+                let (mut depth, mut delimiter) = (1usize, None);
+                for k in j + 1..n {
+                    let c = chars[k];
+                    match delimiter {
+                        Some(d) => {
+                            if c == d {
+                                delimiter = None;
+                            }
+                        }
+                        None if c == '"' || c == '\'' => delimiter = Some(c),
+                        None if c == '{' => depth += 1,
+                        None if c == '}' => {
+                            depth -= 1;
+                            if depth == 0 {
+                                break;
+                            }
+                        }
+                        None if depth == 1 && c == ':' && chars.get(k + 1) == Some(&'=') => return true,
+                        None => {}
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+    false
 }

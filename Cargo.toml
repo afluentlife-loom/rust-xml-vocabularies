@@ -50,7 +50,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 authors = ["David Hart"]
@@ -77,16 +77,16 @@ prefix = "weft"
 # The workspace's own crates, each a path and the version it publishes at
 # (cargo package refuses a path dependency without one: plan-0648's R-B2).
 [workspace.dependencies]
-xdm-generated = { package = "weft-xdm-generated", path = "crates/xdm-generated", version = "0.2.1" }
-xdm = { package = "weft-xdm", path = "crates/xdm", version = "0.2.1" }
-xquery-parser = { package = "weft-xquery-parser", path = "crates/xquery-parser", version = "0.2.1" }
-xpath-ir = { package = "weft-xpath-ir", path = "crates/xpath-ir", version = "0.2.1", default-features = false }
-xpath-parse = { package = "weft-xpath-parse", path = "crates/xpath-parse", version = "0.2.1", default-features = false }
-xpath-ffi = { package = "weft-xpath-ffi", path = "crates/xpath-ffi", version = "0.2.1", default-features = false }
-xslt-runner = { package = "weft-xslt-runner", path = "crates/xslt-runner", version = "0.2.1" }
-svg-syntax = { package = "weft-svg-syntax", path = "crates/svg-syntax", version = "0.2.1" }
-xforms = { package = "weft-xforms", path = "crates/xforms", version = "0.2.1", default-features = false }
-xpointer = { package = "weft-xpointer", path = "crates/xpointer", version = "0.2.1", default-features = false }
+xdm-generated = { package = "weft-xdm-generated", path = "crates/xdm-generated", version = "0.3.0" }
+xdm = { package = "weft-xdm", path = "crates/xdm", version = "0.3.0" }
+xquery-parser = { package = "weft-xquery-parser", path = "crates/xquery-parser", version = "0.3.0" }
+xpath-ir = { package = "weft-xpath-ir", path = "crates/xpath-ir", version = "0.3.0", default-features = false }
+xpath-parse = { package = "weft-xpath-parse", path = "crates/xpath-parse", version = "0.3.0", default-features = false }
+xpath-ffi = { package = "weft-xpath-ffi", path = "crates/xpath-ffi", version = "0.3.0", default-features = false }
+xslt-runner = { package = "weft-xslt-runner", path = "crates/xslt-runner", version = "0.3.0" }
+svg-syntax = { package = "weft-svg-syntax", path = "crates/svg-syntax", version = "0.3.0" }
+xforms = { package = "weft-xforms", path = "crates/xforms", version = "0.3.0", default-features = false }
+xpointer = { package = "weft-xpointer", path = "crates/xpointer", version = "0.3.0", default-features = false }
 
 [profile.release]
 lto = true

@@ -263,11 +263,30 @@ impl Ext for XslCall {
                 Ok(rt::boolean(u == crate::types::XS_NS && (xdm_generated::atomic_types::atomic_type(&l).is_some() || matches!(l.as_str(), "anyType" | "anySimpleType" | "untyped" | "numeric" | "error"))))
             }
             XslFn::UnparsedEntityUri | XslFn::UnparsedEntityPublicId => {
-                string_of(arg(0)?, "fn:unparsed-entity-uri")?;
-                if self.args.len() == 1 && !matches!(cx.focus.item, Some(Item::Node(_))) {
-                    return Err(XdmError::new(if self.f == XslFn::UnparsedEntityUri { "XTDE1370" } else { "XTDE1380" }, "fn:unparsed-entity-uri: there is no context node"));
+                let uri = self.f == XslFn::UnparsedEntityUri;
+                let (name, code) = if uri { ("fn:unparsed-entity-uri", "XTDE1370") } else { ("fn:unparsed-entity-public-id", "XTDE1380") };
+                let entity = string_of(arg(0)?, name)?;
+                let mut top = match self.args.get(1) {
+                    Some(a) => match a.eval(cx)?.as_slice() {
+                        [Item::Node(n)] => *n,
+                        _ => return Err(XdmError::new("XPTY0004", format!("{name}: the second argument is not one node"))),
+                    },
+                    None => match &cx.focus.item {
+                        Some(Item::Node(n)) => *n,
+                        _ => return Err(XdmError::new(code, format!("{name}: there is no context node"))),
+                    },
+                };
+                while let Some(p) = top.parent() {
+                    top = p;
                 }
-                Ok(rt::string(""))
+                if top.kind() != xdm::NodeKind::Document {
+                    return Err(XdmError::new(code, format!("{name}: the node is in no document")));
+                }
+                let found = top.document().unparsed.as_ref().and_then(|u| u.iter().find(|e| e.name == entity));
+                Ok(match (uri, found) {
+                    (true, e) => vec![Item::Atomic(AtomicValue::AnyUri(e.map_or("", |e| &e.uri).into()))],
+                    (false, e) => rt::string(e.and_then(|e| e.public.as_deref()).unwrap_or("")),
+                })
             }
             XslFn::CurrentOutputUri => Ok(Vec::new()),
             XslFn::AccumulatorBefore | XslFn::AccumulatorAfter => {
@@ -293,11 +312,31 @@ impl Ext for XslCall {
                     Some(a) => a.eval(cx)?,
                     None => cx.focus.context_item().cloned().into_iter().collect(),
                 };
-                let mut b = Builder::new();
-                b.set_sequence_mode(true);
-                super::exec::copy_items(&mut b, &v, true);
                 let arena = d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena"))?;
-                b.finish_items(arena, None)
+                let made = if self.f == XslFn::Snapshot {
+                    let mut made = Vec::with_capacity(v.len());
+                    for item in &v {
+                        match item.as_node() {
+                            Some(n) => made.push(Item::Node(super::exec::snapshot(n, arena)?)),
+                            None => made.push(item.clone()),
+                        }
+                    }
+                    made
+                } else {
+                    let mut b = Builder::new();
+                    b.set_sequence_mode(true);
+                    super::exec::copy_items(&mut b, &v, true);
+                    b.finish_items(arena, None)?
+                };
+                // both copy the accumulators' values (XSLT 3.0 §18.4)
+                if !super::exec::sheet(d)?.accumulators.is_empty() {
+                    for (copy, original) in made.iter().zip(&v) {
+                        if let (Some(c), Some(o)) = (copy.as_node(), original.as_node()) {
+                            d.xsl.accumulators.copied(c, o);
+                        }
+                    }
+                }
+                Ok(made)
             }
             XslFn::Key => super::exec::key(&string_of(arg(0)?, "fn:key")?, &self.ns, arg(1)?, match self.args.get(2) {
                 Some(t) => Some(t.eval(cx)?),

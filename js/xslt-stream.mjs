@@ -147,15 +147,29 @@ export function frame(a, b) {
  * template blocks (TARGETS_BOOT first). Throws XSLTError BURST when a batch's
  * result is not framed as the first batch's — a stylesheet that is not
  * record-local.
+ *
+ * What the reader is told (cl plan-0730): the text, in order, never taken
+ * back — a BURST error after some batches leaves them given. ONCOMPLETE,
+ * when given, is called with {href, method, chars, batch} for each
+ * secondary result once its template block has been enqueued, and with
+ * {href: '', method, chars} for the principal — chars every character
+ * enqueued for the page — once its last (the frame's suffix) are, before
+ * END's text. PROGRESS, when given, is called
+ * after each batch and once at the end with {input, output, transforms,
+ * final}: the characters read and enqueued so far, each only growing.
+ * Neither costs anything when absent.
  */
-export function burst(engine, sheet, base, { end = () => '', first = 16384, max = 1 << 20, targets = true } = {}) {
+export function burst(engine, sheet, base, { end = () => '', first = 16384, max = 1 << 20, targets = true, onComplete = null, progress = null } = {}) {
   const sp = new RecordSplitter();
   let threshold = first;
   let prefix = null, suffix = null;
   const stats = { mode: 'burst', transforms: 0, ms: 0, records: 0, firstAt: null, memory: 0, peakMemory: 0 };
+  let input = 0, output = 0, method = null;
+  const give = (ctl, text) => { output += text.length; ctl.enqueue(text); };
+  const tell = (final = false) => { if (progress) progress({ input, output, transforms: stats.transforms, final }); };
   const run = (records) => {
     const t0 = performance.now();
-    const r = engine.transform(sheet, sp.wrap(records), base, new Map(), { text: true, columns: false, secondary: targets });
+    const r = engine.transform(sheet, sp.wrap(records), base, new Map(), { text: true, columns: false, secondary: targets || !!onComplete });
     stats.ms += performance.now() - t0;
     stats.transforms++;
     stats.memory = engine.memory.buffer.byteLength;
@@ -168,17 +182,21 @@ export function burst(engine, sheet, base, { end = () => '', first = 16384, max 
       const empty = run('');
       [prefix, suffix] = frame(empty.text, r.text);
       if (prefix + suffix !== empty.text) throw new XSLTError('BURST', 'the empty document\'s result is not a frame: the stylesheet is not record-local');
-      if (targets) ctl.enqueue(TARGETS_BOOT);
-      ctl.enqueue(prefix);
+      if (targets) give(ctl, TARGETS_BOOT);
+      give(ctl, prefix);
       stats.firstAt = performance.now();
+      method = r.method;
     } else if (!r.text.startsWith(prefix) || !r.text.endsWith(suffix) || r.text.length < prefix.length + suffix.length) {
       throw new XSLTError('BURST', 'a batch\'s result is not framed as the first batch\'s: the stylesheet is not record-local');
     }
-    ctl.enqueue(r.text.slice(prefix.length, r.text.length - suffix.length));
-    if (targets) ctl.enqueue(targetsMarkup(r.secondary));
+    give(ctl, r.text.slice(prefix.length, r.text.length - suffix.length));
+    if (targets) give(ctl, targetsMarkup(r.secondary));
+    if (onComplete) for (const { href, method: m, text } of r.secondary ?? []) onComplete({ href, method: m, chars: text.length, batch: stats.transforms });
+    tell();
   };
   return {
     transform(chunk, ctl) {
+      input += chunk.length;
       sp.feed(chunk);
       while (sp.pending() >= threshold) {
         emit(ctl, sp.take(threshold));
@@ -192,7 +210,9 @@ export function burst(engine, sheet, base, { end = () => '', first = 16384, max 
         if (!sp.pending()) break;
         threshold = Math.min(max, threshold * 2);
       }
-      ctl.enqueue(suffix);
+      give(ctl, suffix);
+      if (onComplete) onComplete({ href: '', method, chars: output });
+      tell(true);
       ctl.enqueue(end(stats));
     },
   };

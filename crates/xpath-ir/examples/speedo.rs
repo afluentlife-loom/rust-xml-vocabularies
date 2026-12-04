@@ -17,6 +17,9 @@
 //! as cl's perf-ratchet reads it; the case's thread the only busy one),
 //! `INSTRUCTIONS NAME N' (cl plan-0621).
 //!
+//! With SPEEDO_TRUST_EXTERNAL set, the file system is opened for each run
+//! (xdm::dtd::with_file_system), so external entities are read (cl plan-0729).
+//!
 //! With SPEEDO_SITES=BYTES the allocator also takes the stack once every
 //! BYTES allocated on that thread and, after the runs, prints the frames of
 //! this workspace's crates under each sample, heaviest first — the
@@ -234,8 +237,14 @@ fn main() {
         let _ = NEXT.try_with(|n| n.set(every));
         let mut best: Option<(f64, [Stage; 4])> = None;
         let mut first: Option<String> = None;
+        // SPEEDO_TRUST_EXTERNAL: the file system opened for the run, so a
+        // stylesheet's or source's external entities are read, as Saxon reads
+        // them by default (cl plan-0729: XT-Speedo docbook-tests-001's
+        // autoidx.xsl reads ../common/entities.ent)
+        let trust = std::env::var("SPEEDO_TRUST_EXTERNAL").is_ok();
         for _ in 0..runs {
-            match run_a(&row[1], &row[2], &row[3]) {
+            let r = if trust { xdm::dtd::with_file_system(|| run_a(&row[1], &row[2], &row[3])) } else { run_a(&row[1], &row[2], &row[3]) };
+            match r {
                 Ok((st, text)) => {
                     let total: f64 = st.iter().map(|s| s.0).sum();
                     if best.as_ref().map_or(true, |b| total < b.0) {

@@ -86,6 +86,10 @@ fn static_errors_are_raised_at_compile_time() {
 #[test]
 fn try_catch_and_iterate() {
     let s = r#"<xsl:template match="/"><out><xsl:try><xsl:sequence select="error(xs:QName('err:FOER0000'))"/><xsl:catch errors="err:FOER0000" xmlns:err="http://www.w3.org/2005/xqt-errors"><c/></xsl:catch></xsl:try>
-               <xsl:iterate select="1 to 5"><xsl:param name="sum" select="0"/><xsl:on-completion><s><xsl:value-of select="$sum"/></s></xsl:on-completion><xsl:if test=". = 4"><xsl:break><b><xsl:value-of select="$sum"/></b></xsl:break></xsl:if><xsl:next-iteration><xsl:with-param name="sum" select="$sum + ."/></xsl:next-iteration></xsl:iterate></out></xsl:template>"#;
+               <xsl:iterate select="1 to 5"><xsl:param name="sum" select="0"/><xsl:on-completion><s><xsl:value-of select="$sum"/></s></xsl:on-completion><xsl:choose><xsl:when test=". = 4"><xsl:break><b><xsl:value-of select="$sum"/></b></xsl:break></xsl:when><xsl:otherwise><xsl:next-iteration><xsl:with-param name="sum" select="$sum + ."/></xsl:next-iteration></xsl:otherwise></xsl:choose></xsl:iterate></out></xsl:template>"#;
     assert_eq!(run(s, "<r/>").unwrap(), format!(r#"{DECL}<out><c xmlns:err="http://www.w3.org/2005/xqt-errors"/><b>6</b></out>"#));
+    // an xsl:break with anything after its xsl:if is in no tail position
+    // (XSLT 3.0 §7.2)
+    let s = s.replace("<xsl:choose><xsl:when", "<xsl:if").replace("</xsl:when><xsl:otherwise>", "</xsl:if>").replace("</xsl:otherwise></xsl:choose>", "");
+    assert_eq!(run(&s, "<r/>"), Err("XTSE3120".to_string()));
 }

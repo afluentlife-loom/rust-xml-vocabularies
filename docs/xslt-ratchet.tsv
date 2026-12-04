@@ -60,96 +60,96 @@ cl	fn:transform	agree	3
 cl	fn:transform	exact	3
 cl	fn:transform	passes	3
 cl	packages	same	19
-cl	packages	agree	29
-cl	packages	exact	29
-cl	packages	passes	29
+cl	packages	agree	40
+cl	packages	exact	40
+cl	packages	passes	40
 cl	xsl:evaluate	same	15
 cl	xsl:evaluate	agree	29
 cl	xsl:evaluate	exact	23
 cl	xsl:evaluate	passes	28
-cl	accumulators	same	63
-cl	accumulators	agree	79
-cl	accumulators	exact	78
-cl	accumulators	passes	79
+cl	accumulators	same	70
+cl	accumulators	agree	87
+cl	accumulators	exact	87
+cl	accumulators	passes	87
 cl	xsl:iterate	same	23
-cl	xsl:iterate	agree	34
-cl	xsl:iterate	exact	31
-cl	xsl:iterate	passes	34
-cl	streaming	same	2146
-cl	streaming	agree	2367
-cl	streaming	exact	2365
-cl	streaming	passes	2325
-cl	maps/arrays/JSON	same	169
-cl	maps/arrays/JSON	agree	301
-cl	maps/arrays/JSON	exact	300
-cl	maps/arrays/JSON	passes	283
-cl	format-number/date, xsl:number	same	370
-cl	format-number/date, xsl:number	agree	427
-cl	format-number/date, xsl:number	exact	423
-cl	format-number/date, xsl:number	passes	406
+cl	xsl:iterate	agree	42
+cl	xsl:iterate	exact	41
+cl	xsl:iterate	passes	42
+cl	streaming	same	2186
+cl	streaming	agree	2407
+cl	streaming	exact	2405
+cl	streaming	passes	2364
+cl	maps/arrays/JSON	same	172
+cl	maps/arrays/JSON	agree	306
+cl	maps/arrays/JSON	exact	305
+cl	maps/arrays/JSON	passes	288
+cl	format-number/date, xsl:number	same	484
+cl	format-number/date, xsl:number	agree	543
+cl	format-number/date, xsl:number	exact	541
+cl	format-number/date, xsl:number	passes	520
 cl	regex	same	105
-cl	regex	agree	115
-cl	regex	exact	115
-cl	regex	passes	109
-cl	serialization	same	329
-cl	serialization	agree	386
-cl	serialization	exact	379
-cl	serialization	passes	314
-cl	templates and modes	same	455
-cl	templates and modes	agree	489
-cl	templates and modes	exact	485
-cl	templates and modes	passes	450
+cl	regex	agree	118
+cl	regex	exact	118
+cl	regex	passes	111
+cl	serialization	same	365
+cl	serialization	agree	428
+cl	serialization	exact	422
+cl	serialization	passes	348
+cl	templates and modes	same	465
+cl	templates and modes	agree	521
+cl	templates and modes	exact	520
+cl	templates and modes	passes	473
 cl	schema-aware typing	same	14
 cl	schema-aware typing	agree	15
 cl	schema-aware typing	exact	15
 cl	schema-aware typing	passes	4
-cl	other	same	4314
-cl	other	agree	5239
-cl	other	exact	5163
-cl	other	passes	4974
-cl	TOTAL	same	8024
-cl	TOTAL	agree	9513
-cl	TOTAL	exact	9409
-cl	TOTAL	passes	9038
+cl	other	same	4417
+cl	other	agree	5548
+cl	other	exact	5510
+cl	other	passes	5201
+cl	TOTAL	same	8337
+cl	TOTAL	agree	10087
+cl	TOTAL	exact	10030
+cl	TOTAL	passes	9509
 swift	fn:transform	same	2
 swift	fn:transform	agree	3
 swift	fn:transform	exact	3
 swift	packages	same	19
-swift	packages	agree	29
-swift	packages	exact	29
+swift	packages	agree	36
+swift	packages	exact	36
 swift	xsl:evaluate	same	8
 swift	xsl:evaluate	agree	16
 swift	xsl:evaluate	exact	14
-swift	accumulators	same	17
-swift	accumulators	agree	24
-swift	accumulators	exact	23
+swift	accumulators	same	19
+swift	accumulators	agree	27
+swift	accumulators	exact	27
 swift	xsl:iterate	same	15
-swift	xsl:iterate	agree	22
-swift	xsl:iterate	exact	20
-swift	streaming	same	1547
-swift	streaming	agree	1668
-swift	streaming	exact	1667
-swift	maps/arrays/JSON	same	77
-swift	maps/arrays/JSON	agree	95
-swift	maps/arrays/JSON	exact	95
-swift	format-number/date, xsl:number	same	132
-swift	format-number/date, xsl:number	agree	143
-swift	format-number/date, xsl:number	exact	142
+swift	xsl:iterate	agree	30
+swift	xsl:iterate	exact	29
+swift	streaming	same	1584
+swift	streaming	agree	1705
+swift	streaming	exact	1704
+swift	maps/arrays/JSON	same	79
+swift	maps/arrays/JSON	agree	99
+swift	maps/arrays/JSON	exact	99
+swift	format-number/date, xsl:number	same	134
+swift	format-number/date, xsl:number	agree	145
+swift	format-number/date, xsl:number	exact	144
 swift	regex	same	51
-swift	regex	agree	55
-swift	regex	exact	55
-swift	serialization	same	124
-swift	serialization	agree	131
-swift	serialization	exact	130
+swift	regex	agree	56
+swift	regex	exact	56
+swift	serialization	same	132
+swift	serialization	agree	140
+swift	serialization	exact	140
 swift	templates and modes	same	164
-swift	templates and modes	agree	179
-swift	templates and modes	exact	177
+swift	templates and modes	agree	190
+swift	templates and modes	exact	190
 swift	schema-aware typing	same	4
 swift	schema-aware typing	agree	5
 swift	schema-aware typing	exact	5
-swift	other	same	1629
-swift	other	agree	1771
-swift	other	exact	1751
-swift	TOTAL	same	3789
-swift	TOTAL	agree	4141
-swift	TOTAL	exact	4111
+swift	other	same	1688
+swift	other	agree	1887
+swift	other	exact	1879
+swift	TOTAL	same	3899
+swift	TOTAL	agree	4339
+swift	TOTAL	exact	4326

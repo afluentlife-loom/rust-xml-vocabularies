@@ -1,0 +1,274 @@
+# docs/xslt-wrong-answers.tsv — what this processor is known to get wrong over
+# the W3C XSLT 3.0 suite, and the ceiling of those it says nothing about (cl
+# plan-0727, decision 1247). Each result that differs from the CL engine's, judged
+# by the suite's own assertions: KIND, set, case, why (tools/xslt-notices.py says
+# what each kind is). The ceiling, the wrong answers that come with neither an
+# error nor a conformance notice, only falls: tools/xslt-ratchet.sh --book.
+ceiling	92
+wrong	accessor	accessor-006	base-uri-namespace-node
+wrong	accessor	accessor-027	base-uri-namespace-node
+wrong	accessor	accessor-028	base-uri-namespace-node
+wrong	accumulator	accumulator-023	accumulator-import
+wrong	accumulator	accumulator-027	accumulator-import
+wrong	analyze-string	analyze-string-076	pattern-regex-group
+wrong	arrays	arrays-302	array-skipped
+wrong	attribute-set	attribute-set-0107	copy-focus
+wrong	backwards	backwards-038	compat-arithmetic
+wrong	base-uri	base-uri-006	resolve-uri-fragment
+wrong	base-uri	base-uri-023	base-uri-namespace-node
+wrong	base-uri	base-uri-024	base-uri-constructed
+wrong	base-uri	base-uri-046	base-uri-constructed
+wrong	base-uri	base-uri-053	base-uri-of-copy
+wrong	bug	bug-3801	other-single
+wrong	character-map	character-map-009	character-map-html-uri
+wrong	collations	collations-0104	grouping-collation
+wrong	collations	collations-0105	grouping-collation
+wrong	collations	collations-0107	grouping-collation
+wrong	collations	collations-0128	evaluate-static-context
+wrong	context-item	context-item-002	unrefused XTTE0590
+wrong	context-item	context-item-004	unrefused XTTE0590
+wrong	context-item	context-item-005	unrefused XTTE0590
+wrong	context-item	context-item-013	unrefused XTTE0590
+wrong	context-item	context-item-017	unrefused XPDY0002
+wrong	context-item	context-item-902	unrefused XPST0051
+wrong	context-item	context-item-903	unrefused XPST0008
+wrong	context-item	context-item-912	unrefused XTTE0590
+wrong	copy	copy-1221	copy-namespaces-no
+wrong	copy	copy-4502	copy-focus
+wrong	copy-of	copy-of-012	unrefused XPDY0002
+wrong	current-output-uri	current-output-uri-901	unrefused XPST0017
+wrong	current-output-uri	current-output-uri-902	unrefused XTDE3160
+wrong	docbook	docbook-003	id-in-fragment
+wrong	docbook	docbook-004	id-in-fragment
+wrong	error	error-0150b	unrefused XTSE0150
+wrong	error	error-0560b	unrefused XTDE0560
+wrong	error	error-1071b	unrefused XTDE1071
+wrong	error	error-1500a	unrefused XTDE1500
+wrong	error	error-3010a	unrefused XTSE3010
+wrong	error	error-3020a	unrefused XTSE3020
+wrong	error	error-3080a	unrefused XTSE3080
+wrong	error	error-3100a	unrefused XTTE3100
+wrong	error	error-3170a	unrefused XTTE3170
+wrong	error	error-3362a	unrefused XTDE3362
+wrong	error	error-3362b	unrefused XTDE3362
+wrong	evaluate	evaluate-030	evaluate-static-context
+wrong	evaluate	evaluate-049	evaluate-static-context
+wrong	for-each-group	for-each-group-015b	unrefused XTDE1071
+wrong	for-each-group	for-each-group-087	composite-grouping-key
+wrong	format-number	format-number-055	decimal-format-import
+wrong	function	function-0302b	function-available
+wrong	function	function-1025	other-single
+wrong	function	function-1026	other-single
+wrong	function	function-1901	function-available
+wrong	function	function-2001	function-available
+wrong	function-available	function-available-1008	function-available
+wrong	function-available	function-available-1010	function-available
+wrong	function-available	function-available-1016	function-available
+wrong	global-context-item	glob-cxt-item-012	unrefused XTDE3086
+wrong	higher-order-functions	higher-order-functions-034	other-single
+wrong	higher-order-functions	higher-order-functions-060	unrefused XPTY0004
+wrong	higher-order-functions	higher-order-functions-066	unrefused XPTY0004
+right	higher-order-functions	higher-order-functions-067	the assertions accept it
+wrong	higher-order-functions	higher-order-functions-070	unrefused XPST0008
+wrong	id	id-001	id-in-fragment
+wrong	import	import-1601	other-single
+wrong	initial-mode	initial-mode-003	unrefused XTDE0050
+wrong	iterate	iterate-035	iterate-break-in-try
+wrong	key	key-087	key-namespace-node
+wrong	key	key-090	key-namespace-node
+wrong	key	key-093	key-composite-subtree
+wrong	match	match-048	pattern-child-document
+wrong	match	match-079	unrefused XTSE0340
+wrong	math	math-3315	other-single
+wrong	merge	merge-067	unrefused XTDE3362
+wrong	merge	merge-092	merge-key-position
+right	message	message-0501	the assertions accept it
+wrong	mode	mode-1106b	unrefused XTDE3362
+wrong	mode	mode-1106e	unrefused XTDE3362
+wrong	mode	mode-1107b	unrefused XTDE3362
+wrong	mode	mode-1401	current-mode-reset
+wrong	mode	mode-1403	current-mode-reset
+wrong	mode	mode-1404	current-mode-reset
+wrong	mode	mode-1902	unrefused XTDE0045
+right	namespace	namespace-0913	the assertions accept it
+right	namespace	namespace-0914	the assertions accept it
+right	namespace	namespace-2605	the assertions accept it
+right	namespace	namespace-2606	the assertions accept it
+right	namespace	namespace-2609	the assertions accept it
+right	namespace	namespace-2610	the assertions accept it
+wrong	namespace	namespace-2619	other-single
+right	namespace	namespace-2625	the assertions accept it
+right	namespace	namespace-2626	the assertions accept it
+wrong	namespace	namespace-3001	other-single
+wrong	namespace-alias	namespace-alias-1904	namespace-alias-default
+wrong	namespace-alias	namespace-alias-1908	namespace-alias-default
+wrong	namespace-alias	namespace-alias-1909	namespace-alias-default
+wrong	next-match	next-match-024	other-single
+wrong	next-match	next-match-029	unrefused XTDE0560
+wrong	next-match	next-match-030	unrefused XTDE0560
+wrong	normalize-unicode	normalize-unicode-010	normalization-form
+wrong	normalize-unicode	normalize-unicode-016	normalization-form
+wrong	output	output-0146	normalization-form
+wrong	output	output-0167	normalization-form
+wrong	output	output-0169	normalization-form
+wrong	output	output-0187	unrefused SEPM0009
+wrong	output	output-0194	unrefused SESU0013
+wrong	output	output-0196	unrefused SERE0015
+wrong	output	output-0211	html5-prefixes
+wrong	output	output-0214	html5-prefixes
+wrong	output	output-0215	html5-prefixes
+wrong	output	output-0221	html5-prefixes
+wrong	output	output-0225	html5-prefixes
+wrong	output	output-0226	html5-prefixes
+wrong	output	output-0284	unrefused SEPM0016
+wrong	output	output-0311	doctype-quote
+wrong	output	output-0602a	html5-prefixes
+wrong	output	output-0602b	html5-prefixes
+wrong	output	output-0603a	html5-prefixes
+wrong	output	output-0716	method-json-tree
+wrong	output	output-0717	method-json-tree
+wrong	package-version	package-version-909	unrefused FOAR0001
+right	sf-unparsed-entity-uri	sf-unparsed-entity-01	the assertions accept it
+wrong	shadow	shadow-003	shadow-on-module
+wrong	shadow	shadow-004	shadow-on-module
+wrong	shadow	shadow-006	shadow-on-module
+wrong	si-fork	si-fork-113	fork-group-absent
+wrong	si-fork	si-fork-114	fork-group-absent
+wrong	si-fork	si-fork-115	fork-group-absent
+wrong	si-fork	si-fork-815	method-json-tree
+wrong	si-where-populated	si-coco-013	where-populated
+wrong	sort	sort-029	unrefused XTDE0030
+wrong	source-document	non-stream-201	unrefused XTDE3362
+wrong	streamable	streamable-116	other-single
+wrong	system-property	system-property-022	unrefused XTDE3160
+wrong	try	try-028	unrefused FOAR0001
+wrong	tunnel	tunnel-0113	tunnel-through-function
+wrong	tunnel	tunnel-0207	tunnel-through-function
+wrong	type-available	type-available-0147	function-available
+right	unparsed-entity-uri	unparsed-entity-01	the assertions accept it
+wrong	use-when	use-when-0119	use-when-base-uri
+wrong	use-when	use-when-0407a	function-available
+wrong	use-when	use-when-0501	use-when-sort
+wrong	variable	variable-0118	unrefused XPST0008
+wrong	where-populated	coco-013	where-populated
+wrong	xml-version	xml-version-029	unrefused SERE0006
+wrong	xml-version	xml-version-030	unrefused SERE0006
+wrong	xpath-default-namespace	xpath-default-namespace-0201	strip-space-namespace
+both	si-fork	si-fork-953	unrefused XTSE3430
+noticed	document	document-1503	the fragment identifiers are ignored: the count of roots asserted is the same
+noticed	maps	maps-017	the tree is written as XML, not JSON: the assertion is on the tree
+noticed	output	output-0213	prefixes kept under HTML 5: the assertion asks only that there be no DOCTYPE
+noticed	output	output-0602c	prefixes kept under HTML 5: the assertion looks at another element
+noticed	output	output-0603b	prefixes kept under HTML 5: the assertion looks at another element
+noticed	output	output-0603c	prefixes kept under HTML 5: the assertion looks at another element
+noticed	xpath-default-namespace	xpath-default-namespace-0202	the two declarations are read as one name: this order gives the result asserted
+choice	date	date-094e	a date beyond the engine's range, which is the implementation's own (F&O 3.1 §9.2 Date/time datatypes: limits)
+choice	date	date-094f	a date beyond the engine's range, which is the implementation's own (F&O 3.1 §9.2 Date/time datatypes: limits)
+choice	date	date-095e	a date beyond the engine's range, which is the implementation's own (F&O 3.1 §9.2 Date/time datatypes: limits)
+choice	date	date-095f	a date beyond the engine's range, which is the implementation's own (F&O 3.1 §9.2 Date/time datatypes: limits)
+choice	namespace	namespace-2614	the prefix namespace fixup invents (XSLT 3.0 §5.7.3 Namespace Fixup)
+choice	namespace-alias	namespace-alias-1903	the prefix namespace fixup invents (XSLT 3.0 §5.7.3 Namespace Fixup)
+choice	output	output-0102c	a quotation mark as &quot; or &#34; is one character (Serialization 3.1 §5 XML Output Method)
+choice	output	output-0103c	a quotation mark as &quot; or &#34; is one character (Serialization 3.1 §5 XML Output Method)
+choice	try	try-018	err:module and err:line-number may be absent where not known (XSLT 3.0 §8.3 Try/Catch)
+choice	try	try-019	err:description is the implementation's text, or absent (XSLT 3.0 §8.3 Try/Catch)
+choice	try	try-021	err:module and err:line-number may be absent where not known (XSLT 3.0 §8.3 Try/Catch)
+choice	try	try-022	err:module and err:line-number may be absent where not known (XSLT 3.0 §8.3 Try/Catch)
+choice	try	try-034	a processor that can roll back need not raise XTDE3530 (XSLT 3.0 §8.3 Try/Catch)
+choice	xml-version	xml-version-022	the prefix namespace fixup invents (XSLT 3.0 §5.7.3 Namespace Fixup)
+choice	xml-version	xml-version-023	read by hand: the result is the expected one; the judge could not read its C0 characters back
+right	accumulator	accumulator-089	the assertions accept it
+right	accumulator	accumulator-090	the assertions accept it
+right	apply-templates	conflict-resolution-1301	the assertions accept it
+right	arrays	arrays-304	the assertions accept it
+right	arrays	arrays-306	the assertions accept it
+right	attribute	attribute-0002	the assertions accept it
+right	attribute	attribute-0004	the assertions accept it
+right	attribute	attribute-0801	the assertions accept it
+right	axes	axes-050	the assertions accept it
+right	bug	bug-2701	the assertions accept it
+right	bug	bug-3501	the assertions accept it
+right	copy	copy-3102	the assertions accept it
+right	copy	copy-3701	the assertions accept it
+right	copy	copy-3702	the assertions accept it
+right	copy-of	copy-of-010	the assertions accept it
+right	document	document-2011	the assertions accept it
+right	element	element-0305	the assertions accept it
+right	element	element-0306	the assertions accept it
+right	element	element-0310	the assertions accept it
+right	element	element-0311	the assertions accept it
+right	error	error-0865a	the assertions accept it
+right	error	error-0905b	the assertions accept it
+right	error	error-3530a	the assertions accept it
+right	function	function-1101	the assertions accept it
+right	json-to-xml	json-to-xml-escape-002	the assertions accept it
+right	json-to-xml	json-to-xml-escape-004	the assertions accept it
+right	key	key-044	the assertions accept it
+right	key	key-097	the assertions accept it
+right	lre	lre-005	the assertions accept it
+right	lre	lre-028	the assertions accept it
+right	maps	maps-017	the assertions accept it
+right	mode	mode-0011	the assertions accept it
+right	mode	mode-0016	the assertions accept it
+right	namespace	namespace-1104	the assertions accept it
+right	namespace	namespace-2001	the assertions accept it
+right	namespace	namespace-2101	the assertions accept it
+right	namespace	namespace-2201	the assertions accept it
+right	namespace	namespace-2503	the assertions accept it
+right	namespace	namespace-2616	the assertions accept it
+right	namespace	namespace-2801	the assertions accept it
+right	namespace	namespace-3002	the assertions accept it
+right	namespace	namespace-3003	the assertions accept it
+right	namespace	namespace-3004	the assertions accept it
+right	namespace	namespace-3155	the assertions accept it
+right	namespace	namespace-3202	the assertions accept it
+right	namespace	namespace-4801	the assertions accept it
+right	namespace-alias	namespace-alias-1910	the assertions accept it
+right	next-match	next-match-038	the assertions accept it
+right	node	node-1601	the assertions accept it
+right	output	output-0213	the assertions accept it
+right	output	output-0602c	the assertions accept it
+right	output	output-0603b	the assertions accept it
+right	output	output-0603c	the assertions accept it
+right	sf-copy-of	sf-copy-of-021	the assertions accept it
+right	sf-copy-of	sf-copy-of-025	the assertions accept it
+right	sf-snapshot	sf-snapshot-0321	the assertions accept it
+right	sf-snapshot	sf-snapshot-0325	the assertions accept it
+right	si-LRE	si-lre-029	the assertions accept it
+right	si-LRE	si-lre-904	the assertions accept it
+right	si-LRE	si-lre-905	the assertions accept it
+right	si-copy	si-copy-021	the assertions accept it
+right	si-copy	si-copy-025	the assertions accept it
+right	si-copy	si-copy-028	the assertions accept it
+right	si-copy	si-copy-029	the assertions accept it
+right	si-copy	si-copy-047	the assertions accept it
+right	si-copy-of	si-copy-of-021	the assertions accept it
+right	si-copy-of	si-copy-of-025	the assertions accept it
+right	si-document	si-document-022	the assertions accept it
+right	si-document	si-document-023	the assertions accept it
+right	si-document	si-document-024	the assertions accept it
+right	si-element	si-element-029	the assertions accept it
+right	si-element	si-element-049	the assertions accept it
+right	si-fork	si-fork-801	the assertions accept it
+right	string	string-133	the assertions accept it
+right	strip-space	strip-space-018	the assertions accept it
+right	strip-space	strip-space-029	the assertions accept it
+right	su-absorbing	su-absorbing-301	the assertions accept it
+right	sx-SquareArrayConstructor	sx-square-array-141	the order of nodes of two documents is the implementation's (XPath 3.1 §2.4.1 Document Order): the assertions accept both
+right	sx-SquareArrayConstructor	sx-square-array-143	the assertions accept it
+right	sx-UnionExpr	sx-union-002	the assertions accept it
+right	try	try-035	the assertions accept it
+right	use-when	use-when-0405	the assertions accept it
+right	where-populated	coco-100	the assertions accept it
+right	whitespace	whitespace-025	the assertions accept it
+other	error	error-0905a	not an XSLT 3.0 case, or a feature this run has not
+other	error	error-1120a	not an XSLT 3.0 case, or a feature this run has not
+other	error	error-1150a	not an XSLT 3.0 case, or a feature this run has not
+other	for-each-group	for-each-group-015a	not an XSLT 3.0 case, or a feature this run has not
+other	function	function-0302	not an XSLT 3.0 case, or a feature this run has not
+other	function	function-1902	not an XSLT 3.0 case, or a feature this run has not
+other	package-version	package-version-912a	not an XSLT 3.0 case, or a feature this run has not
+other	package-version	package-version-912b	not an XSLT 3.0 case, or a feature this run has not
+other	type-available	type-available-0148	not an XSLT 3.0 case, or a feature this run has not
+other	use-when	use-when-0406	not an XSLT 3.0 case, or a feature this run has not
+other	use-when	use-when-0407	not an XSLT 3.0 case, or a feature this run has not

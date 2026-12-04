@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<?head pi?>
+<!--top comment-->
+<cat xmlns:x="urn:x" n="N">
+  <item id="i1" x:k="a"><name>one</name><note>first &amp; <b>bold</b> tail</note></item>
+  <item id="i2" flag="1"><name>two</name><!--c2--><note/></item>
+  <x:item id="i3"><name>three</name><?p q?></x:item>
+  <item id="i4" flag="1"><name>four</name><note>x<![CDATA[<y>]]>z</note></item>
+  <item id="i5"><name>five</name></item>
+</cat>

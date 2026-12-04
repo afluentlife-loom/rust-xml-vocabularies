@@ -25,6 +25,8 @@
 # away from the oracle's code on purpose (route A, a basic processor, at the
 # code XSLT 3.0 §27.2 requires of it) is held by name to
 # docs/xslt-refusals.tsv, written by hand with a reason a row (cl plan-0688).
+# A wrong answer with neither an error nor a conformance notice counts against
+# a ceiling, docs/xslt-wrong-answers.tsv (tools/xslt-notices.py, cl plan-0727).
 #
 # Each input must be the bytes docs/frozen-inputs.tsv pins under its
 # variable (checked here as crates/xpath-ir/tests/frozen_inputs.rs checks
@@ -49,7 +51,7 @@ digest() {
 pinned() { awk -F'\t' -v v="\$$1" '$1==v {print $2}' docs/frozen-inputs.tsv; }
 $cargo build --offline -q --release -p weft-xpath-ir --features xslt --example xslt > "$work/build.log" 2>&1 || { tail -20 "$work/build.log"; echo "the XSLT run did not build"; echo RED; exit 1; }
 run=target/release/examples/xslt
-python3 -I tools/xslt-ratchet.py --cells > "$work/cells.txt" || { cat "$work/cells.txt"; echo "the ratchet's own cells failed"; echo RED; exit 1; }
+{ python3 -I tools/xslt-ratchet.py --cells > "$work/cells.txt" && python3 -I tools/xslt-notices.py --cells >> "$work/cells.txt"; } || { cat "$work/cells.txt"; echo "the ratchet's own cells failed"; echo RED; exit 1; }
 for oracle in cl swift; do
   case $oracle in
     cl) var=XSLT_ENGINE_ANSWERS; input=$XSLT_ENGINE_ANSWERS; dir=$input ;;
@@ -66,12 +68,15 @@ for oracle in cl swift; do
   got=$(digest "$input"); want=$(pinned $var)
   if [ "$got" != "$want" ]; then echo "$oracle: \$$var is $got, docs/frozen-inputs.tsv pins $want"; fail=1; continue; fi
   [ $oracle = swift ] && { python3 -I tools/swift-export-oracle.py "$input" "$dir" > "$work/swift-oracle.log" || { echo "swift: the export did not convert"; fail=1; continue; }; }
-  $run "$dir" --jobs "${XSLT_RATCHET_JOBS:-8}" --verdicts "$work/$oracle-verdicts.tsv" > "$work/$oracle-run.txt" 2>&1 || { echo "$oracle: the run failed"; tail -5 "$work/$oracle-run.txt"; fail=1; continue; }
+  $run "$dir" --jobs "${XSLT_RATCHET_JOBS:-8}" --verdicts "$work/$oracle-verdicts.tsv" --notices "$work/$oracle-notices.tsv" > "$work/$oracle-run.txt" 2>&1 || { echo "$oracle: the run failed"; tail -5 "$work/$oracle-run.txt"; fail=1; continue; }
   echo "$oracle: $(head -1 "$work/$oracle-run.txt")"
   cl=""; [ -f "$dir/cl-verdicts.tsv" ] && cl="--cl $dir/cl-verdicts.tsv"
   python3 -I tools/xslt-ratchet.py $oracle "$work/$oracle-verdicts.tsv" docs/xslt-ratchet.tsv --codes docs/xslt-err-codes.tsv --refusals docs/xslt-refusals.tsv $cl $book > "$work/$oracle-floors.txt"; rc=$?
   grep -E '^RED|BOOKED|floor|cases,' "$work/$oracle-floors.txt" | grep -v '	at$' | sed "s/^/  /"
   [ $rc = 0 ] || fail=1
+  # the wrong answers no error and no conformance notice goes with, a ceiling
+  # (cl plan-0727); judged over the CL engine's answers, the whole manifest
+  [ $oracle = cl ] && { python3 -I tools/xslt-notices.py "$work/cl-verdicts.tsv" "$work/cl-notices.tsv" docs/xslt-wrong-answers.tsv $book > "$work/cl-wrong.txt"; rc=$?; sed "s/^/  /" "$work/cl-wrong.txt"; [ $rc = 0 ] || fail=1; }
 done
 echo "per case: $work/*-verdicts.tsv"
 [ $fail = 0 ] && { echo GREEN; exit 0; } || { echo RED; exit 1; }

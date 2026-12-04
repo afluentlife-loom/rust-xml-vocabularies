@@ -1056,15 +1056,105 @@ impl Xq {
 
 /// A declared function's body over VALS, in a frame of its own: an XQuery
 /// declared function or an xsl:function, one level of the evaluation's
-/// recursion (crate::ctx::Recursion; cl plan-0627).
+/// recursion (crate::ctx::Recursion; cl plan-0627). When the body ended in a
+/// stylesheet function's call in tail position ([`TailCall`]), that call is
+/// run in this one's place ([`tail_calls`]; cl plan-0729 H1).
 pub fn call_body<'d>(f: &InlineFn, vals: Vec<Seq<'d>>, cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
+    let out = body_once(f, vals, cx)?;
+    let tail = cx.dynx().tail.borrow_mut().take();
+    let out = match tail {
+        Some((g, vals)) => tail_calls(g, vals, cx)?,
+        None => out,
+    };
+    result(f, out, cx)
+}
+
+/// F's body over VALS, one level of the recursion, its result not yet
+/// converted.
+fn body_once<'d>(f: &InlineFn, vals: Vec<Seq<'d>>, cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
     let _level = cx.dynx().descend(|| format!("a declared function of arity {}", f.params.len()))?;
     let frame = Frame { locals: RefCell::new(vals), captured: &[], dynx: cx.dynx() };
     let inner = Cx::new(Focus::absent(), &frame);
-    let out = f.body.eval(&inner)?;
+    f.body.eval(&inner)
+}
+
+/// OUT converted to F's declared result type.
+fn result<'d>(f: &InlineFn, out: Seq<'d>, cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
     match &f.result {
         Some(t) => coerce(out, t, "a declared function's result", cx.dynx()).map_err(|e| xslt_result_code(e, cx)),
         None => Ok(out),
+    }
+}
+
+/// The value of a chain of calls in tail position, the first G over VALS:
+/// each callee run in its caller's place, one level of the recursion at a
+/// time, until one gives a value; then each callee's declared result type
+/// applied to it, the innermost first, as each would have applied it to its
+/// own callee's value. A run of callees of one result type converts once (a
+/// value converted to a type converts to it unchanged), so a million calls
+/// between two functions of one type keep one. The caller that began the
+/// chain applies its own type after (cl plan-0729 H1).
+pub(crate) fn tail_calls<'d>(mut g: Arc<InlineFn>, mut vals: Vec<Seq<'d>>, cx: &Cx<'_, 'd>) -> XdmResult<Seq<'d>> {
+    let mut callers: Vec<Arc<InlineFn>> = Vec::new();
+    loop {
+        let out = body_once(&g, vals, cx)?;
+        let next = cx.dynx().tail.borrow_mut().take();
+        match next {
+            Some((h, v)) => {
+                if g.result.is_some() && callers.last().is_none_or(|c| c.result != g.result) {
+                    callers.push(g);
+                }
+                g = h;
+                vals = v;
+            }
+            None => {
+                let mut out = result(&g, out, cx)?;
+                let mut done = g.result.clone();
+                for c in callers.iter().rev() {
+                    if c.result != done {
+                        out = result(c, out, cx)?;
+                        done = c.result.clone();
+                    }
+                }
+                return Ok(out);
+            }
+        }
+    }
+}
+
+/// A stylesheet function's call in tail position of its caller's body — the
+/// body's last instruction, through nothing but xsl:choose branches, xsl:if
+/// bodies and local variables (cl plan-0729 H1; the compiler's
+/// `tail_body'): its arguments evaluated and converted as [`Xq::UserCall`]'s,
+/// then left in the evaluation's tail slot for the loop that ran the body
+/// ([`call_body`]), the body's value empty meanwhile. XSLT 3.0 §4.7 leaves
+/// the depth a recursion may reach to the implementation; a function that
+/// recurses once an item, run so, takes one level of it.
+#[derive(Debug)]
+pub struct TailCall {
+    pub i: usize,
+    pub args: Vec<Expr>,
+}
+
+impl crate::plan::Ext for TailCall {
+    fn eval<'a, 'd>(&self, cx: &Cx<'a, 'd>) -> XdmResult<Seq<'d>> {
+        let f = {
+            let user = cx.dynx().user.borrow();
+            Arc::clone(&user.get(self.i).ok_or_else(|| XdmError::new("XPST0017", "a declared function of another module"))?.f)
+        };
+        let mut vals = Vec::with_capacity(self.args.len());
+        for (a, (_, t)) in self.args.iter().zip(&f.params) {
+            let v = a.eval(cx)?;
+            vals.push(match t {
+                Some(t) => coerce(v, t, "a declared function's argument", cx.dynx())?,
+                None => v,
+            });
+        }
+        *cx.dynx().tail.borrow_mut() = Some((f, vals));
+        Ok(Vec::new())
+    }
+    fn kind(&self) -> &'static str {
+        "tail-call"
     }
 }
 

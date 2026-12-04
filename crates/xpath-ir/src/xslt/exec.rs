@@ -83,6 +83,18 @@ pub fn copy_items<'d>(out: &mut Builder, items: &[Item<'d>], copy_namespaces: bo
     for item in items {
         match item {
             Item::Node(n) if !copy_namespaces && n.kind() == NodeKind::Element => copy_no_namespaces(out, *n),
+            Item::Node(n) if !copy_namespaces && n.kind() == NodeKind::Document => {
+                let opened = out.start_document_of(*n);
+                if !opened {
+                    out.begin_item();
+                }
+                n.children().for_each(|c| if c.kind() == NodeKind::Element { copy_no_namespaces(out, c) } else { rt::copy_node(out, c) });
+                if opened {
+                    out.end_document();
+                } else {
+                    out.end_item();
+                }
+            }
             Item::Node(_) | Item::Atomic(_) | Item::Function(_) => rt::copy_of(out, std::slice::from_ref(item)),
             Item::Map(_) => {
                 out.value_item(item);
@@ -98,6 +110,65 @@ pub fn copy_items<'d>(out: &mut Builder, items: &[Item<'d>], copy_namespaces: bo
             }
         }
     }
+}
+
+/// The snapshot of N (XSLT 3.0 §18.4, fn:snapshot): a deep copy, under a copy
+/// of each of N's ancestors that has its name, its attributes, its namespaces
+/// and its base URI, and no child but the one that leads to N's copy. The
+/// answer is N's copy; an attribute's or a namespace node's is that of the
+/// parent's copy.
+pub fn snapshot<'d>(n: NodeRef<'_>, arena: &'d xdm::arena::TreeArena) -> XdmResult<NodeRef<'d>> {
+    let mut above = Vec::new();
+    let mut top = n;
+    while let Some(p) = top.parent() {
+        above.push(p);
+        top = p;
+    }
+    above.reverse();
+    let mut b = Builder::new();
+    b.set_sequence_mode(true);
+    let documented = above.first().is_some_and(|a| a.kind() == NodeKind::Document);
+    let elements = &above[usize::from(documented)..];
+    let base = n.document().base_uri.as_deref();
+    if documented {
+        b.start_document_of(n);
+    }
+    if let Some(u) = base {
+        b.set_base_uri(u);
+    }
+    for a in elements {
+        rt::copy_shallow(&mut b, *a, true);
+        for at in a.attributes() {
+            rt::copy_node(&mut b, at);
+        }
+    }
+    let inside = matches!(n.kind(), NodeKind::Attribute | NodeKind::Namespace) && !above.is_empty();
+    if !inside {
+        rt::copy_content_node(&mut b, n);
+    }
+    for _ in elements {
+        b.end_element();
+    }
+    if documented {
+        b.end_document();
+    }
+    let lost = || XdmError::new("XDMK0001", "fn:snapshot: the copy has no node for the one copied"); // kernel-internal: not a spec code
+    let mut at = b.finish_items(arena, None)?.first().and_then(Item::as_node).ok_or_else(lost)?;
+    for _ in usize::from(inside)..above.len() {
+        at = at.children().next().ok_or_else(lost)?;
+    }
+    if inside {
+        let same = |c: &NodeRef<'_>| match (c.name(), n.name()) {
+            (Some(x), Some(y)) => x.same_expanded(y),
+            (x, y) => x.is_none() && y.is_none(),
+        };
+        at = match n.kind() {
+            NodeKind::Attribute => at.attributes().find(same),
+            _ => at.namespaces().into_iter().find(same),
+        }
+        .ok_or_else(lost)?;
+    }
+    Ok(at)
 }
 
 /// An element copied with copy-namespaces="no": only the bindings its own
@@ -336,7 +407,9 @@ pub(super) fn opt_avt<'d>(a: &Option<Avt>, cx: &Cx<'_, 'd>) -> XdmResult<Option<
 }
 
 /// The string a select or a constructor gives (§5.7.2 simple content),
-/// SEPARATOR between the items.
+/// SEPARATOR between the items: of a comment, a processing instruction or a
+/// namespace always a space, of an attribute or a text node a space for a
+/// select and nothing for a constructor where none is written.
 fn content_string<'d>(select: &Option<Expr>, body: &[Instr], sep: Option<&str>, cx: &Cx<'_, 'd>) -> XdmResult<String> {
     match select {
         Some(e) => simple(ev(e, cx)?, sep.unwrap_or(" ")),
@@ -389,25 +462,94 @@ fn computed_name(name: &str, ns: &[(String, String)], default: bool, code: &str,
 /// is not a valid EQName (XSLT 3.0 §23.1: `If no error code is specified,
 /// or if the effective value is not a valid EQName, the error code will
 /// have local part XTMM9000'; XTMM9001 for xsl:assert, §23.2; cl plan-0666).
-/// xsl:message (§23.1): its content made, and the transformation ended
-/// when terminate says yes; out of [`run`]'s frame (cl plan-0666).
+/// xsl:message (§23.1): its content made and the host told of it, and then the
+/// transformation ended when terminate says yes; out of [`run`]'s frame (cl
+/// plan-0666).
 #[inline(never)]
-fn message(select: &Option<Expr>, body: &[Instr], terminate: &Avt, code: &ErrorCode, cx: &Cx<'_, '_>) -> R {
-    let _ = content_string(select, body, None, cx)?;
+fn message(select: &Option<Expr>, body: &[Instr], terminate: &Avt, code: &ErrorCode, temporary: bool, cx: &Cx<'_, '_>) -> R {
+    let content = tell(select, body, temporary, cx)?;
     let t = avt(terminate, cx)?;
     match t.trim() {
-        "yes" | "true" | "1" => Err(terminating(code, "XTMM9000", "xsl:message terminate=\"yes\"", cx)?),
+        "yes" | "true" | "1" => Err(with_value(terminating(code, "XTMM9000", "xsl:message terminate=\"yes\"", cx)?, content, cx)),
         "no" | "false" | "0" | "" => Ok(()),
         other => Err(XdmError::new("XTDE0030", format!("terminate=\"{other}\""))),
     }
 }
 
+/// A message's content (§23.1: `the same as if a single xsl:copy-of instruction
+/// with this select attribute were added to the start of the sequence
+/// constructor'), its tree given to the host's [`super::Messages`] where it has
+/// one. An error the content raises, or that it cannot be made a tree, `does not
+/// cause the transformation to fail' (§23.1): it is told in the message's place
+/// (cl plan-0740). The content is made whether a host listens or not, so what
+/// [`ends_the_run`] is the run's either way.
+///
+/// The content is in the output state TEMPORARY says, its message's own: `an
+/// instruction is evaluated in the same output state as its calling
+/// instruction, except that xsl:variable, ...' (XSLT 3.0 §25.2), and
+/// xsl:message is not among those (the W3C suite's result-document-1138). What
+/// it writes to the principal result goes there and not into the message
+/// (State::deferred, as from inside a secondary result; cl plan-0740).
+#[inline(never)]
+fn tell(select: &Option<Expr>, body: &[Instr], temporary: bool, cx: &Cx<'_, '_>) -> XdmResult<Option<Rc<xdm::Document>>> {
+    let content = || -> XdmResult<Rc<xdm::Document>> {
+        let mut b = Builder::new();
+        b.set_temporary(temporary);
+        b.begin_document_content();
+        if let Some(e) = select {
+            copy_items(&mut b, &ev(e, cx)?, true);
+        }
+        run(body, cx, &mut b)?;
+        b.end_document_content();
+        b.check()?;
+        Ok(b.finish())
+    };
+    let depth = &cx.dynx().xsl.secondary_depth;
+    depth.set(depth.get() + 1);
+    let message = content();
+    depth.set(depth.get() - 1);
+    if let Err(e) = &message {
+        if ends_the_run(e) {
+            return Err(e.clone());
+        }
+    }
+    let told = cx.dynx().xsl.messages.borrow().clone();
+    let made = message.as_ref().ok().cloned();
+    if let Some(told) = told {
+        told(message);
+    }
+    Ok(made)
+}
+
+/// E, its $err:value the document node of the message CONTENT (XSLT 3.0 §8.3).
+fn with_value(e: XdmError, content: Option<Rc<xdm::Document>>, cx: &Cx<'_, '_>) -> XdmError {
+    let d = cx.dynx();
+    if let (Some(doc), Some(a)) = (content, d.arena) {
+        *d.error_value.borrow_mut() = Some((e.code.clone(), e.message.clone(), vec![Item::Node(a.alloc(doc).root_ref())]));
+    }
+    e
+}
+
+/// Is E no error of the content it was raised in: a limit the host set (XPath
+/// 3.1 §2.3.1's XPDY0130), what this port refuses by name, or an xsl:break or
+/// xsl:next-iteration on its way up to its xsl:iterate?
+fn ends_the_run(e: &XdmError) -> bool {
+    e.code == crate::ctx::QUOTA_CODE || e.code == crate::plan::NOT_YET || e.code == ITERATE_BREAK || e.code == ITERATE_NEXT
+}
+
 /// A failed xsl:assert's error (§23.2), or the error its error-code's
-/// evaluation raised; out of [`run`]'s frame.
+/// evaluation raised, its message sent first as xsl:message's is (an error in it
+/// told, never the assertion's); out of [`run`]'s frame.
 #[cold]
 #[inline(never)]
-fn assertion_failed(code: &ErrorCode, cx: &Cx<'_, '_>) -> XdmError {
-    terminating(code, "XTMM9001", "xsl:assert", cx).unwrap_or_else(|e| e)
+fn assertion_failed(select: &Option<Expr>, body: &[Instr], code: &ErrorCode, cx: &Cx<'_, '_>) -> XdmError {
+    let content = tell(select, body, true, cx).unwrap_or_else(|e| {
+        if let Some(told) = cx.dynx().xsl.messages.borrow().clone() {
+            told(Err(e));
+        }
+        None
+    });
+    terminating(code, "XTMM9001", "xsl:assert", cx).map_or_else(|e| e, |e| with_value(e, content, cx))
 }
 
 #[cold]
@@ -445,10 +587,21 @@ pub(super) fn apply_sets<'d>(names: &[String], cx: &Cx<'_, 'd>, out: &mut Builde
     Ok(())
 }
 
+/// The start of xsl:copy's copy of the element N.
+pub(super) fn start_copy(out: &mut Builder, n: NodeRef<'_>, ns: CopyNs) {
+    rt::copy_shallow(out, n, ns.copied);
+    if !ns.inherit {
+        out.not_inherited();
+    }
+}
+
 /// A literal result element's start: its namespaces, its attribute sets'
 /// attributes and its own.
 pub(super) fn start_literal<'d>(le: &LiteralElement, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
     out.start_element(le.name.qname());
+    if !le.inherit {
+        out.not_inherited();
+    }
     for (p, u) in &le.namespaces {
         out.namespace(p, u);
     }
@@ -541,9 +694,12 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             run(&le.body, cx, out)?;
             out.end_element();
         }
-        Instr::Element { name, namespace, ns, sets, body, .. } => {
+        Instr::Element { name, namespace, ns, sets, body, inherit } => {
             let q = element_name(name, namespace, ns, cx)?;
             out.start_element(q);
+            if !inherit {
+                out.not_inherited();
+            }
             apply_sets(sets, cx, out, 0)?;
             run(body, cx, out)?;
             out.end_element();
@@ -565,17 +721,17 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             out.attribute(q, &v);
         }
         Instr::Comment { select, body } => {
-            let v = content_string(select, body, None, cx)?;
+            let v = content_string(select, body, Some(" "), cx)?;
             out.comment(&rt::comment_text(&v));
         }
         Instr::Pi { name, select, body } => {
             let n = avt(name, cx)?;
-            let v = content_string(select, body, None, cx)?;
+            let v = content_string(select, body, Some(" "), cx)?;
             rt::xsl_processing_instruction(out, n.trim(), &v)?;
         }
         Instr::Namespace { name, select, body } => {
             let n = avt(name, cx)?;
-            let v = content_string(select, body, None, cx)?;
+            let v = content_string(select, body, Some(" "), cx)?;
             if out.at_sequence_top() {
                 let p = n.trim();
                 if !p.is_empty() && (p == "xmlns" || !rt::is_ncname(p)) {
@@ -616,7 +772,7 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             match &item {
                 Item::Node(n) => match n.kind() {
                     NodeKind::Element => {
-                        rt::copy_shallow(out, *n, *copy_namespaces);
+                        start_copy(out, *n, *copy_namespaces);
                         let inner = cx.with_focus(Focus { item: Some(item.clone()), position: 1, size: 1 });
                         apply_sets(sets, &inner, out, 0)?;
                         run(body, &inner, out)?;
@@ -624,7 +780,7 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
                     }
                     NodeKind::Document => {
                         let inner = cx.with_focus(Focus { item: Some(item.clone()), position: 1, size: 1 });
-                        let opened = out.start_document();
+                        let opened = out.start_document_of(*n);
                         out.begin_document_content();
                         run(body, &inner, out)?;
                         out.end_document_content();
@@ -670,6 +826,7 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             let saved = d.xsl.rule.replace(None);
             let r = (|| {
                 for (k, it) in items.into_iter().enumerate() {
+                    d.meter.step()?;
                     run(body, &cx.with_focus(Focus { item: Some(it), position: k + 1, size }), out)?;
                 }
                 Ok(())
@@ -720,16 +877,17 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             let s = number(n, cx)?;
             out.text(&s);
         }
-        Instr::Message { select, body, terminate, code } => message(select, body, terminate, code, cx)?,
-        Instr::ResultDocument { href, format, attrs, body } => {
+        Instr::Message { select, body, terminate, code } => message(select, body, terminate, code, out.is_temporary(), cx)?,
+        Instr::ResultDocument { href, format, attrs, maps, ns, body } => {
             if out.is_temporary() {
                 return Err(XdmError::new("XTDE1480", "xsl:result-document in temporary output state"));
             }
             let href = opt_avt(href, cx)?.unwrap_or_default();
             let s = sheet(d)?;
-            let mut params = match opt_avt(format, cx)? {
+            let named = opt_avt(format, cx)?;
+            let mut params = match named.clone() {
                 Some(f) => {
-                    let (_, u, l) = computed_name(&f, &s.namespaces, false, "XTDE1460", "XTDE1460")?;
+                    let (_, u, l) = computed_name(&f, ns, false, "XTDE1460", "XTDE1460")?;
                     let key = match u {
                         Some(u) => format!("Q{{{u}}}{l}"),
                         None => l,
@@ -740,10 +898,17 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             };
             let mut pairs = Vec::new();
             for (k, a) in attrs {
-                pairs.push((k.clone(), avt(a, cx)?));
+                pairs.push((k.clone(), super::compile::expanded(k, avt(a, cx)?, ns)?));
             }
             if !pairs.is_empty() {
                 params = super::compile::override_params(&params, &pairs)?;
+            }
+            // its own character maps over the output definition's
+            for m in maps {
+                for (c, to) in s.character_maps.get(m).into_iter().flatten() {
+                    params.character_map.retain(|(x, _)| x != c);
+                    params.character_map.push((*c, to.clone()));
+                }
             }
             {
                 let mut hrefs = d.xsl.hrefs.borrow_mut();
@@ -754,19 +919,27 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
             }
             let declared = format.is_some() || attrs.iter().any(|(k, _)| k == "method") || s.method_declared;
             if href.is_empty() {
+                if d.xsl.secondary_depth.get() == 0 && !out.is_empty() {
+                    return Err(XdmError::new("XTDE1490", "xsl:result-document writes to the principal result, which has been written to: two results at one URI"));
+                }
                 d.xsl.method_by_default.set(!declared);
+                let separator = params.item_separator.clone();
                 *d.xsl.output.borrow_mut() = Some(params);
                 if d.xsl.secondary_depth.get() > 0 {
                     // the principal result, from inside a secondary one
                     let mut b = d.xsl.deferred.borrow_mut().take().unwrap_or_default();
+                    b.set_item_separator(separator.as_deref());
                     let r = run(body, cx, &mut b);
                     *d.xsl.deferred.borrow_mut() = Some(b);
                     r?;
                 } else {
+                    out.set_item_separator(separator.as_deref());
                     run(body, cx, out)?;
+                    out.seal();
                 }
             } else {
                 let mut b = Builder::new();
+                b.set_item_separator(params.item_separator.as_deref());
                 d.xsl.secondary_depth.set(d.xsl.secondary_depth.get() + 1);
                 let r = run(body, cx, &mut b);
                 d.xsl.secondary_depth.set(d.xsl.secondary_depth.get() - 1);
@@ -775,6 +948,13 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
                 let doc = b.finish();
                 if !declared {
                     params.method = super::transform::default_method(&doc).to_string();
+                }
+                // its completion, the moment it is closed (cl plan-0730):
+                // after its last node, before anything after the instruction
+                let told = d.xsl.completed.borrow().clone();
+                if let Some(t) = told {
+                    let c = xdm::events::Complete { href: href.clone(), output: named, method: params.method.clone(), events: xdm::events::count(&doc), bytes: None };
+                    (t.borrow_mut())(&c, &doc);
                 }
                 d.xsl.secondary.borrow_mut().push((href, doc, params));
             }
@@ -818,6 +998,7 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
                 }
                 let size = items.len();
                 for (k, it) in items.into_iter().enumerate() {
+                    d.meter.step()?;
                     let inner = cx.with_focus(Focus { item: Some(it), position: k + 1, size });
                     match run(body, &inner, out) {
                         Ok(()) => {}
@@ -920,8 +1101,7 @@ pub(super) fn instr<'d>(i: &Instr, cx: &Cx<'_, 'd>, out: &mut Builder) -> R {
         }
         Instr::Assert { test, select, body, code } => {
             if !ebv(test, cx)? {
-                let _ = (select, body);
-                return Err(assertion_failed(code, cx));
+                return Err(assertion_failed(select, body, code, cx));
             }
         }
         Instr::Evaluate(e) => {
@@ -952,14 +1132,22 @@ pub(super) fn collect<'d>(temporary: bool, cx: &Cx<'_, 'd>, body: &mut dyn FnMut
 /// xsl:try, its content BODY's (§8.3).
 pub(super) fn attempt<'d>(catches: &[Catch], cx: &Cx<'_, 'd>, out: &mut Builder, body: &mut dyn FnMut(&mut Builder) -> R) -> R {
     let d = cx.dynx();
+    let wrote;
     let r = {
         let mut b = Builder::new();
         b.set_sequence_mode(true);
         b.set_temporary(out.is_temporary());
-        body(&mut b).and_then(|_| b.finish_items(arena(d)?, None))
+        let r = body(&mut b);
+        wrote = b.has_written();
+        r.and_then(|_| b.finish_items(arena(d)?, None))
     };
     match r {
         Ok(items) => push_items(out, &items),
+        // what the body wrote before it is not carried up (cl plan-0727)
+        Err(e) if e.code == ITERATE_BREAK && wrote => {
+            xdm::notice::met(xdm::notice::BREAK_IN_TRY);
+            return Err(e);
+        }
         Err(e) if e.code == ITERATE_BREAK || e.code == ITERATE_NEXT || e.code == crate::plan::NOT_YET => return Err(e),
         // a circularity has no instruction whose evaluation raised
         // it, `the result of any attempt to catch the error using an
@@ -968,12 +1156,17 @@ pub(super) fn attempt<'d>(catches: &[Catch], cx: &Cx<'_, 'd>, out: &mut Builder,
         // does not catch it (cl plan-0666)
         Err(e) if e.code == "XTDE0640" && e.name.is_none() => return Err(e),
         Err(e) => {
-            let (uri, local) = error_name(&e.code);
-            let Some((_, handler)) = catches.iter().find(|(tests, _)| tests.iter().any(|(u, l)| u.as_deref().map_or(true, |u| u == uri) && l.as_deref().map_or(true, |l| l == local))) else {
+            let name = error_name(&e);
+            let uri = name.namespace.as_deref().unwrap_or("");
+            let Some((_, handler)) = catches.iter().find(|(tests, _)| tests.iter().any(|(u, l)| u.as_deref().is_none_or(|u| u == uri) && l.as_deref().is_none_or(|l| l == &*name.local))) else {
                 return Err(e);
             };
-            let code = Item::Atomic(AtomicValue::QName(QName::new(Some(&uri).filter(|u| !u.is_empty()).map(|s| s.as_str()), if uri == crate::xqeval::ERR_NS { Some("err") } else { None }, &local)));
-            let vals: Vec<Seq<'d>> = vec![vec![code], rt::string(&e.message), Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+            // what fn:error was given, or the message's document
+            let value = match d.error_value.borrow_mut().take() {
+                Some((c, m, v)) if c == e.code && m == e.message => v,
+                _ => Vec::new(),
+            };
+            let vals: Vec<Seq<'d>> = vec![vec![Item::Atomic(AtomicValue::QName(name))], rt::string(&e.message), value, Vec::new(), Vec::new(), Vec::new()];
             let base = cx.frame.locals.borrow().len();
             cx.frame.locals.borrow_mut().extend(vals);
             let r = run(handler, cx, out);
@@ -1045,15 +1238,13 @@ fn populated(i: &Item<'_>) -> bool {
     }
 }
 
-/// An error code's expanded name: an err: code's namespace, else the
-/// code's own `Q{…}' form.
-fn error_name(code: &str) -> (String, String) {
-    if let Some(rest) = code.strip_prefix("Q{") {
-        if let Some((u, l)) = rest.split_once('}') {
-            return (u.to_string(), l.to_string());
-        }
+/// E's name: fn:error's, xsl:message's or xsl:assert's own (XSLT 3.0 §8.3,
+/// F&O 3.1 §3.1.1), or a code of the standard errors' namespace.
+fn error_name(e: &XdmError) -> QName {
+    match &e.name {
+        Some(n) => QName { namespace: n.namespace.clone().filter(|u| !u.is_empty()), ..(**n).clone() },
+        None => QName::new(Some(crate::xqeval::ERR_NS), Some("err"), &e.code),
     }
-    (crate::xqeval::ERR_NS.to_string(), code.to_string())
 }
 
 /// The with-params evaluated in CX: (name, value) for the non-tunnel ones,
@@ -1202,7 +1393,13 @@ pub(super) fn apply_one<'d>(mode: usize, focus: Focus<'d>, start: usize, below: 
     let policy = m.on_no_match;
     match &item {
         Item::Map(_) | Item::Array(_) => match policy {
-            OnNoMatch::DeepSkip | OnNoMatch::ShallowSkip => Ok(()),
+            // an array's members are to be applied to (XSLT 3.0 §6.7.5)
+            OnNoMatch::DeepSkip | OnNoMatch::ShallowSkip => {
+                if policy == OnNoMatch::ShallowSkip && matches!(&item, Item::Array(a) if !a.is_empty()) {
+                    xdm::notice::met(xdm::notice::ARRAY_SKIPPED);
+                }
+                Ok(())
+            }
             OnNoMatch::Fail => Err(XdmError::new("XTDE0555", "no template matched, and the mode says fail")),
             OnNoMatch::TextOnlyCopy | OnNoMatch::Default => Err(XdmError::new("FOTY0013", "a map or an array has no string value")),
             _ => {
@@ -1348,6 +1545,9 @@ fn for_each_group<'d>(select: &Expr, by: &GroupBy, composite: bool, collation: &
             None => v,
         })
     };
+    if coll.is_some() && composite {
+        xdm::notice::met(xdm::notice::GROUPING_KEY_COLLATED);
+    }
     let mut groups = match by {
         GroupBy::By(e) => rt::group_by(items, |f: &Focus<'d>| keyed(e, f), composite)?,
         GroupBy::Adjacent(e) => rt::group_adjacent(items, |f: &Focus<'d>| keyed(e, f), composite)?,
@@ -1562,7 +1762,12 @@ pub fn key<'d>(name: &str, ns: &[(String, String)], values: Seq<'d>, top: Option
         let f: Box<dyn Fn(&Focus<'d>) -> XdmResult<Seq<'d>>> = Box::new(move |f: &Focus<'d>| {
             let frame = Frame::new(d);
             let inner = Cx::new(f.clone(), &frame);
-            value(&k.value, &None, &inner).and_then(crate::funcs::atomize)
+            // a content's is the sequence it makes (XSLT 3.0 §20.2.1)
+            match &k.value {
+                Value::Content(body, _) => seq_ctor(body, &inner),
+                v => value(v, &None, &inner),
+            }
+            .and_then(crate::funcs::atomize)
         });
         f
     }).collect();
@@ -1571,12 +1776,20 @@ pub fn key<'d>(name: &str, ns: &[(String, String)], values: Seq<'d>, top: Option
     rt::key_lookup(name, &cx.focus, &kd, &values, top.as_deref())
 }
 
+/// URI without its fragment identifier, which is not followed (cl plan-0727).
+fn without_fragment(href: &str, uri: &str) -> String {
+    if href.split_once('#').is_some_and(|(_, f)| !f.is_empty()) {
+        xdm::notice::met(xdm::notice::FRAGMENT);
+    }
+    uri.split('#').next().unwrap_or("").to_string()
+}
+
 /// The document at HREF, to read as a stream; None where this evaluation has
 /// it as a tree, or its host cannot say.
 fn open(href: &str, base: &str, cx: &Cx<'_, '_>) -> Option<(Box<dyn std::io::Read>, String)> {
     let d = cx.dynx();
     let uri = if crate::docs::has_scheme(href) { href.to_string() } else { rt::resolve_reference(href, base) };
-    let uri = uri.split('#').next().unwrap_or("").to_string();
+    let uri = without_fragment(href, &uri);
     if d.xsl.documents.borrow().contains_key(&uri) || d.loaded.borrow().contains_key(&uri) {
         return None;
     }
@@ -1592,7 +1805,7 @@ pub fn load<'d>(href: &str, base: Option<&str>, cx: &Cx<'_, 'd>) -> XdmResult<&'
         Some(b) if !crate::docs::has_scheme(href) => rt::resolve_reference(href, b),
         _ => href.to_string(),
     };
-    let uri = uri.split('#').next().unwrap_or("").to_string();
+    let uri = without_fragment(href, &uri);
     if let Some(doc) = d.xsl.documents.borrow().get(&uri) {
         return Ok(doc);
     }

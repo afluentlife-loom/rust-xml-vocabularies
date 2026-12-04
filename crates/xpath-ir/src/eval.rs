@@ -734,7 +734,10 @@ fn any_on_axis<'d>(n: NodeRef<'d>, axis: Axis, f: &mut dyn FnMut(NodeRef<'d>) ->
         Axis::Child => n.children().any(|c| f(c)),
         Axis::Attribute => n.attributes().any(|a| f(a)),
         Axis::SelfAxis => f(n),
-        Axis::Parent => n.parent().is_some_and(|p| f(p)),
+        Axis::Parent => match n.parent() {
+            Some(p) => f(p),
+            None => false,
+        },
         // on the kernel's worklist, not the stack (cl plan-0637)
         Axis::Descendant => n.any_descendant(f),
         Axis::DescendantOrSelf => f(n) || any_on_axis(n, Axis::Descendant, f),
@@ -1098,9 +1101,32 @@ impl Expr {
             Expr::Empty => Ok(Vec::new()),
             Expr::ContextItem => f.context(),
             Expr::Limit(code, what) => Err(crate::plan::limit_error(code, what)),
+            Expr::Compat10(e, crate::plan::Compat::Arith) => {
+                // XPath 3.1 §3.5 in compatibility mode: empty is NaN, the
+                // first item's atomization kept, and a boolean, string,
+                // decimal, float or untypedAtomic converted by fn:number (cl
+                // plan-0729); a double, the common case, is the operand's own
+                // sequence, nothing allocated
+                let seq = e.eval(cx)?;
+                let Some(first) = seq.first() else { return Ok(vec![Item::Atomic(AtomicValue::Double(f64::NAN))]) };
+                if seq.len() == 1 && matches!(first, Item::Atomic(AtomicValue::Double(_))) {
+                    return Ok(seq);
+                }
+                match first.atomize()? {
+                    a @ (AtomicValue::Boolean(_)
+                    | AtomicValue::String(..)
+                    | AtomicValue::UntypedAtomic(_)
+                    | AtomicValue::Integer(_)
+                    | AtomicValue::DerivedInteger(..)
+                    | AtomicValue::Decimal(_)
+                    | AtomicValue::Float(_)) => rt::fn_number_body(std::slice::from_ref(&Item::Atomic(a)), false),
+                    a => Ok(vec![Item::Atomic(a)]),
+                }
+            }
             Expr::Compat10(e, k) => {
                 let first: Seq<'d> = e.eval(cx)?.into_iter().take(1).collect();
                 match k {
+                    crate::plan::Compat::Arith => unreachable!("matched above"),
                     crate::plan::Compat::First => Ok(first),
                     crate::plan::Compat::Str => rt::fn_string_body(&first),
                     crate::plan::Compat::Num => rt::fn_number_body(&first, false),

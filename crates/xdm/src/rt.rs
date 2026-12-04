@@ -731,10 +731,10 @@ pub fn axis_nodes<'d>(n: NodeRef<'d>, axis: Axis) -> Vec<NodeRef<'d>> {
             if axis == Axis::AncestorOrSelf {
                 out.push(n);
             }
-            let mut cur = n.parent();
-            while let Some(p) = cur {
+            let mut top = n;
+            while let Some(p) = top.parent() {
                 out.push(p);
-                cur = p.parent();
+                top = p;
             }
         }
         Axis::FollowingSibling => out = siblings(n).1,
@@ -2130,6 +2130,9 @@ pub fn fn_base_uri_body<'d>(seq: &[Item<'_>]) -> XdmResult<Seq<'d>> {
         [_] => return Err(XdmError::new("XPTY0004", "fn:base-uri: the argument is not a node")),
         _ => return Err(XdmError::new("XPTY0004", "fn:base-uri: a sequence of more than one item")),
     };
+    if node.kind() == NodeKind::Namespace {
+        crate::notice::met(crate::notice::BASE_OF_NAMESPACE);
+    }
     let mut chain = vec![node];
     while let Some(p) = chain.last().and_then(|n| n.parent()) {
         chain.push(p);
@@ -3167,12 +3170,17 @@ pub fn copy_content_node(out: &mut Builder, node: NodeRef<'_>) {
         // In content a document node's copy is its children; as an item of
         // a sequence it is a new document node (copy-4303).
         NodeKind::Document => {
-            let opened = out.start_document();
+            let opened = out.start_document_of(node);
+            if !opened {
+                out.begin_item();
+            }
             for c in node.children() {
                 copy_content_node(out, c);
             }
             if opened {
                 out.end_document();
+            } else {
+                out.end_item();
             }
         }
         NodeKind::Element => {
@@ -3220,9 +3228,12 @@ fn copy_entered(out: &mut Builder, node: NodeRef<'_>) -> bool {
             // Namespace declarations travel with a copied element
             // (copy-0601: the engine keeps xmlns:rose on <pink>). An
             // undeclaration (`xmlns=""`) is not a namespace node — none has
-            // an empty URI — so it does not travel (namespace-3001).
+            // an empty URI — and a name in no namespace says as much by
+            // itself; any other travels, for without it the copy would have
+            // a namespace the original has not (namespace-3001).
+            let unprefixed = node.name().is_some_and(|n| n.prefix.as_deref().unwrap_or("").is_empty());
             for (prefix, uri) in node.namespace_declarations() {
-                if !uri.is_empty() {
+                if !uri.is_empty() || !prefix.is_empty() || !unprefixed {
                     out.namespace(prefix, uri);
                 }
             }
@@ -3540,7 +3551,7 @@ pub fn strip_space<'d>(source: &Document, rules: &[StripRule], arena: &'d crate:
                             {
                                 preserving = a.value().unwrap_or("") == "preserve";
                             }
-                            out.attribute(an.clone(), a.value().unwrap_or(""));
+                            out.attribute_of_type(an.clone(), a.value().unwrap_or(""), a.attr_type());
                         }
                         scope.push((preserving, !preserving && self::strips(rules, Some(name))));
                         true
@@ -3572,10 +3583,12 @@ pub fn strip_space<'d>(source: &Document, rules: &[StripRule], arena: &'d crate:
     // left unfinished, and this answers no error to report it in)
     let mut out = Builder::new();
     copy(source.root_ref(), &mut out, rules);
-    // A stripped copy is still that document: it keeps its base URI.
+    // A stripped copy is still that document: it keeps its base URI and its
+    // unparsed entities.
     let mut doc = out.finish();
     if let Some(d) = std::rc::Rc::get_mut(&mut doc) {
         d.base_uri = source.base_uri.clone();
+        d.unparsed = source.unparsed.clone();
     }
     arena.alloc(doc)
 }
@@ -4748,8 +4761,8 @@ pub fn key_lookup<'d>(name: &str, focus: &Focus<'d>, defs: &[KeyDef<'_, 'd>], va
 pub enum Marker {
     N(u64),
     /// An integer beyond u64 — `value="1e100"` is exact under
-    /// xs:integer(round(.)) — as little-endian base-10⁹ limbs.
-    Big(Vec<u32>),
+    /// xs:integer(round(.)).
+    Big(Int),
     /// A number re-based below zero by start-at (XSLT 3.0 §12.1), printed as a
     /// signed decimal whatever the token (SaxonJ-HE 13.0).
     Neg(i64),
@@ -4764,6 +4777,11 @@ pub struct NumberOptions {
     pub grouping: Option<(String, usize)>,
     pub ordinal: bool,
     pub start_at: Vec<i64>,
+    /// The lang numbers in words are asked for in, where it is given.
+    pub lang: Option<String>,
+    /// What an ordinal attribute says beside yes: an ending (-er) or the name
+    /// of a set of rules (%spellout-ordinal-feminine), in LANG.
+    pub ordinal_detail: String,
 }
 
 /// Evaluate-then-check xsl:number's options as the engine's
@@ -4829,6 +4847,8 @@ pub fn number_options(
             Some(v) => !matches!(v.trim_matches(' '), "" | "no" | "0" | "false"),
         },
         start_at: start,
+        lang: lang.filter(|l| !l.is_empty()).map(str::to_string),
+        ordinal_detail: ordinal.map(|v| v.trim_matches(' ')).filter(|v| v.starts_with(['-', '%'])).unwrap_or_default().to_string(),
     })
 }
 
@@ -4846,12 +4866,21 @@ pub fn number_rebase(markers: Vec<Marker>, start_at: &[i64]) -> Vec<Marker> {
             match m {
                 Marker::N(n) => {
                     let v = n as i128 + s as i128 - 1;
-                    if v >= 0 { Marker::N(v as u64) } else { Marker::Neg(v as i64) }
+                    if v >= 0 { marker(Int::from_i128(v)) } else { Marker::Neg(v as i64) }
                 }
+                Marker::Big(n) => marker(n.add(&Int::from(s - 1))),
                 other => other,
             }
         })
         .collect()
+}
+
+/// N, not negative, as the marker that holds it.
+fn marker(n: Int) -> Marker {
+    match n.to_i128().and_then(|v| u64::try_from(v).ok()) {
+        Some(v) => Marker::N(v),
+        None => Marker::Big(n),
+    }
 }
 
 /// XSLT 3.0 §12.2: `xsl:number/@value` — atomized, each item through
@@ -4868,18 +4897,21 @@ pub fn number_value_markers(seq: &[Item<'_>], compat: bool) -> XdmResult<Vec<Mar
     };
     let mut out = Vec::new();
     for a in atoms {
-        let d = a.as_ref().map(number).unwrap_or(f64::NAN);
-        let r = (d + 0.5).floor();
-        if r.is_finite() && r >= 0.0 && r < 1.8e19 {
-            out.push(Marker::N(r as u64));
-        } else if r.is_finite() && r >= 0.0 {
-            out.push(Marker::Big(big_of_f64(r)));
+        // an integer as it is (a double holds 53 bits of one), another number rounded
+        let exact = match &a {
+            Some(AtomicValue::Integer(i)) if !compat => Some(i.clone()),
+            _ => None,
+        };
+        let d = if exact.is_some() { 0.0 } else { a.as_ref().map(number).unwrap_or(f64::NAN) };
+        let n = exact.or_else(|| Some((d + 0.5).floor()).filter(|r| r.is_finite()).and_then(Int::from_f64_trunc)).filter(|n| !n.is_negative());
+        if let Some(n) = n {
+            out.push(marker(n));
         } else if compat {
             out.push(Marker::NaN);
         } else {
             return Err(XdmError::new(
                 "XTDE0980",
-                format!("xsl:number: the value {} is not a non-negative integer", format_double(d)),
+                format!("xsl:number: the value {} is not a non-negative integer", a.as_ref().map(AtomicValue::string_value).unwrap_or_default()),
             ));
         }
     }
@@ -5009,37 +5041,6 @@ pub fn number_any<'d>(node: NodeRef<'d>, count: NodeTest<'_, 'd>, from: Option<N
         }
     }
     Ok(if total > 0 { vec![Marker::N(total)] } else { Vec::new() })
-}
-
-/// The exact integer an integral f64 holds, as base-10⁹ limbs.
-fn big_of_f64(x: f64) -> Vec<u32> {
-    let bits = x.to_bits();
-    let exp = ((bits >> 52) & 0x7ff) as i64 - 1075;
-    let mantissa = (bits & ((1u64 << 52) - 1)) | (1u64 << 52);
-    let mut limbs = vec![(mantissa % 1_000_000_000) as u32, ((mantissa / 1_000_000_000) % 1_000_000_000) as u32, (mantissa / 1_000_000_000_000_000_000) as u32];
-    for _ in 0..exp.max(0) {
-        let mut carry = 0u64;
-        for l in limbs.iter_mut() {
-            let v = (*l as u64) * 2 + carry;
-            *l = (v % 1_000_000_000) as u32;
-            carry = v / 1_000_000_000;
-        }
-        if carry > 0 {
-            limbs.push(carry as u32);
-        }
-    }
-    while limbs.len() > 1 && *limbs.last().unwrap() == 0 {
-        limbs.pop();
-    }
-    limbs
-}
-
-fn big_to_string(limbs: &[u32]) -> String {
-    let mut out = limbs.last().copied().unwrap_or(0).to_string();
-    for l in limbs.iter().rev().skip(1) {
-        out.push_str(&format!("{l:09}"));
-    }
-    out
 }
 
 fn alphabetic(mut n: u64) -> String {
@@ -5187,25 +5188,54 @@ fn group_digits(digits: &str, separator: &str, size: usize) -> String {
     out
 }
 
-/// One format token: ASCII digits (the width is the zero-padding, then the
-/// grouping, then an ordinal suffix), `a`, `A`, `i`, `I`, `w`, `W`, `Ww` —
-/// the kinds the printer admits (XSLT 3.0 §12.4). Alphabetic and roman
-/// tokens have no ordinal form.
+/// One format token (XSLT 3.0 §12.4): `a', `A', `i', `I', `w', `W', `Ww', a
+/// sequence the table has ([`crate::numbering`]), or else decimal digits.
+/// Alphabetic and roman tokens have no ordinal form. Words are in OPTS' lang
+/// where CLDR has rules for it, else in English, which the section leaves to
+/// the implementation.
 fn format_token(n: u64, token: &str, opts: &NumberOptions) -> String {
     match token {
         "a" => alphabetic(n),
         "A" => alphabetic(n).to_uppercase(),
         "i" => roman(n),
         "I" => roman(n).to_uppercase(),
-        "w" | "W" | "Ww" => cased_words(n, token, opts.ordinal),
-        _ => {
-            let digits = format!("{:0width$}", n, width = token.len());
-            let grouped = match &opts.grouping {
-                Some((sep, size)) => group_digits(&digits, sep, *size),
-                None => digits,
-            };
-            if opts.ordinal { format!("{grouped}{}", ordinal_suffix(n)) } else { grouped }
+        "w" | "W" | "Ww" => {
+            let ordinal = opts.ordinal.then_some(opts.ordinal_detail.as_str());
+            match opts.lang.as_deref().and_then(|l| crate::rbnf::words_in_language(n.into(), token, l, ordinal, None)) {
+                Some(Ok(words)) => words,
+                _ => cased_words(n, token, opts.ordinal),
+            }
         }
+        _ => {
+            let mut chars = token.chars();
+            if let (Some(c), None) = (chars.next(), chars.next()) {
+                let named = match crate::numbering::greek(c, true) {
+                    Some(letters) => (n > 0).then(|| crate::numbering::alphabetic(n.into(), &letters)),
+                    None => crate::numbering::sequence(n.into(), c),
+                };
+                if let Some(s) = named {
+                    return s;
+                }
+            }
+            let digits = decimal_token(&n.to_string(), token, opts);
+            if opts.ordinal { format!("{digits}{}", ordinal_suffix(n)) } else { digits }
+        }
+    }
+}
+
+/// DIGITS under TOKEN: as wide as it and in its digits' family where it is
+/// decimal digits, as they are where it is not (the token `1'); grouped.
+fn decimal_token(digits: &str, token: &str, opts: &NumberOptions) -> String {
+    let zero = token.chars().next().and_then(crate::numbering::family_zero).filter(|z| token.chars().all(|c| crate::numbering::family_zero(c) == Some(*z)));
+    let width = zero.map_or(0, |_| token.chars().count());
+    let padded = format!("{digits:0>width$}");
+    let written = match zero {
+        Some(z) if z != '0' => crate::numbering::in_family(&padded, z),
+        _ => padded,
+    };
+    match &opts.grouping {
+        Some((sep, size)) => group_digits(&written, sep, *size),
+        None => written,
     }
 }
 
@@ -5227,10 +5257,7 @@ pub fn format_numbers(markers: &[Marker], prefix: &str, segments: &[(&str, Optio
             // range ends at 3999, as the engine's). An alphabetic or word
             // token prints digits here too, where the engine spells the
             // number — a known gap, unreached by the suite.
-            Marker::Big(limbs) => {
-                let digits = big_to_string(limbs);
-                format!("{:0>width$}", digits, width = if tok.bytes().all(|b| b.is_ascii_digit()) { tok.len() } else { 0 })
-            }
+            Marker::Big(i) => decimal_token(&i.to_string(), tok, opts),
             Marker::Neg(v) => v.to_string(),
             Marker::NaN => "NaN".to_string(),
         });

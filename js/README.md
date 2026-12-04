@@ -27,6 +27,14 @@ glue: no binding generator, no package, nothing published.
   reads xsl:result-document's results back; `writeTargets` writes each
   whose href is `#id`, `#id?append` or `#id?prepend` (optionally
   `&anything`, XSLT's one-result-per-URI rule) into that page element.
+- what a consumer is told (cl plan-0730): text that is never taken back (a
+  BURST error after some batches leaves them given);
+  `Engine.transform(…, {onResultComplete})` and `writeTargets(doc,
+  secondary, onComplete)` report each result document complete (the
+  latter once its page target is written); BURST's `onComplete` reports
+  each one once its template block is enqueued and the principal after
+  its last characters, and its `progress` reports the characters read and
+  enqueued, which only grow.
 - `mini-dom.mjs` — a minimal DOM for node (node has none): what the glue
   and the cells call, not a browser DOM.
 - `test.mjs` — the polyfill's cells in node; `tools/green.sh js` runs them.

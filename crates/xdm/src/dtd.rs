@@ -44,11 +44,12 @@
 //! where the unsupplied one would be, whatever the host supplied or opened
 //! (cl plan-0460, decision 737). Expansion is capped as the CL scanner caps
 //! it ([`expansion_budget`]), refused by the same name.
-//! Not modelled here, as the engine models them: unparsed entities, and
-//! an external entity's URI as the base of the nodes it contributes.
+//! Not modelled here, as the engine models it: an external entity's URI as
+//! the base of the nodes it contributes.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use crate::error::{XdmError, XdmResult};
 
@@ -91,6 +92,18 @@ pub struct Prepared {
     pub element_only: HashSet<String>,
     /// Attributes declared ID, IDREF or IDREFS: (element, attribute, type).
     pub attr_types: Vec<(String, String, crate::tree::AttrType)>,
+    /// The unparsed entities declared (XML 1.0 §4.2.2).
+    pub unparsed: Rc<[UnparsedEntity]>,
+}
+
+/// An unparsed entity: its name, its system identifier made absolute against
+/// the file its declaration is in, and its public identifier, the whitespace
+/// in it normalized (XML 1.0 §4.2.2).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnparsedEntity {
+    pub name: String,
+    pub uri: String,
+    pub public: Option<String>,
 }
 
 enum Pe {
@@ -126,6 +139,9 @@ struct Flattener {
     /// The external subset is HTML's DTD, unread ([`html_entity_public_id`]):
     /// an undeclared name is supplied from HTML's table (cl plan-0472).
     html: bool,
+    /// The document's URI is a `file:' one, and so are its entities'.
+    file_uri: bool,
+    unparsed: Vec<UnparsedEntity>,
 }
 
 fn is_space(c: char) -> bool {
@@ -365,6 +381,21 @@ pub fn with_file_system<T>(body: impl FnOnce() -> T) -> T {
     body()
 }
 
+/// Is the file system open to external identifiers here ([`with_file_system`])?
+pub(crate) fn file_system_open() -> bool {
+    FILE_SYSTEM.with(|f| f.get())
+}
+
+/// BODY under [`with_file_system`] when OPEN, else as it is: what
+/// [`crate::host::deep`] carries to the thread it runs a body on (cl plan-0729).
+pub(crate) fn with_file_system_if<T>(open: bool, body: impl FnOnce() -> T) -> T {
+    if open {
+        with_file_system(body)
+    } else {
+        body()
+    }
+}
+
 /// The refusal of an external identifier at PATH that the host neither
 /// supplied nor opened the file system to: by the file's name only, as
 /// the CL engine's EXTERNAL-RESOURCE-UNTRUSTED reports it (the report can
@@ -426,6 +457,8 @@ impl Flattener {
             budget,
             unsupplied: HashMap::new(),
             html: false,
+            file_uri: false,
+            unparsed: Vec::new(),
         }
     }
 
@@ -649,6 +682,7 @@ impl Flattener {
         let base = self.frame().base.clone();
         let mut value = None;
         let mut system = None;
+        let mut public = None;
         let mut ndata = false;
         if matches!(self.peek(), Some('"') | Some('\'')) {
             let (_, start, end) = self.read_literal()?;
@@ -657,7 +691,8 @@ impl Flattener {
             self.replacement(&chars, &mut out, &mut Vec::new())?;
             value = Some(out);
         } else {
-            let (sys, _) = self.external_id()?;
+            let (sys, id) = self.external_id()?;
+            public = id;
             system = Some(sys.ok_or(Fallback)?);
             self.skip_ws(true)?;
             if self.at("NDATA") {
@@ -688,7 +723,17 @@ impl Flattener {
         } else if !self.general.contains_key(&name) {
             let text = match (value, ndata) {
                 (Some(v), _) => Some(v),
-                (None, true) => None,
+                (None, true) => {
+                    let system = system.expect("a system id");
+                    // what no file or loader reads is a URI still
+                    let uri = match resolve_system(&system, base.as_deref()) {
+                        Ok(p) => p.to_string_lossy().into_owned(),
+                        Err(_) => system,
+                    };
+                    let uri = if self.file_uri && uri.starts_with('/') { format!("file://{uri}") } else { uri };
+                    self.unparsed.push(UnparsedEntity { name: name.clone(), uri, public: public.map(|p| p.split_ascii_whitespace().collect::<Vec<_>>().join(" ")) });
+                    None
+                }
                 // Bracketed by marker PIs naming the entity's URI, which the
                 // tree builder reads as the base of the nodes the entity
                 // begins (XDM 3.1 §5.2) and makes no node of. An external
@@ -1018,23 +1063,24 @@ pub fn prepare(xml: &str, base: Option<&str>) -> XdmResult<Option<Prepared>> {
     let Some((start, end)) = doctype_span(xml) else { return Ok(None) };
     // a `file:` URI names the file at its path; read as a path it was not
     // absolute, and every relative system identifier was refused
+    let file_uri = base.is_some_and(|b| b.starts_with("file://"));
     let base = base.map(location);
-    match prepare_1(xml, start, end, base) {
+    match prepare_1(xml, start, end, base, file_uri) {
         Ok(p) => Ok(Some(p)),
         Err(Fallback) => Ok(None),
         Err(Refused::Named(e)) => Err(e),
     }
 }
 
-fn prepare_1(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R<Prepared> {
-    let mut e = declarations(xml, start, end, base)?;
+fn prepare_1(xml: &str, start: usize, end: usize, base: Option<PathBuf>, file_uri: bool) -> R<Prepared> {
+    let mut e = declarations(xml, start, end, base, file_uri)?;
     let mut body = String::with_capacity(xml.len());
     body.push_str(&xml[..start]);
     for _ in 0..xml[start..end].matches('\n').count() {
         body.push('\n');
     }
     expand(&xml[end..], &e.df, &mut body, &mut Vec::new(), &mut e.spent, false)?;
-    Ok(Prepared { body, defaults: e.defaults, element_only: e.element_only, attr_types: e.attr_types })
+    Ok(Prepared { body, defaults: e.defaults, element_only: e.element_only, attr_types: e.attr_types, unparsed: e.unparsed })
 }
 
 /// A DTD read before its document's content is (cl plan-0699): what
@@ -1046,6 +1092,7 @@ pub(crate) struct Entities {
     pub defaults: Vec<(String, String, String)>,
     pub element_only: HashSet<String>,
     pub attr_types: Vec<(String, String, crate::tree::AttrType)>,
+    pub unparsed: Rc<[UnparsedEntity]>,
 }
 
 impl Entities {
@@ -1067,15 +1114,16 @@ impl Entities {
 /// The DTD of the DOCTYPE at START to END of XML, the document's text as far
 /// as that; None where it cannot be read whole, as [`prepare`].
 pub(crate) fn read(xml: &str, start: usize, end: usize, base: Option<&str>) -> XdmResult<Option<Entities>> {
+    let file_uri = base.is_some_and(|b| b.starts_with("file://"));
     let base = base.map(location);
-    match declarations(xml, start, end, base) {
+    match declarations(xml, start, end, base, file_uri) {
         Ok(e) => Ok(Some(e)),
         Err(Fallback) => Ok(None),
         Err(Refused::Named(e)) => Err(e),
     }
 }
 
-fn declarations(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R<Entities> {
+fn declarations(xml: &str, start: usize, end: usize, base: Option<PathBuf>, file_uri: bool) -> R<Entities> {
     let doctype = &xml[start..end];
     let head_end = doctype.find(['[', '>']).unwrap_or(doctype.len());
     let subset = if doctype.as_bytes().get(head_end) == Some(&b'[') {
@@ -1085,6 +1133,7 @@ fn declarations(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R
         ""
     };
     let mut df = Flattener::new(expansion_budget(xml.len()));
+    df.file_uri = file_uri;
     // The head is `name ExternalID?`: read it as a frame of its own.
     df.frames = vec![Frame { text: doctype[9..head_end].chars().collect(), pos: 0, base: None, name: None }];
     df.skip_ws(false)?;
@@ -1124,7 +1173,7 @@ fn declarations(xml: &str, start: usize, end: usize, base: Option<PathBuf>) -> R
     }
     let mut defaults = Vec::new();
     crate::tree::attlist_defaults(&df.out, &mut defaults);
-    Ok(Entities { defaults, element_only: element_only(&df.out), attr_types: crate::tree::attlist_types(&df.out), df, spent: 0 })
+    Ok(Entities { defaults, element_only: element_only(&df.out), attr_types: crate::tree::attlist_types(&df.out), unparsed: std::mem::take(&mut df.unparsed).into(), df, spent: 0 })
 }
 
 #[cfg(test)]

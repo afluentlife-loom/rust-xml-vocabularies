@@ -53,6 +53,10 @@ pub trait Events {
     fn comment(&mut self, text: &str, entity_base: Option<Rc<str>>) -> XdmResult<()>;
     fn pi(&mut self, target: &str, data: &str, entity_base: Option<Rc<str>>) -> XdmResult<()>;
 
+    /// The unparsed entities the DTD declares, where it declares any: before
+    /// the document element.
+    fn unparsed(&mut self, _: &Rc<[dtd::UnparsedEntity]>) {}
+
     /// BYTES of text are about to be held: a quota asked, a deadline read.
     fn reading(&mut self, bytes: usize) -> XdmResult<()> {
         crate::metered::ask_running(bytes, PARSE)?;
@@ -683,6 +687,9 @@ impl<E: Events> Feed<E> {
         match dtd::read(&xml, at, xml.len(), self.location.as_deref())? {
             Some(e) => {
                 self.core.declare(e.defaults.clone(), e.element_only.clone(), e.attr_types.clone());
+                if !e.unparsed.is_empty() {
+                    self.events.unparsed(&e.unparsed);
+                }
                 self.dtd = Some(e);
                 let lines: String = text[start..].chars().filter(|c| *c == '\n').collect();
                 // text alone, read with the markup after it

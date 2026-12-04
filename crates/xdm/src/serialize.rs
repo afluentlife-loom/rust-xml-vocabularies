@@ -404,7 +404,7 @@ impl Late {
 
 fn serialize_xml_in(node: &Node, params: &SerializationParams, late: &mut Late) -> String {
     if params.method == Method::Text {
-        return node.string_value();
+        return text_mapped(node.string_value(), params);
     }
     let mut out = String::new();
     declaration(params, &mut out);
@@ -924,7 +924,7 @@ impl Writer {
     pub(crate) fn whole(&mut self, node: NodeRef<'_>) {
         if self.params.method == Method::Text {
             if matches!(node.kind(), NodeKind::Element | NodeKind::Text) {
-                self.out.push_str(&node.string_value());
+                self.out.push_str(&text_mapped(node.string_value(), &self.params));
             }
             return;
         }
@@ -946,6 +946,22 @@ impl Writer {
                 write_end(&e, &mut self.out, &mut self.scope);
             }
         }
+    }
+}
+
+/// The serializer as one consumer of a builder's drain (cl plan-0730).
+impl crate::events::Drain for Writer {
+    fn depth(&self) -> usize {
+        Writer::depth(self)
+    }
+    fn whole(&mut self, node: NodeRef<'_>) {
+        Writer::whole(self, node)
+    }
+    fn start(&mut self, node: NodeRef<'_>) {
+        Writer::start(self, node)
+    }
+    fn end(&mut self) {
+        Writer::end(self)
     }
 }
 
@@ -971,6 +987,12 @@ fn is_content_type_meta(node: NodeRef<'_>) -> bool {
 
 /// S escaped by ESCAPE, each character the character map names written as
 /// its string instead, unescaped (Serialization 3.1 §11).
+/// The text method's S: its characters mapped (Serialization 3.1 §8, §11),
+/// nothing escaped.
+fn text_mapped(s: String, params: &SerializationParams) -> String {
+    if params.character_map.is_empty() { s } else { mapped(&s, params, str::to_string) }
+}
+
 fn mapped(s: &str, params: &SerializationParams, escape: fn(&str) -> String) -> String {
     if params.character_map.is_empty() {
         return escape(s);

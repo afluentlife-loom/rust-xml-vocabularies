@@ -19,6 +19,9 @@ use xdm::{Document, XdmError, XdmResult};
 pub struct Invocation<'d> {
     /// The global context item, and the default initial match selection.
     pub source: Option<Item<'d>>,
+    /// The source's document is another evaluation's, which knows its URI
+    /// (fn:transform's source-node), and not one read for this run.
+    pub nested: bool,
     /// An initial match selection other than the source.
     pub selection: Option<Seq<'d>>,
     /// The initial template, by the plan's name (`local', `Q{uri}local').
@@ -37,6 +40,12 @@ pub struct Invocation<'d> {
     /// SOURCE (cl plan-0699): where [`streams_source`] says it can be.
     pub stream: Option<Stream>,
 }
+
+/// An event sink that takes nothing: what an [`Observer`] with neither text
+/// nor events gives to.
+struct Ignored;
+
+impl xdm::events::EventSink for Ignored {}
 
 /// A document's bytes as they come, and its URI.
 pub struct Stream {
@@ -77,6 +86,10 @@ pub struct Outcome<'d> {
     /// to the CL engine's oracle serializes by the declared method instead,
     /// as tools/xslt-engine-answers.lisp does (examples/xslt.rs).
     pub output_method_by_default: bool,
+    /// What this run met that the processor is known to get wrong, one a
+    /// cause (cl plan-0727). [`Stylesheet::noticed`] has the compiler's too,
+    /// and the serialization's.
+    pub notices: Vec<super::notice::Notice>,
 }
 
 /// The stylesheet's state installed in D: its functions, globals (the
@@ -88,6 +101,13 @@ pub fn install<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: &Invocation<'d>) -
     *d.decimal_formats.borrow_mut() = sheet.decimal_formats.clone();
     *d.namespaces.borrow_mut() = sheet.namespaces.iter().filter(|(p, _)| !p.is_empty() && p != "xml").cloned().collect();
     *d.context_item.borrow_mut() = inv.source.clone();
+    // the source is the document at its URI: fn:document-uri's answer (F&O
+    // 3.1 §2.6), and what fn:doc and fn:document give for it
+    if let Some(Item::Node(n)) = inv.source.as_ref().filter(|_| !inv.nested) {
+        if let (xdm::NodeKind::Document, Some(u)) = (n.kind(), &n.document().base_uri) {
+            d.loaded.borrow_mut().entry(u.clone()).or_insert_with(|| n.document());
+        }
+    }
     let mut pending = d.pending.borrow_mut();
     for g in &sheet.globals {
         if g.param {
@@ -133,14 +153,89 @@ pub fn run<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>) -> Xdm
 /// §26), as a host that serializes [`Outcome::params`] has it; else the
 /// declared default, xml.
 pub fn run_in_parts<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>, chooses: bool, sink: impl FnMut(&str) -> XdmResult<()> + 'static) -> XdmResult<Outcome<'d>> {
-    run_to(sheet, d, inv, Some((chooses, Box::new(sink))))
+    run_to(sheet, d, inv, Some(Observer { text: Some((chooses, Box::new(sink))), ..Observer::default() }))
 }
 
-/// Whether the result chooses its method, and what takes its text.
-type Sink = (bool, Box<dyn FnMut(&str) -> XdmResult<()>>);
+/// The principal result written by an xsl:result-document inside another and
+/// beside it too.
+fn twice() -> XdmError {
+    XdmError::new("XTDE1490", "an xsl:result-document within another writes to the principal result, which has been written to: two results at one URI")
+}
 
-fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sink: Option<Sink>) -> XdmResult<Outcome<'d>> {
+/// What a consumer of a run is given as it goes (cl plan-0730): the
+/// principal result's text in parts ([`run_in_parts`]'s), its STRUCTURE as
+/// events ([`xdm::events::EventSink`]), a [`xdm::events::Complete`] per
+/// result document, and, where asked for, [`xdm::events::Progress`]. Nothing
+/// given is ever taken back: what a construct may still withdraw
+/// (xsl:try's body, xsl:where-populated, xsl:on-empty) reaches neither the
+/// text nor the events until it is decided. An error after some of it was
+/// given leaves that with the host, and the run's error is the only word
+/// that it ended there.
+#[derive(Default)]
+pub struct Observer {
+    /// The principal result's text, as [`run_in_parts`] gives it: whether the
+    /// result chooses its method, and what takes the text.
+    pub text: Option<(bool, Box<dyn FnMut(&str) -> XdmResult<()>>)>,
+    /// The events: the principal result's as it is made (where the text is
+    /// held to the end — indent, a DOCTYPE, a method not yet chosen — they
+    /// are too; with no text asked for, never), each result document's
+    /// completion, and progress.
+    pub events: Option<Box<dyn xdm::events::EventSink>>,
+    /// A progress event every so many bytes read of the streamed source
+    /// ([`Invocation::stream`]); None, the default, none, and nothing
+    /// counted.
+    pub progress_every: Option<u64>,
+}
+
+/// [`run`], what it makes given to OBS as it is made ([`Observer`]). With
+/// events and no text the principal result is not serialized; with a raw
+/// result its items are given at the end, each node as its events and each
+/// other item as [`xdm::events::EventSink::item`].
+pub fn run_observed<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>, obs: Observer) -> XdmResult<Outcome<'d>> {
+    run_to(sheet, d, inv, Some(obs))
+}
+
+/// A source's bytes, counted as they are read (progress, cl plan-0730).
+struct Counted(Box<dyn std::io::Read>, Rc<std::cell::Cell<u64>>);
+
+impl std::io::Read for Counted {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.0.read(out)?;
+        self.1.set(self.1.get() + n as u64);
+        Ok(n)
+    }
+}
+
+/// A run, and what it met that this processor is known to get wrong (cl
+/// plan-0727): the thread's word is the run's own between these two lines,
+/// and an outer run's (fn:transform) is put back.
+fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, inv: Invocation<'d>, obs: Option<Observer>) -> XdmResult<Outcome<'d>> {
+    let outer = xdm::notice::begin();
+    let ran = run_within(sheet, d, inv, obs);
+    let met = xdm::notice::end(outer);
+    ran.map(|mut out| {
+        out.notices = super::notice::of_bits(met, &sheet.sites, &sheet.base);
+        out.notices.append(&mut d.xsl.noticed.borrow_mut());
+        out
+    })
+}
+
+fn run_within<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, obs: Option<Observer>) -> XdmResult<Outcome<'d>> {
     install(sheet, d, &inv)?;
+    let mut obs = obs;
+    // the source's bytes counted only where progress is asked for: nothing
+    // made otherwise (cl plan-0730 S3, the speedo's allocations)
+    let read = matches!(&obs, Some(Observer { progress_every: Some(_), events: Some(_), .. })).then(|| Rc::new(std::cell::Cell::new(0u64)));
+    if let Some(r) = &read {
+        if let Some(st) = inv.stream.take() {
+            inv.stream = Some(Stream { input: Box::new(Counted(st.input, Rc::clone(r))), uri: st.uri });
+        }
+    }
+    // raw: the items are given when they are made, at the end
+    let raw_events = if inv.raw { obs.as_mut().and_then(|o| o.events.take()) } else { None };
+    if inv.raw {
+        obs = None;
+    }
     let stream = std::cell::RefCell::new(inv.stream.take());
     let frame = Frame::new(d);
     let focus = match &inv.source {
@@ -149,7 +244,7 @@ fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sin
     };
     let cx = Cx::new(focus, &frame);
     let tunnel = Rc::new(inv.tunnel_params.clone());
-    let body = |out: &mut Builder| -> R {
+    let initial = |out: &mut Builder| -> R {
         if let Some((name, args)) = &inv.function {
             let f = sheet.functions.iter().position(|u| crate::xslt::compile::wire(&u.uri, &u.local) == *name && u.f.params.len() == args.len()).ok_or_else(|| XdmError::new("XTDE0041", format!("no function {name}#{}", args.len())))?;
             let uf = &sheet.functions[f];
@@ -197,14 +292,60 @@ fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sin
         };
         exec::apply(mode, selection, &inv.template_params, Rc::clone(&tunnel), &cx, out)
     };
+    // a limit's refusal an xsl:try caught is the run's (cl plan-0725)
+    let body = |out: &mut Builder| initial(out).and_then(|_| d.meter.refused());
     let (tree, raw) = if inv.raw {
         let mut b = Builder::new();
         b.set_sequence_mode(true);
         body(&mut b)?;
         let arena = d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena"))?;
-        (None, b.finish_items(arena, None)?)
-    } else if let Some((chooses, sink)) = sink {
-        let parts = Rc::new(std::cell::RefCell::new(Some(crate::serfn::InParts::new(sheet.output.clone(), chooses && !sheet.method_declared, sink))));
+        let items = b.finish_items(arena, None)?;
+        if let Some(sink) = raw_events {
+            let mut e = xdm::events::Events::new(sink);
+            for it in &items {
+                match it {
+                    Item::Node(n) if n.kind() == xdm::tree::NodeKind::Document => {
+                        e.begin();
+                        xdm::events::Drain::whole(&mut e, *n);
+                        e.finish();
+                        e.next_document();
+                    }
+                    Item::Node(n) => xdm::events::Drain::whole(&mut e, *n),
+                    other => e.item(&other.string_value().unwrap_or_default()),
+                }
+            }
+        }
+        (None, items)
+    } else if let Some(obs) = obs {
+        let mut made = match (obs.text, obs.events) {
+            (Some((chooses, sink)), events) => {
+                let p = crate::serfn::InParts::new(sheet.output.clone(), chooses && !sheet.method_declared, sink);
+                match events {
+                    Some(e) => p.with_events(e),
+                    None => p,
+                }
+            }
+            (None, events) => crate::serfn::InParts::events_only(sheet.output.clone(), !sheet.method_declared, events.unwrap_or_else(|| Box::new(Ignored))),
+        };
+        if let (Some(every), Some(r)) = (obs.progress_every, &read) {
+            made = made.with_progress(every, Rc::clone(r));
+        }
+        let parts = Rc::new(std::cell::RefCell::new(Some(made)));
+        // each secondary result's completion, to the same events
+        let told = Rc::clone(&parts);
+        let completed: super::Completed = Rc::new(std::cell::RefCell::new(move |c: &xdm::events::Complete, _: &Rc<Document>| {
+            if let Some(e) = told.borrow_mut().as_mut().and_then(|p| p.events()) {
+                e.sink().complete(c);
+            }
+        }));
+        let host_told = d.xsl.completed.borrow_mut().replace(Rc::clone(&completed));
+        if let Some(h) = host_told.clone() {
+            // the host's own hook is told too, after the events
+            *d.xsl.completed.borrow_mut() = Some(Rc::new(std::cell::RefCell::new(move |c: &xdm::events::Complete, t: &Rc<Document>| {
+                (completed.borrow_mut())(c, t);
+                (h.borrow_mut())(c, t);
+            })));
+        }
         // an xsl:result-document's output definition, where one writes the
         // principal result
         fn output(d: &Dyn<'_>, p: &mut crate::serfn::InParts<'static>) {
@@ -213,6 +354,7 @@ fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sin
             }
         }
         let mut b = Builder::new();
+        b.set_item_separator(sheet.output.item_separator.as_deref());
         let takes = Rc::clone(&parts);
         let take: super::TakesPart = Rc::new(move |d, b| match &mut *takes.borrow_mut() {
             Some(p) => {
@@ -224,14 +366,16 @@ fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sin
         *d.xsl.parts.borrow_mut() = Some((&b as *const Builder as usize, take));
         let r = body(&mut b);
         *d.xsl.parts.borrow_mut() = None;
+        *d.xsl.completed.borrow_mut() = host_told;
         r?;
         b.check()?;
         let mut p = parts.borrow_mut().take().expect("there until the end");
         output(d, &mut p);
         if let Some(extra) = d.xsl.deferred.borrow_mut().take() {
-            if !p.begun() && b.first_content().is_none() {
-                b = extra;
+            if p.begun() || !b.is_empty() {
+                return Err(twice());
             }
+            b = extra;
         }
         // what wrote secondary results alone wrote no principal one
         let empty = !p.begun() && b.is_empty() && !d.xsl.secondary.borrow().is_empty() && !d.xsl.hrefs.borrow().iter().any(|h| h.is_empty());
@@ -241,14 +385,16 @@ fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sin
         (None, Vec::new())
     } else {
         let mut b = Builder::new();
+        b.set_item_separator(sheet.output.item_separator.as_deref());
         body(&mut b)?;
         b.check()?;
         let mut doc = b.finish();
         if let Some(extra) = d.xsl.deferred.borrow_mut().take() {
-            if doc.root_ref().children().next().is_none() {
-                extra.check()?;
-                doc = extra.finish();
+            if doc.root_ref().children().next().is_some() {
+                return Err(twice());
             }
+            extra.check()?;
+            doc = extra.finish();
         }
         (Some(doc), Vec::new())
     };
@@ -274,7 +420,7 @@ fn run_to<'d>(sheet: &Arc<Stylesheet>, d: &Dyn<'d>, mut inv: Invocation<'d>, sin
             p.libxslt_uri_attributes = true;
         }
     }
-    Ok(Outcome { tree, raw, params, secondary, principal_written, output_method_by_default })
+    Ok(Outcome { tree, raw, params, secondary, principal_written, output_method_by_default, notices: Vec::new() })
 }
 
 /// xsl:evaluate (§10.4): the expression's text compiled now, in the static
@@ -393,11 +539,16 @@ impl crate::ctx::Transformer for Runtime {
 /// its document source between attempts (the compiler runs on the parser's
 /// thread, which the caller's document source cannot cross to).
 struct Fetched {
+    /// What is left of the caller's limits; not its stack's, another thread's.
+    quota: crate::ctx::Quota,
     have: std::sync::Mutex<std::collections::HashMap<String, Vec<u8>>>,
     missed: std::sync::Mutex<Vec<String>>,
 }
 
 impl super::compile::Resources for Fetched {
+    fn quota(&self) -> crate::ctx::Quota {
+        self.quota
+    }
     fn read(&self, uri: &str) -> Option<Vec<u8>> {
         if let Some(b) = self.have.lock().expect("the fetched modules").get(uri) {
             return Some(b.clone());
@@ -420,7 +571,7 @@ fn fetch(d: &Dyn<'_>, uri: &str) -> Option<Vec<u8>> {
 
 /// TEXT compiled at BASE, its modules fetched through D.
 fn compile_fetching(text: &str, base: &str, d: &Dyn<'_>, statics: &[(String, Vec<xdm::AtomicValue>)]) -> XdmResult<Arc<Stylesheet>> {
-    let f = Fetched { have: Default::default(), missed: Default::default() };
+    let f = Fetched { quota: crate::ctx::Quota { stack: None, ..d.meter.left() }, have: Default::default(), missed: Default::default() };
     loop {
         let r = super::compile::compile_text_with(text, base, &f, statics);
         let missed = std::mem::take(&mut *f.missed.lock().expect("the missed modules"));
@@ -596,6 +747,10 @@ pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<
         *x.reads.borrow_mut() = d.reads.borrow().clone();
         *x.loaded.borrow_mut() = d.loaded.borrow().clone();
         x.xml11.set(d.xml11.get());
+        // the host's limits are the caller's, what is left of them
+        d.meter.lend(&x.meter)?;
+        x.recursion.enter_from(&d.recursion);
+        *x.xsl.messages.borrow_mut() = d.xsl.messages.borrow().clone();
         x
     };
     // the source: its tree stripped as the stylesheet says; the global
@@ -607,6 +762,8 @@ pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<
                 root = p;
             }
             let stripped = if root.kind() == xdm::NodeKind::Document { strip(&sheet, root.document(), &inner).root_ref() } else { root };
+            // stripped, it is the document at its URI still
+            inner.loaded.borrow_mut().values_mut().filter(|l| std::ptr::eq(**l, root.document())).for_each(|l| *l = stripped.document());
             let sel = if n.is_same(&root) && !has("global-context-item") { None } else if n.is_same(&root) { Some(vec![Item::Node(stripped)]) } else { Some(vec![Item::Node(n)]) };
             (Some(Item::Node(stripped)), sel)
         }
@@ -618,7 +775,7 @@ pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<
     };
     let mut params = params_of(get("stylesheet-params"))?;
     params.extend(static_params);
-    let mut inv = Invocation { source: global, selection, params, template_params: params_of(get("template-params"))?, tunnel_params: params_of(get("tunnel-params"))?, raw: format == "raw", ..Invocation::default() };
+    let mut inv = Invocation { source: global, selection, params, template_params: params_of(get("template-params"))?, tunnel_params: params_of(get("tunnel-params"))?, raw: format == "raw", nested: true, ..Invocation::default() };
     inv.mode = qname_option("initial-mode")?;
     if let Some(f) = qname_option("initial-function")? {
         let args: Vec<Seq<'d>> = match get("function-params").as_deref() {
@@ -636,7 +793,11 @@ pub fn fn_transform<'d>(options: &[Item<'d>], cx: &Cx<'_, 'd>) -> XdmResult<Seq<
     if inv.selection.is_none() && inv.template.is_none() && inv.function.is_none() && inv.source.is_none() {
         return Err(XdmError::new("XTDE0044", "fn:transform: no initial match selection"));
     }
-    let out = run(&sheet, &inner, inv)?;
+    let out = run(&sheet, &inner, inv);
+    d.meter.settle(&inner.meter);
+    let out = out?;
+    // a nested transformation's notices are the outer one's too
+    d.xsl.noticed.borrow_mut().extend(sheet.noticed(&out.notices));
     // the result map: the principal result under the base output URI or
     // "output", each secondary result under its absolute URI
     let arena = d.arena.ok_or_else(|| XdmError::new("XDMK0001", "no arena"))?;

@@ -250,7 +250,12 @@ export class Engine {
   /**
    * The stylesheet SHEET ({text, base}) run over SOURCE (text, or null) at BASE
    * with PARAMS (a Map of name to string). OPTS: text, columns (what to read
-   * back), documentLoads, secondary (xsl:result-document's results read back).
+   * back), documentLoads, secondary (xsl:result-document's results read back),
+   * onResultComplete (cl plan-0730: called with {href, method, chars} for each
+   * secondary result read back, in the order the run closed them, then for
+   * the principal, href '' — after the run, which hands them over whole: a
+   * completion is never before its result's last character, and nothing told
+   * is taken back).
    * The result: {method, encoding, mediaType, text?, columns?, secondary?} — the columns VIEWS onto the module's memory, valid until the
    * engine's next call (copy them to keep them).
    */
@@ -283,6 +288,10 @@ export class Engine {
         const parts = this.outText(x, 13).split('\0');
         r.secondary = [];
         for (let i = 0; i + 2 < parts.length; i += 3) r.secondary.push({ href: parts[i], method: parts[i + 1], text: parts[i + 2] });
+      }
+      if (opts.onResultComplete) {
+        for (const { href, method, text } of r.secondary ?? []) opts.onResultComplete({ href, method, chars: text.length });
+        opts.onResultComplete({ href: '', method: r.method, chars: r.text?.length ?? null });
       }
       return r;
     });
@@ -633,8 +642,11 @@ export function pageTarget(href) {
   return m ? { id: decodeURIComponent(m[1]), op: m[2] ?? 'replace' } : null;
 }
 
-/** SECONDARY (Engine.transform's) written into DOC's targets: [{href, id, op, written}] — written false for an absent id or a non-page href. */
-export function writeTargets(doc, secondary) {
+/**
+ * SECONDARY (Engine.transform's) written into DOC's targets: [{href, id, op, written}] — written false for an absent id or a non-page href.
+ * ONCOMPLETE (cl plan-0730), when given, is called with {href, method, chars, target: {id, op}} as each result's page target has been written.
+ */
+export function writeTargets(doc, secondary, onComplete) {
   const report = [];
   for (const { href, method, text } of secondary) {
     const t = pageTarget(href);
@@ -655,6 +667,7 @@ export function writeTargets(doc, secondary) {
     else if (t.op === 'prepend') el.prepend(nodes);
     else el.append(nodes);
     report.push({ href, id: t.id, op: t.op, written: true });
+    if (onComplete) onComplete({ href, method, chars: text.length, target: { id: t.id, op: t.op } });
   }
   return report;
 }

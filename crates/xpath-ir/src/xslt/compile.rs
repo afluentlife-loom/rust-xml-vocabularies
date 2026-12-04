@@ -2,6 +2,7 @@
 //! import precedence, use-when and shadow attributes, the declarations,
 //! and every sequence constructor as an instruction tree.
 
+mod notices;
 mod streamable;
 
 pub use streamable::Verdicts;
@@ -35,6 +36,12 @@ pub trait Resources: Sync {
     fn entity(&self, uri: &str) -> Option<Vec<u8>> {
         let _ = uri;
         None
+    }
+    /// The limits on the stylesheet's static expressions, which are evaluated
+    /// while it is compiled (cl plan-0725): one quota for them all, from the
+    /// compilation's start; none, the default.
+    fn quota(&self) -> crate::ctx::Quota {
+        crate::ctx::Quota::default()
     }
 }
 
@@ -115,6 +122,7 @@ fn compile_parsed(doc: std::rc::Rc<Document>, base: &str, res: &dyn Resources, s
     let doc: &Document = arena.alloc(doc);
     let root = doc.root_ref().children().find(|c| c.kind() == NodeKind::Element).ok_or_else(|| static_err("XTSE0010", "the stylesheet has no element"))?;
     let mut c = C::new(res, &arena);
+    c.meter.arm(res.quota()).map_err(|m| static_err(crate::ctx::QUOTA_CODE, m))?;
     c.supplied = supplied;
     c.root = Some(root);
     c.load(root, base.to_string(), &mut vec![base.to_string()])?;
@@ -260,6 +268,8 @@ struct C<'a> {
     /// Static variables and parameters (§9.6), for use-when and shadow
     /// attributes: name → value.
     statics: Vec<(String, Vec<AtomicValue>)>,
+    /// The static declarations read, in stylesheet tree order.
+    static_decls: Vec<(String, NodeRef<'a>, Vec<AtomicValue>)>,
     globals: Vec<String>,
     functions: Vec<(String, String, usize)>,
     named: HashMap<String, usize>,
@@ -274,11 +284,15 @@ struct C<'a> {
     /// Where [`streamability_report`] asks for every construct's verdict in
     /// place of XTSE3430 (cl plan-0699).
     report: Option<Vec<Verdicts>>,
+    /// [`Resources::quota`], which every static expression spends from.
+    meter: crate::ctx::Meter,
+    /// Each module's root and URI, for the notices' walk (cl plan-0727).
+    roots: Vec<(NodeRef<'a>, String)>,
 }
 
 impl<'a> C<'a> {
     fn new(res: &'a dyn Resources, arena: &'a TreeArena) -> C<'a> {
-        C { res, arena, decls: Vec::new(), simplified: None, prec: 0, statics: Vec::new(), globals: Vec::new(), functions: Vec::new(), named: HashMap::new(), modes: vec!["#unnamed".to_string()], aliases: Vec::new(), base_of_root: String::new(), supplied: Vec::new(), root: None, modules_loaded: Vec::new(), report: None }
+        C { res, arena, decls: Vec::new(), simplified: None, prec: 0, statics: Vec::new(), static_decls: Vec::new(), globals: Vec::new(), functions: Vec::new(), named: HashMap::new(), modes: vec!["#unnamed".to_string()], aliases: Vec::new(), base_of_root: String::new(), supplied: Vec::new(), root: None, modules_loaded: Vec::new(), report: None, roots: Vec::new(), meter: crate::ctx::Meter::default() }
     }
 
     // -----------------------------------------------------------------
@@ -302,6 +316,7 @@ impl<'a> C<'a> {
             self.base_of_root = base.clone();
         }
         self.modules_loaded.push(base.clone());
+        self.roots.push((root, base.clone()));
         if !(is_xsl(root, "stylesheet") || is_xsl(root, "transform") || is_xsl(root, "package")) {
             // a simplified stylesheet module (§3.8): the element is a
             // template rule for /
@@ -329,6 +344,12 @@ impl<'a> C<'a> {
         self.refuse_typed_on(root)?;
         let kids: Vec<NodeRef<'a>> = root.children().filter(|c| c.kind() == NodeKind::Element).collect();
         for k in kids {
+            // forwards compatible behaviour (XSLT 3.0 §3.10): an element that
+            // is no declaration is ignored, its use-when with it
+            let version = || inherited(k, "version").and_then(|v| v.trim().parse::<f64>().ok());
+            if xsl_local(k).is_some_and(|l| l != "expose" && !notices::element(l).is_some_and(|e| e.declaration)) && version().is_some_and(|v| v > 3.0) {
+                continue;
+            }
             if !self.use_when(k)? {
                 continue;
             }
@@ -344,6 +365,7 @@ impl<'a> C<'a> {
                     if l == "import" {
                         self.load(r, uri, chain)?;
                     } else if is_xsl(r, "stylesheet") || is_xsl(r, "transform") || is_xsl(r, "package") {
+                        self.roots.push((r, uri.clone()));
                         self.flatten(r, uri, own, chain)?;
                     } else {
                         // an included simplified module: its template rule
@@ -490,9 +512,11 @@ impl<'a> C<'a> {
         for (k, v) in &self.statics {
             d.globals.borrow_mut().insert(k.clone(), v.iter().cloned().map(Item::Atomic).collect());
         }
+        self.meter.lend(&d.meter)?;
         let frame = Frame::new(&d);
-        let v = e.eval(&Cx::new(Focus::absent(), &frame))?;
-        crate::funcs::atomize(v)?.into_iter().map(|i| match i {
+        let v = e.eval(&Cx::new(Focus::absent(), &frame));
+        self.meter.settle(&d.meter);
+        crate::funcs::atomize(v?)?.into_iter().map(|i| match i {
             Item::Atomic(a) => Ok(a),
             _ => Err(static_err("XTSE0010", "a static expression's value is not atomic")),
         }).collect()
@@ -504,7 +528,7 @@ impl<'a> C<'a> {
         crate::funcs::ebv(&v)
     }
 
-    fn static_variable(&mut self, n: NodeRef<'_>) -> CResult<()> {
+    fn static_variable(&mut self, n: NodeRef<'a>) -> CResult<()> {
         let name = self.name_attr(n, "name")?.ok_or_else(|| static_err("XTSE0010", "a static variable without a name"))?;
         let supplied = if is_xsl(n, "param") { self.supplied.iter().find(|(k, _)| *k == name).map(|(_, v)| v.clone()) } else { None };
         let v = match (supplied, plain_attr(n, "select")) {
@@ -512,6 +536,19 @@ impl<'a> C<'a> {
             (None, Some(s)) => self.static_value(s, n)?,
             (None, None) => vec![AtomicValue::string("")],
         };
+        // another of its name before it in stylesheet tree order: one of lower
+        // import precedence (its module is read already) is to be consistent
+        // with this one; one of higher keeps its value (XSLT 3.0 §9.6)
+        if let Some((_, earlier, w)) = self.static_decls.iter().rev().find(|(k, ..)| *k == name) {
+            if !self.decls.iter().any(|d| d.el.is_same(earlier)) {
+                return Ok(());
+            }
+            let identical = |a: &[AtomicValue], b: &[AtomicValue]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.type_name() == y.type_name() && x.string_value() == y.string_value());
+            if xsl_local(*earlier) != xsl_local(n) || !identical(w, &v) {
+                return Err(static_err("XTSE3450", format!("the static xsl:{} {name} is inconsistent with an earlier one of lower import precedence, in its kind or its value (XSLT 3.0 \u{a7}9.6)", xsl_local(n).unwrap_or_default())));
+            }
+        }
+        self.static_decls.push((name.clone(), n, v.clone()));
         self.statics.retain(|(k, _)| *k != name);
         self.statics.push((name, v));
         Ok(())
@@ -608,23 +645,31 @@ impl<'a> C<'a> {
     /// holds, and text that is not whitespace only (unless xsl:text, or
     /// xml:space="preserve" in scope, keeps it). Comments and PIs go.
     fn kids(&self, n: NodeRef<'a>) -> CResult<Vec<NodeRef<'a>>> {
+        let blank = |c: NodeRef<'a>| c.value().unwrap_or("").trim_matches([' ', '\t', '\r', '\n']).is_empty();
         let mut out = Vec::new();
+        // the text nodes a comment or a processing instruction divides, one
+        // text node once it is removed (XSLT 3.0 §4.3)
+        let mut run: Vec<NodeRef<'a>> = Vec::new();
+        let end = |run: &mut Vec<NodeRef<'a>>, before: Option<NodeRef<'a>>, out: &mut Vec<NodeRef<'a>>| {
+            let kept = run.iter().any(|t| !blank(*t)) || is_xsl(n, "text") || !run.is_empty() && preserve(n) && !before.and_then(xsl_local).is_some_and(|l| matches!(l, "param" | "sort" | "context-item" | "on-completion"));
+            if kept {
+                out.append(run);
+            }
+            run.clear();
+        };
         for c in n.children() {
             match c.kind() {
                 NodeKind::Element => {
+                    end(&mut run, Some(c), &mut out);
                     if self.use_when(c)? {
                         out.push(c);
                     }
                 }
-                NodeKind::Text => {
-                    let t = c.value().unwrap_or("");
-                    if !t.trim_matches([' ', '\t', '\r', '\n']).is_empty() || is_xsl(n, "text") || preserve(n) {
-                        out.push(c);
-                    }
-                }
+                NodeKind::Text => run.push(c),
                 _ => {}
             }
         }
+        end(&mut run, None, &mut out);
         Ok(out)
     }
 
@@ -872,7 +917,7 @@ impl<'a> C<'a> {
             "document" => Instr::Document { body: self.body(n, locals)?, base: n.document().base_uri.clone() },
             "copy" => Instr::Copy {
                 select: sel(self, locals)?,
-                copy_namespaces: self.yes_attr(n, "copy-namespaces", true)?,
+                copy_namespaces: CopyNs { copied: self.yes_attr(n, "copy-namespaces", true)?, inherit: self.yes_attr(n, "inherit-namespaces", true)? },
                 sets: self.sets(n, self.attr(n, "use-attribute-sets")?.as_deref())?,
                 body: self.body(n, locals)?,
             },
@@ -949,15 +994,16 @@ impl<'a> C<'a> {
                 }))
             }
             "message" => {
+                // both, where it has both (XSLT 3.0 §23.1; cl plan-0737)
                 let select = sel(self, locals)?;
-                let body = if select.is_none() { self.body(n, locals)? } else { Vec::new() };
+                let body = self.body(n, locals)?;
                 Instr::Message { select, body, terminate: self.avt_attr(n, "terminate", locals)?.unwrap_or_else(|| Avt::fixed("no")), code: self.error_code(n, locals)? }
             }
             "result-document" => {
                 let mut attrs = Vec::new();
                 for a in n.attributes() {
                     let Some(q) = a.name() else { continue };
-                    if q.namespace.is_none() && !matches!(&*q.local, "href" | "format" | "validation" | "type" | "output-version" | "use-when" | "version" | "exclude-result-prefixes" | "extension-element-prefixes" | "xpath-default-namespace" | "default-collation" | "expand-text" | "default-mode" | "default-validation") {
+                    if q.namespace.is_none() && !matches!(&*q.local, "use-character-maps" | "href" | "format" | "validation" | "type" | "output-version" | "use-when" | "version" | "exclude-result-prefixes" | "extension-element-prefixes" | "xpath-default-namespace" | "default-collation" | "expand-text" | "default-mode" | "default-validation") {
                         attrs.push((q.local.to_string(), self.avt(a.value().unwrap_or(""), n, locals)?));
                     }
                 }
@@ -974,7 +1020,8 @@ impl<'a> C<'a> {
                 // plan-0666)
                 for (k, a) in &attrs {
                     if let Some(v) = a.as_fixed() {
-                        if k != "standalone" && k != "use-character-maps" {
+                        if k != "standalone" {
+                            let v = expanded(k, v, &namespaces(n))?;
                             if let Err(e) = override_params(&default_params()?, &[(k.clone(), v)]) {
                                 if e.code == "SEPM0016" {
                                     return Err(static_err("XTSE0020", e.message));
@@ -983,7 +1030,7 @@ impl<'a> C<'a> {
                         }
                     }
                 }
-                Instr::ResultDocument { href: self.avt_attr(n, "href", locals)?, format: self.avt_attr(n, "format", locals)?, attrs, body: self.body(n, locals)? }
+                Instr::ResultDocument { href: self.avt_attr(n, "href", locals)?, format: self.avt_attr(n, "format", locals)?, attrs, maps: self.sets(n, self.attr(n, "use-character-maps")?.as_deref())?, ns: Arc::new(namespaces(n)), body: self.body(n, locals)? }
             }
             "analyze-string" => {
                 let mut matching = Vec::new();
@@ -1038,7 +1085,22 @@ impl<'a> C<'a> {
                 let mut names = Vec::new();
                 let mut completion = Vec::new();
                 let mut rest = Vec::new();
+                // XSLT 3.0 §7.2: (xsl:param*, xsl:on-completion?, sequence
+                // constructor) — a parameter or xsl:on-completion after the
+                // body, or a second xsl:on-completion, is XTSE0010; the XSLT
+                // 3.0 drafts put xsl:on-completion last (XT-Speedo
+                // map-datemap3-1; cl plan-0729)
+                // — raised once the body is read, so that an error in its
+                // expressions, earlier in the text, is the one reported
+                let mut seen_completion = false;
+                let mut misplaced = None;
                 for k in kids {
+                    if (is_xsl(k, "param") || is_xsl(k, "on-completion")) && !rest.is_empty() {
+                        misplaced.get_or_insert_with(|| static_err("XTSE0010", format!("xsl:iterate: xsl:{} after the body (the XSLT 3.0 drafts' place); xsl:on-completion follows the xsl:params and precedes the body, once", xsl_local(k).unwrap_or_default())));
+                    }
+                    if is_xsl(k, "param") && seen_completion {
+                        misplaced.get_or_insert_with(|| static_err("XTSE0010", "xsl:iterate: xsl:param after xsl:on-completion"));
+                    }
                     if is_xsl(k, "param") {
                         let name = self.name_attr(k, "name")?.ok_or_else(|| static_err("XTSE0010", "xsl:param without a name"))?;
                         let ty = self.seq_type(k, "as")?;
@@ -1047,6 +1109,10 @@ impl<'a> C<'a> {
                         locals.push(name.clone());
                         names.push(name);
                     } else if is_xsl(k, "on-completion") {
+                        if seen_completion {
+                            misplaced.get_or_insert_with(|| static_err("XTSE0010", "xsl:iterate: a second xsl:on-completion"));
+                        }
+                        seen_completion = true;
                         completion = match self.expr_attr(k, "select", locals)? {
                             Some(e) => vec![Instr::Sequence(e)],
                             None => self.body(k, locals)?,
@@ -1057,7 +1123,11 @@ impl<'a> C<'a> {
                 }
                 let body = self.seq(&rest, locals);
                 locals.truncate(base);
-                Instr::Iterate { select, params, names, body: body?, completion }
+                let body = body?;
+                if let Some(e) = misplaced {
+                    return Err(e);
+                }
+                Instr::Iterate { select, params, names, body, completion }
             }
             "next-iteration" => Instr::NextIteration { params: self.with_params(n, locals)? },
             "break" => {
@@ -1083,7 +1153,7 @@ impl<'a> C<'a> {
             "source-document" => Instr::SourceDocument { href: self.avt_attr(n, "href", locals)?.ok_or_else(|| static_err("XTSE0010", "xsl:source-document without href"))?, body: self.body(n, locals)?, base: n.document().base_uri.clone().unwrap_or_default(), streamable: self.yes_attr(n, "streamable", false)? },
             "assert" => {
                 let select = sel(self, locals)?;
-                let body = if select.is_none() { self.body(n, locals)? } else { Vec::new() };
+                let body = self.body(n, locals)?;
                 Instr::Assert { test: self.expr_attr(n, "test", locals)?.ok_or_else(|| static_err("XTSE0010", "xsl:assert without test"))?, select, body, code: self.error_code(n, locals)? }
             }
             "evaluate" => {
@@ -1234,7 +1304,20 @@ impl<'a> C<'a> {
     }
 
     /// The stylesheet, and its streamability report where one was asked for.
-    fn finish_reporting(mut self) -> XdmResult<(Arc<Stylesheet>, Vec<Verdicts>)> {
+    fn finish_reporting(self) -> XdmResult<(Arc<Stylesheet>, Vec<Verdicts>)> {
+        let declared: Vec<(NodeRef<'a>, usize)> = self.decls.iter().map(|d| (d.el, d.prec)).collect();
+        let found = self.notices(&self.roots, &declared);
+        let owed = found.errors.into_iter().next();
+        // what asks for a schema-aware processor is refused as that (XSLT 3.0
+        // §27.2), whatever else is wrong
+        match (self.compiled(found.notices, found.sites), owed) {
+            (Err(x), _) if matches!(&*x.code, "XTSE1650" | "XTSE1660") => Err(x),
+            (_, Some(e)) => Err(e),
+            (r, None) => r,
+        }
+    }
+
+    fn compiled(mut self, notices: Vec<super::notice::Notice>, sites: Vec<(u64, String)>) -> XdmResult<(Arc<Stylesheet>, Vec<Verdicts>)> {
         // a simplified stylesheet is one template rule for / (§3.8)
         let decls = std::mem::take(&mut self.decls);
         // a top-level element of the user's own is data (§3.7.3), not read
@@ -1589,7 +1672,10 @@ impl<'a> C<'a> {
             match merged.iter_mut().find(|(m, _)| *m == n) {
                 Some((_, ps)) => {
                     for (k, v) in pairs {
-                        ps.retain(|(x, _)| *x != k);
+                        // the union of the names, the maps one after the
+                        // other; of the rest, the highest (XSLT 3.0 §26)
+                        let before = ps.iter().position(|(x, _)| *x == k).map(|i| ps.remove(i).1).filter(|_| matches!(k.as_str(), "cdata-section-elements" | "suppress-indentation" | "use-character-maps"));
+                        let v = before.map_or_else(|| v.clone(), |b| format!("{b} {v}"));
                         ps.push((k, v));
                     }
                 }
@@ -1651,6 +1737,8 @@ impl<'a> C<'a> {
         let root_ns = self.decls_root_namespaces(&decls);
         let report = self.report.take().unwrap_or_default();
         Ok((Arc::new(Stylesheet {
+            notices,
+            sites,
             templates,
             named: self.named.clone(),
             modes,
@@ -1660,7 +1748,7 @@ impl<'a> C<'a> {
             keys,
             output,
             outputs: named_outputs,
-            character_maps: char_maps.into_iter().map(|(k, (_, v))| (k, v)).collect(),
+            character_maps: char_maps.keys().map(|k| Ok((k.clone(), resolve_maps(k)?))).collect::<CResult<_>>()?,
             strip,
             decimal_formats,
             attribute_sets,
@@ -1772,6 +1860,9 @@ impl<'a> C<'a> {
         }
         let kids: Vec<NodeRef<'a>> = self.kids(el)?.into_iter().filter(|k| !is_xsl(*k, "param")).collect();
         let body = self.seq(&kids, &mut locals)?;
+        // its calls in tail position run in its place (cl plan-0729 H1), but
+        // not a streamable function's, whose body the streaming analysis reads
+        let body = if self.attr(el, "streamability")?.is_some() { body } else { tail_body(body) };
         let f = crate::plan::InlineFn { params, result: self.seq_type(el, "as")?, body: Expr::Ext(Arc::new(SeqCtorExpr { body, tree: None })), captures: Vec::new(), updating: false };
         let prefix = self.attr(el, "name")?.and_then(|n| n.split_once(':').map(|(p, _)| p.to_string()));
         Ok(UserFn { uri: uri.to_string(), prefix, local: local.to_string(), f: Arc::new(f) })
@@ -1786,7 +1877,13 @@ impl<'a> C<'a> {
         let param = is_xsl(el, "param");
         let required = param && self.yes_attr(el, "required", false)?;
         let mut empty = false;
-        let e = if required {
+        // a static parameter's value is the one the caller gave the compiler,
+        // in the run as in the static expressions (XSLT 3.0 §9.5)
+        let given = if param && self.yes_attr(el, "static", false)? { self.supplied.iter().find(|(k, _)| *k == name).and_then(|(_, v)| v.iter().map(crate::plan::Frozen::freeze).collect::<Option<Vec<_>>>()) } else { None };
+        let required = required && given.is_none();
+        let e = if let Some(v) = given {
+            Expr::Const(v)
+        } else if required {
             Expr::Ext(Arc::new(Required(name.clone())))
         } else {
             match self.var_value(el, &mut Vec::new())? {
@@ -1972,7 +2069,43 @@ pub fn default_params() -> XdmResult<crate::serfn::Params> {
 /// attributes) over them.
 pub fn override_params(base: &crate::serfn::Params, pairs: &[(String, String)]) -> XdmResult<crate::serfn::Params> {
     let pairs: Vec<(String, String)> = pairs.iter().filter(|(k, _)| k != "use-character-maps").cloned().collect();
-    crate::serfn::declared_onto(base, &pairs)
+    let mut p = crate::serfn::declared_onto(base, &pairs)?;
+    // XSLT 3.0 §25.1, §26: the parameter is absent; the names are a union
+    p.item_separator = p.item_separator.filter(|s| s != "#absent");
+    p.doctype_public = p.doctype_public.filter(|s| !s.is_empty());
+    p.doctype_system = p.doctype_system.filter(|s| !s.is_empty());
+    for (k, names, above) in [("cdata-section-elements", &base.cdata, &mut p.cdata), ("suppress-indentation", &base.suppress, &mut p.suppress)] {
+        if pairs.iter().any(|(n, _)| n == k) {
+            above.extend(names.iter().cloned());
+        }
+    }
+    Ok(p)
+}
+
+/// V, the value of the serialization attribute K, its lexical QNames made
+/// EQNames by NS, the namespaces in scope where it stands (XSLT 3.0 §25.1).
+pub(super) fn expanded(k: &str, v: String, ns: &[(String, String)]) -> XdmResult<String> {
+    let default = match k {
+        "cdata-section-elements" | "suppress-indentation" => true,
+        "method" if v.contains(':') && !v.trim().starts_with("Q{") => false,
+        _ => return Ok(v),
+    };
+    let mut out = Vec::new();
+    for t in v.split_whitespace() {
+        let name = match t.split_once(':') {
+            _ if t.starts_with("Q{") => t.to_string(),
+            Some((p, l)) => {
+                let u = ns.iter().find(|(q, _)| q == p).map(|(_, u)| u).ok_or_else(|| XdmError::new("XTSE0280", format!("the prefix {p} of {t} is not bound")))?;
+                format!("Q{{{u}}}{l}")
+            }
+            None => match ns.iter().find(|(q, _)| default && q.is_empty()) {
+                Some((_, u)) => format!("Q{{{u}}}{t}"),
+                None => t.to_string(),
+            },
+        };
+        out.push(name);
+    }
+    Ok(out.join(" "))
 }
 
 /// An AVT's parts as written.
@@ -2074,3 +2207,55 @@ pub fn read_xpath(text: &str, st: &Statics) -> CResult<Ir> {
     Ir::decode(&json).map_err(|e| not_yet(format!("the IR: {e:?}")))
 }
 
+/// A stylesheet function's body with its calls in TAIL POSITION made
+/// [`crate::xqeval::TailCall`]s (cl plan-0729 H1): an xsl:sequence whose select
+/// is one call of a stylesheet function, reached from the body through
+/// nothing but xsl:choose branches, xsl:if bodies and local variables (whose
+/// scope is the instructions after them), each the only instruction of its
+/// sequence constructor — so that the call's value is the body's whole value.
+/// The callee then runs in the caller's place, one level of the recursion,
+/// as Saxon-HE 13.0 runs it (a black box: a million deep in tail position,
+/// SXLM0001 from 3,000 out of it).
+fn tail_body(mut body: Vec<Instr>) -> Vec<Instr> {
+    if body.len() == 1 {
+        let last = body.pop().expect("one instruction");
+        body.push(tail_instr(last));
+    }
+    body
+}
+
+fn tail_instr(i: Instr) -> Instr {
+    match i {
+        Instr::Sequence(Expr::Xq(x)) if matches!(&*x, crate::xqeval::Xq::UserCall(..)) => match Arc::try_unwrap(x) {
+            Ok(crate::xqeval::Xq::UserCall(i, args)) => Instr::Sequence(Expr::Ext(Arc::new(crate::xqeval::TailCall { i, args }))),
+            Ok(other) => Instr::Sequence(Expr::Xq(Arc::new(other))),
+            Err(x) => Instr::Sequence(Expr::Xq(x)),
+        },
+        // a call in a module of its own base URI: its arguments evaluated
+        // under that base, as before
+        Instr::Sequence(e) => match tail_based(&e) {
+            Some(t) => Instr::Sequence(t),
+            None => Instr::Sequence(e),
+        },
+        Instr::Let { value, ty, body } => Instr::Let { value, ty, body: tail_body(body) },
+        Instr::If(test, body) => Instr::If(test, tail_body(body)),
+        Instr::Choose(whens, otherwise) => Instr::Choose(whens.into_iter().map(|(t, b)| (t, tail_body(b))).collect(), otherwise.map(tail_body)),
+        other => other,
+    }
+}
+
+/// E, a stylesheet function's call under an xml:base of its own (the
+/// compiler's [`super::exec::WithBase`]), as the same base around a
+/// [`crate::xqeval::TailCall`]; None for anything else.
+fn tail_based(e: &Expr) -> Option<Expr> {
+    let Expr::Ext(x) = e else { return None };
+    let Some(crate::plan::Part::Base(base, inner)) = x.part() else { return None };
+    let call = match inner {
+        Expr::Xq(q) => match &**q {
+            crate::xqeval::Xq::UserCall(i, args) => Expr::Ext(Arc::new(crate::xqeval::TailCall { i: *i, args: args.clone() })),
+            _ => return None,
+        },
+        other => tail_based(other)?,
+    };
+    Some(Expr::Ext(Arc::new(super::exec::WithBase { base: base.to_string(), e: call })))
+}

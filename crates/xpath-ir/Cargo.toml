@@ -70,6 +70,11 @@ required-features = ["xslt"]
 name = "xslt_entry_0601"
 required-features = ["xslt"]
 
+# cl plan-0725 (decision 1244): a host's quota over a transformation
+[[test]]
+name = "quota_xslt_0725"
+required-features = ["xslt"]
+
 # cl plan-0627 (decision 1057): the recursion bound, refused by name
 [[test]]
 name = "recursion_bound_0627"
@@ -112,6 +117,18 @@ required-features = ["xslt"]
 # cl plan-0699 (decision 1199): streamed evaluation
 [[test]]
 name = "streamed_0699"
+required-features = ["xslt"]
+
+[[test]]
+name = "append_only_0730"
+required-features = ["xslt"]
+
+[[test]]
+name = "events_cl_0730"
+required-features = ["xslt"]
+
+[[test]]
+name = "events_0730"
 required-features = ["xslt"]
 
 # cl plan-0699 (decision 1199): external entities through the host's loader

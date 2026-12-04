@@ -10,7 +10,7 @@ import { Worker } from 'node:worker_threads';
 import { createEngine, makeXSLTProcessor, packColumns, unpackColumns, buildFromColumns, processXmlStylesheet, XSLTError } from './xslt-polyfill.mjs';
 import { installMiniDOM, XMLSerializer } from './mini-dom.mjs';
 import { RecordSplitter, burst, frame, targetsMarkup } from './xslt-stream.mjs';
-import { pageTarget, workerScope, WORKER_RECURSION } from './xslt-polyfill.mjs';
+import { pageTarget, workerScope, WORKER_RECURSION, writeTargets } from './xslt-polyfill.mjs';
 
 const wasm = readFileSync(process.argv[2]);
 const files = {
@@ -277,6 +277,54 @@ await cell('BURST refuses a stylesheet whose frame moves with the records; posit
   const whole = engine.transform(counted, docText(30), 'http://127.0.0.1/t/c.xml', new Map(), { text: true, columns: false }).text;
   if (out === whole) throw new Error('position() survived the batches: the cell no longer shows the limit');
   eq(JSON.stringify(frame('<a><b></b></a>', '<a><b><i/></b></a>')), JSON.stringify(['<a><b>', '</b></a>']));
+});
+
+// cl plan-0730: what a consumer is told — completions after the last character, progress monotone, nothing taken back
+await cell('Engine.transform tells each result complete, the secondaries in order, then the principal (cl plan-0730)', () => {
+  const told = [];
+  const r = engine.transform(html('<xsl:template match="/"><p>main</p><xsl:result-document href="#side"><li>a</li></xsl:result-document><xsl:result-document href="#log?append" method="text">t&lt;</xsl:result-document></xsl:template>'), '<r/>', 'http://127.0.0.1/t/s.xml', new Map(), { text: true, columns: false, secondary: true, onResultComplete: (e) => told.push(e) });
+  eq(JSON.stringify(told), JSON.stringify([{ href: '#side', method: 'html', chars: 10 }, { href: '#log?append', method: 'text', chars: 2 }, { href: '', method: 'html', chars: r.text.length }]));
+  const none = engine.transform(html('<xsl:template match="/"><p/></xsl:template>'), '<r/>', 'http://127.0.0.1/t/s.xml', new Map(), { text: true, columns: false });
+  eq(none.secondary, undefined, 'without the option nothing changes');
+});
+
+await cell('writeTargets tells each result complete once its page target is written (cl plan-0730)', () => {
+  // the page: two targets, text results (mini-dom has no getElementById; the write is what is pinned)
+  const el = (text) => ({ text, replaceChildren(n) { this.text = n; }, append(n) { this.text += n; }, prepend(n) { this.text = n + this.text; } });
+  const els = { side: el(''), log: el('x') };
+  const page = { getElementById: (id) => els[id] ?? null, createTextNode: (t) => t };
+  const told = [];
+  const r = engine.transform(html('<xsl:template match="/"><xsl:result-document href="#side" method="text">a</xsl:result-document><xsl:result-document href="#log?append" method="text">t</xsl:result-document><xsl:result-document href="#nowhere" method="text">i</xsl:result-document></xsl:template>'), '<r/>', 'http://127.0.0.1/t/s.xml', new Map(), { text: true, columns: false, secondary: true });
+  writeTargets(page, r.secondary, (e) => told.push(`${e.href} ${e.target.id} ${e.target.op} ${els[e.target.id].text}`));
+  eq(told.join('|'), '#side side replace a|#log?append log append xt', 'told after each write, the absent target not told');
+});
+
+await cell('BURST tells each secondary complete after its block, the principal after its last characters, and progress monotone (cl plan-0730)', async () => {
+  const text = docText(300);
+  const log = [];
+  let out = '';
+  const t = burst(engine, seat, 'http://127.0.0.1/t/c.xml', { first: 512, max: 4096,
+    onComplete: (e) => log.push({ kind: 'C', e, at: out.length }),
+    progress: (p) => log.push({ kind: 'G', p, at: out.length }) });
+  const ts = new TransformStream(t);
+  const w = ts.writable.getWriter();
+  const reading = (async () => { for await (const c of ts.readable) out += c; })();
+  for (let i = 0; i < text.length; i += 1000) await w.write(text.slice(i, i + 1000));
+  await w.close();
+  await reading;
+  const c = log.filter((l) => l.kind === 'C');
+  eq(c.length, 7, 'six secondaries and the principal');
+  for (const { e } of c.slice(0, 6)) {
+    const block = `<template data-xslt-target="${e.href.replace(/&/g, '&amp;')}">`;
+    if (!out.includes(block)) throw new Error(`${e.href}: no block`);
+  }
+  const last = c[6].e;
+  eq(last.href, '');
+  eq(last.chars, out.length - 0, 'the principal: every character enqueued, END adds none here');
+  const g = log.filter((l) => l.kind === 'G').map((l) => l.p);
+  for (let i = 1; i < g.length; i++) if (g[i].input < g[i - 1].input || g[i].output < g[i - 1].output) throw new Error('progress went back');
+  eq(g.at(-1).final, true);
+  eq(g.at(-1).input, text.length);
 });
 
 console.log(`polyfill: ${passed} passed, ${failed} failed`);

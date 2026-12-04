@@ -87,6 +87,9 @@ pub(crate) struct NodeData {
     /// xs:untyped of a parse or of a construction under strip. No schema
     /// type is held: the device is untyped (cl decision 796).
     pub(crate) any_type: bool,
+    /// An element whose children inherit no namespace from it, while it is
+    /// being built (XSLT 3.0 §5.7.1; [`crate::Builder::not_inherited`]).
+    pub(crate) no_inherit: bool,
 }
 
 /// The DTD attribute types the XPath functions read (XML 1.0 §3.3.1).
@@ -110,6 +113,7 @@ impl NodeData {
             entity_base: None,
             attr_type: None,
             any_type: false,
+            no_inherit: false,
         }
     }
 }
@@ -193,6 +197,12 @@ pub struct Document {
     /// ORDER this one's is. A node two parts have is one node: it has one
     /// place, one identity and one generate-id. Empty for every other tree.
     pub(crate) places: Vec<(usize, u64)>,
+    /// The URI it was read from, of a part of a document read as a stream
+    /// (XDM 3.1 §6.1.2 dm:document-uri); of a whole one the evaluation knows.
+    pub document_uri: Option<String>,
+    /// The unparsed entities its DTD declares (XDM 3.1 §6.1.2
+    /// dm:unparsed-entity-system-id, dm:unparsed-entity-public-id).
+    pub unparsed: Option<Rc<[crate::dtd::UnparsedEntity]>>,
 }
 
 impl Document {
@@ -205,6 +215,8 @@ impl Document {
             order: NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             escaping_disabled: Vec::new(),
             places: Vec::new(),
+            document_uri: None,
+            unparsed: None,
         }
     }
 
@@ -291,6 +303,7 @@ impl Document {
         let mut reader = crate::reader::configured(NsReader::from_str(xml));
         let mut core = crate::reader::Core::with_dtd(prepared.as_ref());
         let mut tree = TreeEvents::new();
+        tree.doc.unparsed = prepared.as_ref().map(|p| Rc::clone(&p.unparsed)).filter(|u| !u.is_empty());
         while core.step(&mut reader, &mut tree)? {}
         Ok(tree.document(None))
     }
@@ -360,6 +373,10 @@ impl TreeEvents {
 }
 
 impl crate::reader::Events for TreeEvents {
+    fn unparsed(&mut self, entities: &Rc<[crate::dtd::UnparsedEntity]>) {
+        self.doc.unparsed = Some(Rc::clone(entities));
+    }
+
     fn start(&mut self, start: crate::reader::Start<'_>) -> XdmResult<()> {
         const NODE: usize = std::mem::size_of::<NodeData>() + std::mem::size_of::<usize>();
         let index = self.child(NodeKind::Element, Some(start.name), None, start.entity_base)?;

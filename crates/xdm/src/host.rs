@@ -323,11 +323,15 @@ mod stack {
 pub fn deep<T: Send>(name: &str, bytes: usize, f: impl FnOnce(bool) -> T + Send) -> std::thread::Result<T> {
     let host = installed();
     let carried = host.clone();
+    // the file system's opening for external entities goes with the body to
+    // a thread of its own, as the host does (crate::dtd::with_file_system;
+    // cl plan-0729: a stylesheet module parsed here read none until then)
+    let file_system = crate::dtd::file_system_open();
     let mut f = Some(f);
     let mut out = None;
     let mut body = |own: bool| {
         if let Some(f) = f.take() {
-            out = Some(with_installed(carried.clone(), || f(own)));
+            out = Some(with_installed(carried.clone(), || crate::dtd::with_file_system_if(file_system, || f(own))));
         }
     };
     match &host {

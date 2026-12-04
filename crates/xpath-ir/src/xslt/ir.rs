@@ -145,7 +145,7 @@ pub enum Instr {
     Pi { name: Avt, select: Option<Expr>, body: Vec<Instr> },
     Namespace { name: Avt, select: Option<Expr>, body: Vec<Instr> },
     Document { body: Vec<Instr>, base: Option<String> },
-    Copy { select: Option<Expr>, body: Vec<Instr>, copy_namespaces: bool, sets: Vec<String> },
+    Copy { select: Option<Expr>, body: Vec<Instr>, copy_namespaces: CopyNs, sets: Vec<String> },
     CopyOf { select: Expr, copy_namespaces: bool },
     If(Expr, Vec<Instr>),
     Choose(Vec<(Expr, Vec<Instr>)>, Option<Vec<Instr>>),
@@ -160,7 +160,7 @@ pub enum Instr {
     NextMatch { params: Vec<WithParam> },
     Number(Box<Number>),
     Message { select: Option<Expr>, body: Vec<Instr>, terminate: Avt, code: ErrorCode },
-    ResultDocument { href: Option<Avt>, format: Option<Avt>, attrs: Vec<(String, Avt)>, body: Vec<Instr> },
+    ResultDocument { href: Option<Avt>, format: Option<Avt>, attrs: Vec<(String, Avt)>, maps: Vec<String>, ns: Namespaces, body: Vec<Instr> },
     AnalyzeString { select: Expr, regex: Avt, flags: Avt, matching: Vec<Instr>, non_matching: Vec<Instr> },
     /// xsl:try: its body (select or constructor), its catch clauses (name
     /// tests, body: the $err:* variables are its first seven locals).
@@ -261,6 +261,13 @@ impl Name {
     pub fn qname(&self) -> xdm::tree::QName {
         xdm::tree::QName::new(self.uri.as_deref(), self.prefix.as_deref(), &self.local)
     }
+}
+
+/// xsl:copy's copy-namespaces and inherit-namespaces (XSLT 3.0 §11.9.1).
+#[derive(Debug, Clone, Copy)]
+pub struct CopyNs {
+    pub copied: bool,
+    pub inherit: bool,
 }
 
 /// A literal result element (§11.1): its name, the namespace nodes it
@@ -467,6 +474,11 @@ pub struct Stylesheet {
     /// streamable (cl plan-0699): a host that can write a result as it is made
     /// has reason to.
     pub streams: bool,
+    /// What the compiler saw that this processor is known to get wrong, one
+    /// a cause (cl plan-0727; super::notice): nothing of it changes a result.
+    pub notices: Vec<super::notice::Notice>,
+    /// Where the construct of each run-time cause first stands.
+    pub(crate) sites: Vec<(u64, String)>,
 }
 
 impl std::fmt::Debug for Stylesheet {
@@ -483,6 +495,21 @@ const _: () = {
 };
 
 impl Stylesheet {
+    /// Every conformance notice of a run of this stylesheet that gave the
+    /// notices RUN (an [`super::transform::Outcome`]'s): what the compiler saw,
+    /// what the run met, and what serializing its results on this thread has
+    /// met since, each cause once (cl plan-0727). Asked after the results are
+    /// serialized.
+    pub fn noticed(&self, run: &[super::notice::Notice]) -> Vec<super::notice::Notice> {
+        let mut all = self.notices.clone();
+        for n in run.iter().cloned().chain(super::notice::of_bits(xdm::notice::take(), &self.sites, &self.base)) {
+            if !all.iter().any(|o| o.cause == n.cause) {
+                all.push(n);
+            }
+        }
+        all
+    }
+
     /// The mode named NAME (the writer's form; "#unnamed" the unnamed one).
     pub fn mode_index(&self, name: &str) -> Option<usize> {
         self.modes.iter().position(|m| m.name == name)

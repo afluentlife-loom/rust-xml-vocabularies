@@ -38,7 +38,70 @@ pub enum Pattern {
     Intersect(Box<Pattern>, Box<Pattern>),
     Except(Box<Pattern>, Box<Pattern>),
     /// §5.5.3's equivalent expression, evaluated.
-    Generic(Expr),
+    Generic(Equivalent),
+}
+
+/// An equivalent expression, as [`generic`] evaluates it.
+#[derive(Debug)]
+pub struct Equivalent {
+    /// From a node that has a parent, or a document node.
+    below: Expr,
+    /// From a parentless node of another kind: the or-top axes select it.
+    top: Expr,
+    /// The filing and default priority of an intersect's or an except's
+    /// first operand, which are the whole's (XSLT 3.0 §6.5).
+    first: Option<(Filing, f64)>,
+}
+
+impl Equivalent {
+    fn new(e: Expr, first: Option<(Filing, f64)>) -> Self {
+        Equivalent { below: leading(e.clone(), false), top: leading(e, true), first }
+    }
+}
+
+/// E with the axis of each leading step of it adjusted (XSLT 3.0 §5.5.3):
+/// document-node() on the self axis, and from a parentless node (TOP) the
+/// child-or-top, attribute-or-top and namespace-or-top axes: that node if it
+/// is of the axis's kind, and what the axis selects. (The definition's own
+/// words have the node alone, and would let `p' match no child of a
+/// parentless element; the section's statement that it matches any is kept.)
+fn leading(e: Expr, top: bool) -> Expr {
+    let both = |a: Box<Expr>, b: Box<Expr>| (Box::new(leading(*a, top)), Box::new(leading(*b, top)));
+    match e {
+        Expr::Step { axis: Axis::Child, test: test @ NodeTest::Kind(KindT::Document(_)), preds } => Expr::Step { axis: Axis::SelfAxis, test, preds },
+        Expr::Step { axis, test, preds } if top && matches!(axis, Axis::Child | Axis::Attribute | Axis::Namespace) => {
+            let below = Expr::Step { axis, test: test.clone(), preds: preds.clone() };
+            let (kind, named) = match (axis, test) {
+                (Axis::Attribute, NodeTest::Name(NameT::Q(u, l))) => (KindT::Attribute(Some(KindName::Q(u, l))), None),
+                (Axis::Attribute, NodeTest::Name(NameT::Local(l))) => (KindT::Attribute(Some(KindName::Local(l))), None),
+                (Axis::Attribute, NodeTest::Name(NameT::Any) | NodeTest::Kind(KindT::AnyNode)) => (KindT::Attribute(None), None),
+                (Axis::Namespace, NodeTest::Name(NameT::Any) | NodeTest::Kind(KindT::AnyNode)) => (KindT::Namespace, None),
+                (_, NodeTest::Kind(k)) => (k, None),
+                (_, t) => (KindT::AnyNode, Some(t)),
+            };
+            let test = named.unwrap_or(NodeTest::Kind(kind));
+            Expr::Union(Box::new(Expr::Step { axis: Axis::SelfAxis, test, preds }), Box::new(below))
+        }
+        Expr::Path(mut steps) if !steps.is_empty() => {
+            let first = leading(steps.remove(0), top);
+            steps.insert(0, first);
+            Expr::Path(steps)
+        }
+        Expr::Filter(inner, preds) if !is_head(&inner) => Expr::Filter(Box::new(leading(*inner, top)), preds),
+        Expr::Union(a, b) => {
+            let (a, b) = both(a, b);
+            Expr::Union(a, b)
+        }
+        Expr::Intersect(a, b) => {
+            let (a, b) = both(a, b);
+            Expr::Intersect(a, b)
+        }
+        Expr::Except(a, b) => {
+            let (a, b) = both(a, b);
+            Expr::Except(a, b)
+        }
+        e => e,
+    }
 }
 
 #[derive(Debug)]
@@ -142,8 +205,22 @@ impl Pattern {
                 }
                 Pattern::Union(alts)
             }
-            Expr::Intersect(a, b) => Pattern::Intersect(Box::new(Pattern::of(*a)?), Box::new(Pattern::of(*b)?)),
-            Expr::Except(a, b) => Pattern::Except(Box::new(Pattern::of(*a)?), Box::new(Pattern::of(*b)?)),
+            // both operands are evaluated from one context: they are matched
+            // apart only where that says the same
+            Expr::Intersect(a, b) => {
+                let (p, q) = (Pattern::of((*a).clone())?, Pattern::of((*b).clone())?);
+                match (p.reach(), q.reach()) {
+                    (Some(x), Some(y)) if x == y || x == 0 || y == 0 => Pattern::Intersect(Box::new(p), Box::new(q)),
+                    _ => Pattern::Generic(Equivalent::new(Expr::Intersect(a, b), Some((p.filing(), p.default_priority())))),
+                }
+            }
+            Expr::Except(a, b) => {
+                let (p, q) = (Pattern::of((*a).clone())?, Pattern::of((*b).clone())?);
+                match (p.reach(), q.reach()) {
+                    (Some(x), Some(y)) if x == y || y == 0 => Pattern::Except(Box::new(p), Box::new(q)),
+                    _ => Pattern::Generic(Equivalent::new(Expr::Except(a, b), Some((p.filing(), p.default_priority())))),
+                }
+            }
             Expr::ContextItem => Pattern::Predicate(Vec::new()),
             Expr::Filter(inner, preds) if matches!(*inner, Expr::ContextItem) => Pattern::Predicate(preds),
             Expr::Root => Pattern::Path(PathPat { start: Start::Root, steps: Vec::new() }),
@@ -153,7 +230,7 @@ impl Pattern {
             // a parenthesized pattern with predicates: (a|b)[1]
             Expr::Filter(inner, preds) => {
                 Pattern::of(*inner.clone())?;
-                Pattern::Generic(Expr::Filter(inner, preds))
+                Pattern::Generic(Equivalent::new(Expr::Filter(inner, preds), None))
             }
             other => return Err(bad(&format!("{other:?}").chars().take(60).collect::<String>())),
         })
@@ -194,9 +271,30 @@ impl Pattern {
                 Start::Relative => {}
             }
             all.extend(rest);
-            return Ok(Pattern::Generic(Expr::Path(all)));
+            return Ok(Pattern::Generic(Equivalent::new(Expr::Path(all), None)));
         }
         Ok(Pattern::Path(PathPat { start, steps: out }))
+    }
+
+    /// How many levels above a node it matches its one context is: 0 where
+    /// the context does not matter (a rooted pattern), None where there may
+    /// be several. A first step that a parentless node matches is one level
+    /// all the same: two patterns of one reach have their contexts together.
+    fn reach(&self) -> Option<usize> {
+        match self {
+            Pattern::Path(PathPat { start: Start::Relative, steps }) => steps.iter().try_fold(0, |n, s| match (s.axis, &s.test) {
+                (Axis::Child, NodeTest::Kind(KindT::Document(_))) | (Axis::SelfAxis, _) => None,
+                (Axis::Child | Axis::Attribute | Axis::Namespace, _) => Some(n + 1),
+                _ => None,
+            }),
+            Pattern::Path(_) => Some(0),
+            Pattern::Intersect(a, b) | Pattern::Except(a, b) => (a.reach()? == b.reach()?).then(|| a.reach())?,
+            Pattern::Union(v) => {
+                let first = v.first()?.reach()?;
+                v.iter().all(|p| p.reach() == Some(first)).then_some(first)
+            }
+            Pattern::Predicate(_) | Pattern::Generic(_) => None,
+        }
     }
 
     /// The alternatives a template rule's pattern is split into (§6.5),
@@ -236,6 +334,7 @@ impl Pattern {
                 }
             }
             Pattern::Intersect(a, _) | Pattern::Except(a, _) => a.default_priority(),
+            Pattern::Generic(Equivalent { first: Some((_, p)), .. }) => *p,
             Pattern::Path(PathPat { start: Start::Root, steps }) if steps.is_empty() => -0.5,
             Pattern::Path(PathPat { start: Start::Relative, steps }) if steps.len() == 1 && steps[0].preds.is_empty() => match &steps[0].test {
                 NodeTest::Name(NameT::Q(..) | NameT::Local(_)) => 0.0,
@@ -258,6 +357,7 @@ impl Pattern {
         match self {
             Pattern::Intersect(a, _) | Pattern::Except(a, _) => a.filing(),
             Pattern::Path(p) => p.filing(),
+            Pattern::Generic(Equivalent { first: Some((f, _)), .. }) => f.clone(),
             Pattern::Predicate(_) | Pattern::Union(_) | Pattern::Generic(_) => Filing::Any,
         }
     }
@@ -301,15 +401,14 @@ impl Pattern {
 }
 
 /// `root(.)//(EE)' contains N: EE evaluated from the root and each of its
-/// descendants (and from N's own tree top when N is parentless).
-fn generic<'d>(e: &Expr, n: NodeRef<'d>, cx: &Cx<'_, 'd>) -> XdmResult<bool> {
+/// descendants.
+fn generic<'d>(e: &Equivalent, n: NodeRef<'d>, cx: &Cx<'_, 'd>) -> XdmResult<bool> {
     let mut root = n;
     while let Some(p) = root.parent() {
         root = p;
     }
-    let mut contexts = vec![root];
-    contexts.extend(root.descendants());
-    for c in contexts {
+    let top = if root.kind() == NodeKind::Document { &e.below } else { &e.top };
+    for (c, e) in std::iter::once((root, top)).chain(root.descendants().into_iter().map(|c| (c, &e.below))) {
         let v = e.eval(&cx.with_focus(Focus::of_node(c)))?;
         if v.iter().any(|i| i.as_node().is_some_and(|m| m.is_same(&n))) {
             return Ok(true);

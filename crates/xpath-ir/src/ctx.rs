@@ -593,8 +593,10 @@ pub trait DocSource {
 /// names, are this implementation's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Quota {
-    /// Steps: evaluations of an expression ([`Meter::tick`], at the entry
-    /// of every `Expr::eval`).
+    /// Steps: evaluations of an expression ([`Meter::tick`], at the entry of
+    /// every `Expr::eval`) and, since cl plan-0725, what an XSLT stylesheet
+    /// can repeat with no expression in it ([`Meter::step`]): a call
+    /// ([`Dyn::descend`]) and an item of xsl:for-each or xsl:iterate.
     pub steps: Option<u64>,
     /// Wall time from arming.
     pub deadline: Option<std::time::Duration>,
@@ -841,6 +843,14 @@ impl Drop for Descent<'_> {
 }
 
 impl Recursion {
+    /// As deep as OUTER is, under its limits: the context of an evaluation
+    /// OUTER's runs (cl plan-0725: fn:transform's too, whose depth began at 0).
+    #[cfg(feature = "xslt")]
+    pub(crate) fn enter_from(&self, outer: &Recursion) {
+        self.depth.set(outer.depth.get());
+        self.limits.set(outer.limits.get());
+    }
+
     #[cold]
     #[inline(never)]
     fn read_limits(&self) -> (usize, usize) {
@@ -1000,6 +1010,23 @@ impl Meter {
         self.check()
     }
 
+    /// [`Meter::tick`] where a limit counts or is read by the step, and the
+    /// question alone where none is (cl plan-0725): a tick at every
+    /// instruction took an eighth of the depth the stack gives a template.
+    #[inline(always)]
+    pub fn step(&self) -> XdmResult<()> {
+        if self.window.get() == u64::MAX {
+            return Ok(());
+        }
+        self.stepped()
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn stepped(&self) -> XdmResult<()> {
+        self.tick()
+    }
+
     /// The steps taken since arming.
     pub fn steps(&self) -> u64 {
         self.used.get() + (self.window.get() - self.next.get())
@@ -1008,6 +1035,56 @@ impl Meter {
     /// The quota a refusal named, once one has.
     pub fn tripped(&self) -> Option<&'static str> {
         self.tripped.get()
+    }
+
+    /// Refused, where a limit was reached and the refusal caught (cl
+    /// plan-0725): a transformation asks at its end, since an xsl:catch may
+    /// take no step. (A catch clause of XQuery's is an expression, and takes
+    /// one.)
+    pub fn refused(&self) -> XdmResult<()> {
+        match self.tripped.get() {
+            Some(quota) => Err(XdmError::new(QUOTA_CODE, format!("{quota}: the evaluation was refused, and is refused at every later step"))),
+            None => Ok(()),
+        }
+    }
+
+    /// What is left of the quota: none where none is armed.
+    #[cfg(feature = "xslt")]
+    pub(crate) fn left(&self) -> Quota {
+        let q = self.quota.get();
+        Quota {
+            steps: q.steps.map(|b| b.saturating_sub(self.steps())),
+            deadline: self.until.get().map(|at| at.since(xdm::host::elapsed())),
+            memory: q.memory.map(|m| m.saturating_sub(xdm::metered::live().wrapping_sub(self.heap_base.get()).max(0) as u64)),
+            stack: q.stack.map(|s| StackLimit { top: self.stack_top.get(), ..s }),
+        }
+    }
+
+    /// INNER, the meter of an evaluation this one runs in a context of its
+    /// own (fn:transform, a static expression), armed with what is left here;
+    /// [`Meter::settle`] charges this one for it after. Until cl plan-0725 it
+    /// was not armed, and a host's limit was passed by calling fn:transform.
+    #[cfg(feature = "xslt")]
+    pub(crate) fn lend(&self, inner: &Meter) -> XdmResult<()> {
+        if !self.armed() {
+            return Ok(());
+        }
+        inner.arm(self.left()).map_err(|m| XdmError::new(QUOTA_CODE, m))
+    }
+
+    /// The steps INNER took ([`Meter::lend`]) taken here, and its refusal
+    /// this meter's: the next step checks.
+    #[cfg(feature = "xslt")]
+    pub(crate) fn settle(&self, inner: &Meter) {
+        if !self.armed() {
+            return;
+        }
+        self.used.set(self.steps().saturating_add(inner.steps()));
+        self.window.set(0);
+        self.next.set(0);
+        if self.tripped.get().is_none() {
+            self.tripped.set(inner.tripped.get());
+        }
     }
 
     fn trip(&self, quota: &'static str, why: String) -> XdmResult<()> {
@@ -1021,9 +1098,7 @@ impl Meter {
     #[cold]
     #[inline(never)]
     fn check(&self) -> XdmResult<()> {
-        if let Some(quota) = self.tripped.get() {
-            return Err(XdmError::new(QUOTA_CODE, format!("{quota}: the evaluation was refused, and is refused at every later step")));
-        }
+        self.refused()?;
         let q = self.quota.get();
         if let Some(s) = q.stack {
             let depth = self.stack_top.get().saturating_sub(stack_here());
@@ -1145,6 +1220,13 @@ pub struct Dyn<'d> {
     /// raised with (XdmError carries no value): what a catch clause's
     /// $err:value reads (plan-0034 S2).
     pub error_value: RefCell<Option<(String, String, Seq<'d>)>>,
+    /// A stylesheet function's call in tail position, its arguments
+    /// evaluated (cl plan-0729 H1): set by the call's form as the last thing
+    /// its body does, taken by the loop that ran the body
+    /// ([`crate::xqeval::call_body`]), which runs the callee in the caller's
+    /// frame's place: a chain of tail calls takes one level of the
+    /// recursion, not one a call.
+    pub tail: RefCell<Option<(Arc<crate::plan::InlineFn>, Vec<Seq<'d>>)>>,
     /// What fn:transform calls (plan-0039 S2): the host's XSLT processor,
     /// a hook rather than a dependency, so this crate needs no compiler
     /// to run XPath and XQuery. None: fn:transform is not yet.
@@ -1267,7 +1349,7 @@ impl<'d> PackageState<'d> {
 impl<'d> Dyn<'d> {
     /// A context with nothing in it: no external variables, no documents.
     pub fn empty() -> Dyn<'d> {
-        Dyn { globals: RefCell::default(), closures: RefCell::default(), arena: None, docs: None, loaded: RefCell::default(), base: RefCell::default(), namespaces: RefCell::default(), decimal_formats: RefCell::default(), collections: RefCell::default(), default_collation: RefCell::default(), xml11: Cell::default(), default_language: RefCell::default(), environment_variables: RefCell::default(), xp40: Cell::default(), declared: RefCell::default(), reads: RefCell::default(), user: RefCell::default(), pending: RefCell::default(), computing: RefCell::default(), context_item: RefCell::default(), module_table: RefCell::default(), package_states: RefCell::default(), active_package: Cell::default(), error_value: RefCell::default(), transformer: Cell::new(default_transformer()), #[cfg(feature = "xslt")] xsl: Default::default(), meter: Meter::default(), recursion: Recursion::default(), updates: RefCell::default(), copy_lists: RefCell::default(), joins: RefCell::default(), clock: xdm::rt::QueryClock::enter(), #[cfg(feature = "xslt")] arenas: RefCell::default() }
+        Dyn { globals: RefCell::default(), closures: RefCell::default(), arena: None, docs: None, loaded: RefCell::default(), base: RefCell::default(), namespaces: RefCell::default(), decimal_formats: RefCell::default(), collections: RefCell::default(), default_collation: RefCell::default(), xml11: Cell::default(), default_language: RefCell::default(), environment_variables: RefCell::default(), xp40: Cell::default(), declared: RefCell::default(), reads: RefCell::default(), user: RefCell::default(), pending: RefCell::default(), computing: RefCell::default(), context_item: RefCell::default(), module_table: RefCell::default(), package_states: RefCell::default(), active_package: Cell::default(), error_value: RefCell::default(), tail: RefCell::default(), transformer: Cell::new(default_transformer()), #[cfg(feature = "xslt")] xsl: Default::default(), meter: Meter::default(), recursion: Recursion::default(), updates: RefCell::default(), copy_lists: RefCell::default(), joins: RefCell::default(), clock: xdm::rt::QueryClock::enter(), #[cfg(feature = "xslt")] arenas: RefCell::default() }
     }
 
     /// A context for a part of this evaluation whose trees are let go at its
@@ -1302,8 +1384,7 @@ impl<'d> Dyn<'d> {
         *x.context_item.borrow_mut() = self.context_item.borrow().clone();
         *x.module_table.borrow_mut() = self.module_table.borrow().clone();
         x.transformer.set(self.transformer.get());
-        x.recursion.depth.set(self.recursion.depth.get());
-        x.recursion.limits.set(self.recursion.limits.get());
+        x.recursion.enter_from(&self.recursion);
         x.arenas.borrow_mut().extend(self.arenas.borrow().iter().copied().chain(self.arena));
         let (a, b) = (&self.xsl, &x.xsl);
         *b.sheet.borrow_mut() = a.sheet.borrow().clone();
@@ -1321,6 +1402,8 @@ impl<'d> Dyn<'d> {
         b.method_by_default.set(a.method_by_default.get());
         *b.documents.borrow_mut() = a.documents.borrow().clone();
         *b.parts.borrow_mut() = a.parts.borrow().clone();
+        *b.completed.borrow_mut() = a.completed.borrow().clone();
+        *b.messages.borrow_mut() = a.messages.borrow().clone();
         *b.carried.borrow_mut() = a.carried.borrow().clone();
         x.xsl.streamed = std::rc::Rc::clone(&a.streamed);
         x.xsl.scope_bytes.0.set(a.scope_bytes.0.get());
@@ -1377,6 +1460,7 @@ impl<'d> Dyn<'d> {
     /// refusal, cl plan-0596). Hold the [`Descent`] across the call.
     #[inline]
     pub fn descend(&self, what: impl FnOnce() -> String) -> XdmResult<Descent<'_>> {
+        self.meter.step()?;
         let r = &self.recursion;
         let (bound, floor) = match r.limits.get() {
             Some(l) => l,
@@ -1900,6 +1984,14 @@ fn call_inline<'d>(body: &InlineFn, fi: &Rc<FnItem<'d>>, args: Vec<Seq<'d>>, cx:
     let frame = Frame { locals: RefCell::new(vals), captured: &fi.captured, dynx: cx.dynx() };
     let inner = Cx::new(Focus::absent(), &frame);
     let out = body.body.eval(&inner)?;
+    drop(_level);
+    // a stylesheet function's body that ended in a call in tail position
+    // (crate::xqeval::TailCall): that call run in this one's place (cl plan-0729 H1)
+    let tail = cx.dynx().tail.borrow_mut().take();
+    let out = match tail {
+        Some((g, vals)) => crate::xqeval::tail_calls(g, vals, cx)?,
+        None => out,
+    };
     match &body.result {
         Some(t) => coerce(out, t, "an inline function's result", cx.dynx()),
         None => Ok(out),
